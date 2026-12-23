@@ -1,0 +1,548 @@
+import React, { useState } from 'react';
+import {
+  Map,
+  Grid3X3,
+  BookOpen,
+  Play,
+  Sparkles,
+  Users,
+  Plus,
+  Flame,
+  Trophy,
+  CheckCircle2,
+  Volume2,
+  VolumeX,
+  ArrowLeft,
+  ShieldCheck,
+} from 'lucide-react';
+import { ISLAND_MODULES, CORE_15_FACTS, getFactKey, type IslandModule } from '../data/curriculum';
+import {
+  createDefaultProfile,
+  getGridStats,
+  todayISO,
+  type ChildProfile,
+  type KidStackStore,
+  type MasteryGrid,
+} from '../lib/storage';
+import { MultiplicationGrid } from './MultiplicationGrid';
+import { DailySessionPlayer } from './DailySessionPlayer';
+import { BonusVault } from './BonusVault';
+import { sound } from '../lib/sound';
+
+interface KidStackAppProps {
+  store: KidStackStore;
+  onUpdateStore: (next: KidStackStore) => void;
+  onBackToLanding: () => void;
+}
+
+type AppTab = 'journey' | 'map' | 'bonus';
+
+const AVATAR_COLORS = ['#2563EB', '#10B981', '#F59E0B'];
+
+export const KidStackApp: React.FC<KidStackAppProps> = ({
+  store,
+  onUpdateStore,
+  onBackToLanding,
+}) => {
+  const [activeTab, setActiveTab] = useState<AppTab>('journey');
+  const [muted, setMuted] = useState<boolean>(sound.isMuted());
+  const [activeSession, setActiveSession] = useState<{
+    island: IslandModule;
+    day: number;
+    mode: 'daily' | 'bonus';
+  } | null>(null);
+
+  // Add child modal
+  const [showAddChild, setShowAddChild] = useState<boolean>(false);
+  const [newName, setNewName] = useState<string>('');
+  const [newGrade, setNewGrade] = useState<number>(4);
+
+  const activeProfile: ChildProfile =
+    store.profiles.find((p) => p.id === store.activeProfileId) ?? store.profiles[0];
+
+  const stats = getGridStats(activeProfile.currentGrid);
+  const coreLancar = CORE_15_FACTS.filter(
+    ([a, b]) => activeProfile.currentGrid[getFactKey(a, b)]?.status === 'lancar'
+  ).length;
+
+  const currentIsland =
+    ISLAND_MODULES.find(
+      (m) => activeProfile.currentDay >= m.dayStart && activeProfile.currentDay <= m.dayEnd
+    ) ?? ISLAND_MODULES[0];
+
+  const toggleMute = () => {
+    const next = !muted;
+    setMuted(next);
+    sound.setMuted(next);
+  };
+
+  const handleSelectProfile = (id: string) => {
+    onUpdateStore({ ...store, activeProfileId: id });
+  };
+
+  const handleAddChild = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newName.trim() || store.profiles.length >= 3) return;
+    const color = AVATAR_COLORS[store.profiles.length % AVATAR_COLORS.length];
+    const created = createDefaultProfile(newName.trim(), newGrade, color);
+    onUpdateStore({
+      profiles: [...store.profiles, created],
+      activeProfileId: created.id,
+    });
+    setNewName('');
+    setShowAddChild(false);
+  };
+
+  const handleSessionComplete = (updatedGrid: MasteryGrid, tamedBoss: boolean) => {
+    if (!activeSession) return;
+    const today = todayISO();
+
+    const updatedProfiles = store.profiles.map((p) => {
+      if (p.id !== activeProfile.id) return p;
+
+      const isFirstSnapshot = p.completedDays.length === 0 && getGridStats(p.day0Grid).tested === 0;
+      const nextCompleted =
+        activeSession.mode === 'daily' && !p.completedDays.includes(activeSession.day)
+          ? [...p.completedDays, activeSession.day]
+          : p.completedDays;
+
+      const nextDay =
+        activeSession.mode === 'daily'
+          ? Math.min(30, Math.max(p.currentDay, activeSession.day + 1))
+          : p.currentDay;
+
+      const nextMonsters =
+        tamedBoss && !p.tamedMonsters.includes(activeSession.island.bossName)
+          ? [...p.tamedMonsters, activeSession.island.bossName]
+          : p.tamedMonsters;
+
+      const streakInc = p.lastPlayedDate === today ? p.streakDays : p.streakDays + 1;
+
+      return {
+        ...p,
+        currentDay: nextDay,
+        completedDays: nextCompleted,
+        streakDays: streakInc,
+        lastPlayedDate: today,
+        day0Grid: isFirstSnapshot ? updatedGrid : p.day0Grid,
+        currentGrid: updatedGrid,
+        tamedMonsters: nextMonsters,
+        bonusRoundsCompleted:
+          activeSession.mode === 'bonus' ? p.bonusRoundsCompleted + 1 : p.bonusRoundsCompleted,
+      };
+    });
+
+    onUpdateStore({ ...store, profiles: updatedProfiles });
+    setActiveSession(null);
+    setActiveTab('map');
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F8FAFC] pb-16">
+      {/* Top App Bar */}
+      <header className="no-print sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={onBackToLanding}
+              className="tactile-btn p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+              title="Kembali ke halaman produk"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-blue-600 text-white font-math font-extrabold text-sm flex items-center justify-center shadow-xs">
+                KS
+              </div>
+              <div className="leading-tight">
+                <div className="font-extrabold text-slate-900 tracking-tight text-sm sm:text-base flex items-center gap-1.5">
+                  KidStack
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                    by FlowStack
+                  </span>
+                </div>
+                <div className="text-[11px] text-slate-500 hidden sm:block">
+                  Program Otomatisasi Perkalian 30 Hari
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Multi-child Profile Switcher (Bonus 6: Up to 3 kids) */}
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+              {store.profiles.map((p) => {
+                const isSel = p.id === activeProfile.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => handleSelectProfile(p.id)}
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                      isSel
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-500 hover:text-slate-800'
+                    }`}
+                  >
+                    <span
+                      className="w-2 h-2 rounded-full"
+                      style={{ backgroundColor: p.avatarColor }}
+                    />
+                    <span className="max-w-[72px] truncate">{p.name}</span>
+                  </button>
+                );
+              })}
+              {store.profiles.length < 3 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAddChild(true)}
+                  className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-white transition-colors cursor-pointer"
+                  title="Tambah profil anak (maks 3)"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={toggleMute}
+              className="p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 cursor-pointer"
+              title={muted ? 'Nyalakan suara' : 'Matikan suara'}
+            >
+              {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-blue-600" />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
+        {activeSession ? (
+          <DailySessionPlayer
+            island={activeSession.island}
+            dayNumber={activeSession.day}
+            mode={activeSession.mode}
+            initialGrid={activeProfile.currentGrid}
+            onComplete={handleSessionComplete}
+            onExit={() => setActiveSession(null)}
+          />
+        ) : (
+          <>
+            {/* Navigation Tabs + Quick Stats */}
+            <div className="no-print flex flex-wrap items-center justify-between gap-4 mb-6">
+              <div className="inline-flex bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs">
+                {[
+                  { id: 'journey' as const, label: 'Peta 30 Hari', icon: Map },
+                  { id: 'map' as const, label: 'Peta 10×10', icon: Grid3X3 },
+                  { id: 'bonus' as const, label: 'Ruang Ortu & Bonus', icon: BookOpen },
+                ].map((t) => {
+                  const Icon = t.icon;
+                  const active = activeTab === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setActiveTab(t.id)}
+                      className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                        active
+                          ? 'bg-blue-600 text-white shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                      {t.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 flex items-center gap-2 text-xs font-bold text-slate-700">
+                  <Flame className="w-4 h-4 text-amber-500" />
+                  <span>{activeProfile.streakDays} hari beruntun</span>
+                </div>
+                <div className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 flex items-center gap-2 text-xs font-bold text-slate-700">
+                  <Trophy className="w-4 h-4 text-emerald-500" />
+                  <span className="font-math">{stats.lancar}/100 lancar</span>
+                </div>
+              </div>
+            </div>
+
+            {/* TAB 1: 30-DAY ISLAND JOURNEY */}
+            {activeTab === 'journey' && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                {/* Left: Today's Hero Session + Island List */}
+                <div className="lg:col-span-7 space-y-5">
+                  {/* Today's Action Card */}
+                  <div className="p-6 sm:p-7 rounded-3xl bg-slate-900 text-white shadow-elevated relative overflow-hidden">
+                    <div className="relative z-10">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-blue-200 text-xs font-bold">
+                          <ShieldCheck className="w-3.5 h-3.5" />
+                          0 Iklan · Tanpa Gacha · 10 Menit/Hari
+                        </span>
+                        <span className="font-math text-xs font-bold text-slate-300">
+                          {activeProfile.name} · Kelas {activeProfile.grade}
+                        </span>
+                      </div>
+
+                      <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                        Hari ke-{activeProfile.currentDay}: {currentIsland.name}
+                      </h2>
+                      <p className="text-sm text-slate-300 mt-1.5 max-w-lg leading-relaxed">
+                        {currentIsland.subtitle}
+                      </p>
+
+                      <div className="mt-5 flex flex-wrap items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveSession({
+                              island: currentIsland,
+                              day: activeProfile.currentDay,
+                              mode: 'daily',
+                            })
+                          }
+                          className="tactile-btn px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm inline-flex items-center gap-2 shadow-lg shadow-blue-600/30 cursor-pointer"
+                        >
+                          <Play className="w-4 h-4 fill-current" />
+                          Mulai Sesi 10 Menit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveSession({
+                              island: currentIsland,
+                              day: activeProfile.currentDay,
+                              mode: 'bonus',
+                            })
+                          }
+                          className="tactile-btn px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-bold text-sm inline-flex items-center gap-2 cursor-pointer"
+                        >
+                          <Sparkles className="w-4 h-4 text-amber-300" />
+                          Ronde Bonus Harian
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 6 Islands Curriculum List */}
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-400 px-1">
+                      Peta 6 Pulau (Program 30 Hari)
+                    </h3>
+                    {ISLAND_MODULES.map((mod) => {
+                      const isCurrent =
+                        activeProfile.currentDay >= mod.dayStart &&
+                        activeProfile.currentDay <= mod.dayEnd;
+                      const isTamed = activeProfile.tamedMonsters.includes(mod.bossName);
+                      return (
+                        <div
+                          key={mod.id}
+                          className={`p-5 rounded-2xl bg-white border transition-all ${
+                            isCurrent
+                              ? 'border-blue-500 ring-2 ring-blue-500/15 shadow-card'
+                              : 'border-slate-200 hover:border-slate-300'
+                          }`}
+                        >
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="space-y-1">
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className="px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white"
+                                  style={{ backgroundColor: mod.accentColor }}
+                                >
+                                  {mod.daysLabel}
+                                </span>
+                                <span className="text-xs font-semibold text-slate-400">
+                                  {mod.progressLabel}
+                                </span>
+                                {isTamed && (
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600">
+                                    <CheckCircle2 className="w-3.5 h-3.5" /> Bos Jinak
+                                  </span>
+                                )}
+                              </div>
+                              <h4 className="text-base font-extrabold text-slate-900">{mod.name}</h4>
+                              <p className="text-xs text-slate-600">{mod.subtitle}</p>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setActiveSession({
+                                  island: mod,
+                                  day: mod.dayStart,
+                                  mode: 'daily',
+                                })
+                              }
+                              className="tactile-btn px-4 py-2 rounded-xl bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 text-xs font-bold cursor-pointer shrink-0"
+                            >
+                              Latihan Pulau
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Right: Live 10x10 Mastery Snapshot */}
+                <div className="lg:col-span-5 space-y-5">
+                  <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-card">
+                    <div className="flex items-center justify-between mb-4">
+                      <div>
+                        <h3 className="text-base font-extrabold text-slate-900">
+                          Peta Perkalian {activeProfile.name}
+                        </h3>
+                        <p className="text-xs text-slate-500">
+                          Otomatis terisi setiap selesai sesi
+                        </p>
+                      </div>
+                      <span className="font-math text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        {coreLancar}/15 Inti
+                      </span>
+                    </div>
+
+                    <MultiplicationGrid mode="mastery" grid={activeProfile.currentGrid} compact />
+
+                    <div className="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-100 text-center">
+                      <div>
+                        <div className="font-math text-lg font-extrabold text-emerald-600">
+                          {stats.lancar}
+                        </div>
+                        <div className="text-[11px] text-slate-500">Lancar ≤3d</div>
+                      </div>
+                      <div>
+                        <div className="font-math text-lg font-extrabold text-amber-500">
+                          {stats.lambat}
+                        </div>
+                        <div className="text-[11px] text-slate-500">Lambat &gt;3d</div>
+                      </div>
+                      <div>
+                        <div className="font-math text-lg font-extrabold text-rose-500">
+                          {stats.salah}
+                        </div>
+                        <div className="text-[11px] text-slate-500">Perlu Ulang</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Multi-child info card */}
+                  <div className="p-5 rounded-2xl bg-blue-50/60 border border-blue-100 flex items-start gap-3">
+                    <Users className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+                    <div className="text-xs text-slate-700 leading-relaxed">
+                      <strong className="text-slate-900">
+                        Satu akses untuk 3 anak ({store.profiles.length}/3 terpakai).
+                      </strong>{' '}
+                      Setiap anak punya Peta 10×10 dan jadwal 30 hari sendiri yang tersimpan otomatis di perangkat ini.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 2: FULL 10x10 MAP & DIAGNOSTICS */}
+            {activeTab === 'map' && (
+              <div className="bg-white rounded-3xl border border-slate-200 shadow-card p-6 sm:p-8">
+                <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+                  <div>
+                    <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+                      Peta Diagnostik 10×10 — {activeProfile.name}
+                    </h2>
+                    <p className="text-sm text-slate-500 mt-1">
+                      Definisi hafal KidStack: benar dalam ≤ 3 detik di 3 hari yang berbeda. Arahkan kursor ke kotak untuk detail waktu terbaik.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="px-4 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+                      <div className="font-math text-xl font-extrabold text-emerald-700">
+                        {stats.lancar}/100
+                      </div>
+                      <div className="text-[11px] font-semibold text-emerald-700/80">Lancar</div>
+                    </div>
+                    <div className="px-4 py-2 rounded-2xl bg-blue-50 border border-blue-200 text-center">
+                      <div className="font-math text-xl font-extrabold text-blue-700">
+                        {stats.fullyMastered3Days}/100
+                      </div>
+                      <div className="text-[11px] font-semibold text-blue-700/80">Hafal 3 Hari</div>
+                    </div>
+                  </div>
+                </div>
+
+                <MultiplicationGrid mode="mastery" grid={activeProfile.currentGrid} />
+              </div>
+            )}
+
+            {/* TAB 3: PARENT & BONUS VAULT */}
+            {activeTab === 'bonus' && <BonusVault profile={activeProfile} />}
+          </>
+        )}
+      </main>
+
+      {/* Add Child Modal */}
+      {showAddChild && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <form
+            onSubmit={handleAddChild}
+            className="bg-white rounded-3xl border border-slate-200 shadow-elevated max-w-sm w-full p-6 space-y-4"
+          >
+            <div>
+              <h3 className="text-lg font-extrabold text-slate-900">Tambah Profil Anak</h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Hingga 3 anak dalam satu akses KidStack, masing-masing dengan Peta 10×10 terpisah.
+              </p>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">Nama Anak</label>
+              <input
+                type="text"
+                required
+                maxLength={24}
+                placeholder="Contoh: Nadia"
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">Kelas SD</label>
+              <div className="grid grid-cols-4 gap-2">
+                {[3, 4, 5, 6].map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => setNewGrade(g)}
+                    className={`py-2 rounded-xl text-xs font-bold border cursor-pointer ${
+                      newGrade === g
+                        ? 'bg-blue-600 text-white border-blue-600'
+                        : 'bg-white text-slate-600 border-slate-200'
+                    }`}
+                  >
+                    Kelas {g}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowAddChild(false)}
+                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
+              >
+                Simpan Profil
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+};
