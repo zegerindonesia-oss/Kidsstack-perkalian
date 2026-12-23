@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { ISLAND_MODULES, RESEARCH_CITATIONS, getFactKey } from '../data/curriculum';
 import { createEmptyGrid, type MasteryGrid } from '../lib/storage';
+import { getMayarCheckoutUrl } from '../lib/supabase';
 import { MultiplicationGrid } from './MultiplicationGrid';
 import { InteractiveDemo } from './InteractiveDemo';
 
@@ -70,6 +71,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenFullApp }) => {
   const { day0, day30 } = useMemo(() => buildIllustrationGrids(), []);
   const [heroView, setHeroView] = useState<'day0' | 'day30'>('day0');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const mayarCheckoutUrl = getMayarCheckoutUrl();
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
@@ -539,13 +541,24 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenFullApp }) => {
                 ))}
               </ul>
 
-              <button
-                type="button"
-                onClick={() => onOpenFullApp()}
-                className="tactile-btn w-full py-4 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2 cursor-pointer"
-              >
-                Akses Aplikasi Penuh Sekarang <ArrowRight className="w-4 h-4" />
-              </button>
+              {mayarCheckoutUrl ? (
+                <a
+                  href={mayarCheckoutUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="tactile-btn w-full py-4 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2"
+                >
+                  Ambil Akses Sekarang · Rp97.500 <ArrowRight className="w-4 h-4" />
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onOpenFullApp()}
+                  className="tactile-btn w-full py-4 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  Akses Aplikasi Penuh Sekarang <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
             </div>
           </div>
         </div>

@@ -14,6 +14,7 @@ import {
   VolumeX,
   ArrowLeft,
   ShieldCheck,
+  LogOut,
 } from 'lucide-react';
 import { ISLAND_MODULES, CORE_15_FACTS, getFactKey, type IslandModule } from '../data/curriculum';
 import {
@@ -32,6 +33,8 @@ import { sound } from '../lib/sound';
 interface KidStackAppProps {
   store: KidStackStore;
   onUpdateStore: (next: KidStackStore) => void;
+  userEmail?: string | null;
+  onSignOut?: () => void;
   onBackToLanding: () => void;
 }
 
@@ -42,6 +45,8 @@ const AVATAR_COLORS = ['#2563EB', '#10B981', '#F59E0B'];
 export const KidStackApp: React.FC<KidStackAppProps> = ({
   store,
   onUpdateStore,
+  userEmail,
+  onSignOut,
   onBackToLanding,
 }) => {
   const [activeTab, setActiveTab] = useState<AppTab>('journey');
@@ -213,6 +218,17 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
             >
               {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-blue-600" />}
             </button>
+
+            {onSignOut && (
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="p-2 rounded-xl border border-slate-200 bg-white text-slate-500 hover:text-rose-600 hover:border-rose-200 cursor-pointer"
+                title={`Keluar (${userEmail ?? ''})`}
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            )}
           </div>
         </div>
       </header>
