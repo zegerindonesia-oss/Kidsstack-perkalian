@@ -85,6 +85,12 @@ class SoundEngine {
   public eliminate() {
     this.playTone(392, 0.06, 'sine', 0.04, 0);
   }
+
+  public chime() {
+    // Crisp, pleasant "cring / kling" bell chime for purchase notification
+    this.playTone(1318.5, 0.14, 'sine', 0.045, 0);    // E6
+    this.playTone(1760.0, 0.24, 'sine', 0.05, 0.07);  // A6
+  }
 }
 
 export const sound = new SoundEngine();
