@@ -4,6 +4,7 @@ import { LandingPage } from './components/LandingPage';
 import { KidStackApp } from './components/KidStackApp';
 import { LoginPage } from './components/LoginPage';
 import { CheckoutModal } from './components/CheckoutModal';
+import { OnboardingScreen } from './components/OnboardingScreen';
 import { loadStore, saveStore, type KidStackStore, type MasteryGrid } from './lib/storage';
 import {
   supabase,
@@ -141,6 +142,33 @@ export function App() {
   };
 
   if (view === 'app' && user && hasAccess) {
+    if (!store.onboardingCompleted) {
+      const firstProfile = store.profiles[0];
+      return (
+        <OnboardingScreen
+          initialParentName={store.parentName}
+          initialChildName={firstProfile?.name}
+          initialGrade={firstProfile?.grade}
+          userEmail={user.email ?? null}
+          onComplete={({ parentName, childName, grade, age, goal, avatarColor }) => {
+            setStore((prev) => {
+              const updatedProfiles = prev.profiles.map((p, idx) =>
+                idx === 0
+                  ? { ...p, name: childName, grade, age, goal, avatarColor }
+                  : p
+              );
+              return {
+                ...prev,
+                parentName,
+                onboardingCompleted: true,
+                profiles: updatedProfiles,
+              };
+            });
+          }}
+        />
+      );
+    }
+
     return (
       <KidStackApp
         store={store}

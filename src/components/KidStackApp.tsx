@@ -168,7 +168,7 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
                   </span>
                 </div>
                 <div className="text-[11px] text-slate-500 hidden sm:block">
-                  Program Otomatisasi Perkalian 30 Hari
+                  {store.parentName ? `Halo, ${store.parentName} · ` : ''}Program Otomatisasi Perkalian 30 Hari
                 </div>
               </div>
             </div>
@@ -493,7 +493,9 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
             )}
 
             {/* TAB 3: PARENT & BONUS VAULT */}
-            {activeTab === 'bonus' && <BonusVault profile={activeProfile} />}
+            {activeTab === 'bonus' && (
+              <BonusVault profile={activeProfile} parentName={store.parentName} />
+            )}
           </>
         )}
       </main>

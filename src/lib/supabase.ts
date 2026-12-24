@@ -49,7 +49,14 @@ export async function loadCloudKidStackState(userId: string): Promise<KidStackSt
     return null;
   }
 
+  // Extract optional parent metadata stored without needing DB schema migration
+  const first = data.profiles[0] as Record<string, unknown>;
+  const parentName = typeof first._parentName === 'string' ? first._parentName : '';
+  const onboardingCompleted = Boolean(first._onboardingCompleted);
+
   return {
+    parentName,
+    onboardingCompleted,
     profiles: data.profiles,
     activeProfileId: data.active_profile_id || data.profiles[0].id,
   };
@@ -61,10 +68,20 @@ export async function saveCloudKidStackState(
 ): Promise<void> {
   if (!supabase || !userId) return;
 
+  const profilesWithMeta = store.profiles.map((p, idx) =>
+    idx === 0
+      ? {
+          ...p,
+          _parentName: store.parentName ?? '',
+          _onboardingCompleted: Boolean(store.onboardingCompleted),
+        }
+      : p
+  );
+
   await supabase.from('kidstack_state').upsert(
     {
       user_id: userId,
-      profiles: store.profiles,
+      profiles: profilesWithMeta,
       active_profile_id: store.activeProfileId,
       updated_at: new Date().toISOString(),
     },

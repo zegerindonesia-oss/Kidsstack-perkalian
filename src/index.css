@@ -39,6 +39,10 @@
 }
 
 @media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
   .no-print {
     display: none !important;
   }
@@ -47,5 +51,14 @@
   }
   .print-break-inside-avoid {
     break-inside: avoid;
+  }
+  body.printing-certificate .hide-on-cert-print {
+    display: none !important;
+  }
+  body.printing-certificate #printable-certificate {
+    box-shadow: none !important;
+    margin: 0 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
   }
 }

@@ -13,6 +13,8 @@ export interface ChildProfile {
   id: string;
   name: string;
   grade: number;
+  age?: number;
+  goal?: string;
   avatarColor: string;
   createdAt: string;
   currentDay: number; // 1 to 30
@@ -26,6 +28,8 @@ export interface ChildProfile {
 }
 
 export interface KidStackStore {
+  parentName?: string;
+  onboardingCompleted?: boolean;
   profiles: ChildProfile[];
   activeProfileId: string;
 }
@@ -51,11 +55,19 @@ export function createEmptyGrid(): MasteryGrid {
   return grid;
 }
 
-export function createDefaultProfile(name = 'Raka', grade = 4, color = '#2563EB'): ChildProfile {
+export function createDefaultProfile(
+  name = 'Raka',
+  grade = 4,
+  color = '#2563EB',
+  age = 9,
+  goal = 'Hafal perkalian 1–10 tanpa hitung jari'
+): ChildProfile {
   return {
     id: `child_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     name,
     grade,
+    age,
+    goal,
     avatarColor: color,
     createdAt: todayISO(),
     currentDay: 1,
@@ -82,6 +94,8 @@ export function loadStore(): KidStackStore {
   }
   const initial = createDefaultProfile('Raka', 4, '#2563EB');
   return {
+    parentName: '',
+    onboardingCompleted: false,
     profiles: [initial],
     activeProfileId: initial.id,
   };
