@@ -644,7 +644,7 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
                 <input
                   type="number"
                   required
-                  min={6}
+                  min={5}
                   max={14}
                   value={newAge}
                   onChange={(e) => setNewAge(Number(e.target.value))}
@@ -654,14 +654,14 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">Kelas SD</label>
-              <div className="grid grid-cols-4 gap-2">
-                {[3, 4, 5, 6].map((g) => (
+              <div className="grid grid-cols-3 gap-2">
+                {[1, 2, 3, 4, 5, 6].map((g) => (
                   <button
                     key={g}
                     type="button"
                     onClick={() => {
                       setNewGrade(g);
-                      setNewAge(g + 5);
+                      setNewAge(g + 6);
                     }}
                     className={`py-2 rounded-xl text-xs font-bold border cursor-pointer ${
                       newGrade === g

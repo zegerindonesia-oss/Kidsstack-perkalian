@@ -171,7 +171,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             {[
               'Program 30 Hari Otomatisasi Perkalian 1–10 (10 menit/hari)',
               'Sinkronisasi cloud hingga 3 profil anak dalam 1 akun',
-              '0 Iklan, 0 Gacha, 100% aman untuk anak SD kelas 3–6',
+              '0 Iklan, 100% aman & bebas distraksi untuk anak SD kelas 1–6',
               'Termasuk Rapor Guru, 12 Kartu Trik Cepat, & Bank Soal Cerita',
             ].map((item) => (
               <li key={item} className="flex items-start gap-2.5">

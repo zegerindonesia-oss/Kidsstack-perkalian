@@ -41,8 +41,8 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
 }) => {
   const [parentName, setParentName] = useState<string>(initialParentName);
   const [childName, setChildName] = useState<string>(initialChildName === 'Raka' ? '' : initialChildName);
-  const [grade, setGrade] = useState<number>(initialGrade >= 3 && initialGrade <= 6 ? initialGrade : 4);
-  const [age, setAge] = useState<number>(initialGrade + 5);
+  const [grade, setGrade] = useState<number>(initialGrade >= 1 && initialGrade <= 6 ? initialGrade : 4);
+  const [age, setAge] = useState<number>(Math.max(6, initialGrade + 6));
   const [goal, setGoal] = useState<string>(GOALS[0]);
   const [avatarColor, setAvatarColor] = useState<string>('#2563EB');
 
@@ -127,7 +127,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
               <input
                 type="number"
                 required
-                min={6}
+                min={5}
                 max={14}
                 value={age}
                 onChange={(e) => setAge(Number(e.target.value))}
@@ -141,14 +141,14 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
             <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-2">
               <GraduationCap className="w-4 h-4 text-blue-600" /> Kelas SD Saat Ini
             </label>
-            <div className="grid grid-cols-4 gap-2">
-              {[3, 4, 5, 6].map((g) => (
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              {[1, 2, 3, 4, 5, 6].map((g) => (
                 <button
                   key={g}
                   type="button"
                   onClick={() => {
                     setGrade(g);
-                    setAge(g + 5);
+                    setAge(g + 6);
                   }}
                   className={`tactile-btn py-2.5 rounded-xl text-xs font-bold border cursor-pointer ${
                     grade === g
