@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import {
   Printer,
   Award,
@@ -15,6 +15,8 @@ import {
   ChevronRight,
   Shuffle,
   Volume2,
+  Square,
+  Loader2,
   LayoutGrid,
   CreditCard,
 } from 'lucide-react';
@@ -24,6 +26,7 @@ import {
   type ListeningCategory,
 } from '../data/listeningFlashcards';
 import { getGridStats, type ChildProfile } from '../lib/storage';
+import { speakFlashcard, stopFlashcardSpeech, type TtsStatus } from '../lib/tts';
 import { MultiplicationGrid } from './MultiplicationGrid';
 
 interface BonusVaultProps {
@@ -55,6 +58,7 @@ export const BonusVault: React.FC<BonusVaultProps> = ({ profile, parentName }) =
   const [lfPage, setLfPage] = useState<number>(0);
   const [lfShowAnswer, setLfShowAnswer] = useState<boolean>(true);
   const [lfViewMode, setLfViewMode] = useState<'card' | 'grid'>('card');
+  const [ttsStatus, setTtsStatus] = useState<TtsStatus>('idle');
 
   const stats = getGridStats(profile.currentGrid);
   const day0Stats = getGridStats(profile.day0Grid);
@@ -98,15 +102,18 @@ export const BonusVault: React.FC<BonusVaultProps> = ({ profile, parentName }) =
     }, 400);
   };
 
+  useEffect(() => {
+    stopFlashcardSpeech();
+    return () => stopFlashcardSpeech();
+  }, [activeListeningCard.id, tab]);
+
   const handleSpeakCard = () => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(
-      `${activeListeningCard.statement} ... ${activeListeningCard.question}`
-    );
-    utter.lang = 'id-ID';
-    utter.rate = 0.92;
-    window.speechSynthesis.speak(utter);
+    if (ttsStatus === 'playing' || ttsStatus === 'loading') {
+      stopFlashcardSpeech();
+      setTtsStatus('idle');
+      return;
+    }
+    void speakFlashcard(activeListeningCard.statement, activeListeningCard.question, setTtsStatus);
   };
 
   const certSerial = useMemo(() => {
@@ -732,9 +739,25 @@ export const BonusVault: React.FC<BonusVaultProps> = ({ profile, parentName }) =
                   <button
                     type="button"
                     onClick={handleSpeakCard}
-                    className="tactile-btn inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold cursor-pointer"
+                    className={`tactile-btn inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border text-xs font-bold cursor-pointer ${
+                      ttsStatus === 'playing'
+                        ? 'bg-rose-50 border-rose-200 text-rose-700'
+                        : 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                    }`}
                   >
-                    <Volume2 className="w-3.5 h-3.5" /> Bacakan Suara
+                    {ttsStatus === 'loading' ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" /> Menyiapkan Suara...
+                      </>
+                    ) : ttsStatus === 'playing' ? (
+                      <>
+                        <Square className="w-3 h-3 fill-current" /> Hentikan Suara
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 className="w-3.5 h-3.5" /> Bacakan Suara Bunda
+                      </>
+                    )}
                   </button>
                   <button
                     type="button"

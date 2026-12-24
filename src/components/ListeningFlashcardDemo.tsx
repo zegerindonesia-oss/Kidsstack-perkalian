@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Volume2, Headphones, Eye, EyeOff } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Volume2, Square, Loader2, Headphones, Eye, EyeOff } from 'lucide-react';
 import { LISTENING_FLASHCARDS } from '../data/listeningFlashcards';
+import { speakFlashcard, stopFlashcardSpeech, type TtsStatus } from '../lib/tts';
 
 // 6 representative sample cards for Landing Page interactive preview
 const DEMO_CARDS = [
@@ -16,15 +17,21 @@ const DEMO_CARDS = [
 export const ListeningFlashcardDemo: React.FC = () => {
   const [idx, setIdx] = useState<number>(0);
   const [showAnswer, setShowAnswer] = useState<boolean>(true);
+  const [ttsStatus, setTtsStatus] = useState<TtsStatus>('idle');
   const card = DEMO_CARDS[idx];
 
+  useEffect(() => {
+    stopFlashcardSpeech();
+    return () => stopFlashcardSpeech();
+  }, [idx]);
+
   const handleSpeak = () => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(`${card.statement} ... ${card.question}`);
-    utter.lang = 'id-ID';
-    utter.rate = 0.92;
-    window.speechSynthesis.speak(utter);
+    if (ttsStatus === 'playing' || ttsStatus === 'loading') {
+      stopFlashcardSpeech();
+      setTtsStatus('idle');
+      return;
+    }
+    void speakFlashcard(card.statement, card.question, setTtsStatus);
   };
 
   return (
@@ -45,9 +52,25 @@ export const ListeningFlashcardDemo: React.FC = () => {
         <button
           type="button"
           onClick={handleSpeak}
-          className="tactile-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs cursor-pointer"
+          className={`tactile-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold shadow-xs cursor-pointer ${
+            ttsStatus === 'playing'
+              ? 'bg-rose-600 hover:bg-rose-700 text-white'
+              : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+          }`}
         >
-          <Volume2 className="w-4 h-4" /> Dengarkan Contoh Suara
+          {ttsStatus === 'loading' ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" /> Menyiapkan Suara...
+            </>
+          ) : ttsStatus === 'playing' ? (
+            <>
+              <Square className="w-3.5 h-3.5 fill-current" /> Hentikan Suara
+            </>
+          ) : (
+            <>
+              <Volume2 className="w-4 h-4" /> Dengarkan Suara Bunda
+            </>
+          )}
         </button>
       </div>
 
