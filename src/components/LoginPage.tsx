@@ -18,6 +18,7 @@ interface LoginPageProps {
   hasAccess: boolean;
   checkingAccess: boolean;
   onBackToLanding: () => void;
+  onOpenCheckout: () => void;
   onRecheckAccess: () => Promise<void>;
   onSignOut: () => Promise<void>;
 }
@@ -51,6 +52,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   hasAccess,
   checkingAccess,
   onBackToLanding,
+  onOpenCheckout,
   onRecheckAccess,
   onSignOut,
 }) => {
@@ -231,14 +233,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
                 <div className="space-y-2.5">
                   {mayarUrl ? (
-                    <a
-                      href={mayarUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="tactile-btn w-full py-3.5 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-600/20"
+                    <button
+                      type="button"
+                      onClick={onOpenCheckout}
+                      className="tactile-btn w-full py-3.5 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-600/20 cursor-pointer"
                     >
                       Beli Akses Lifetime · Rp99.000 <ExternalLink className="w-4 h-4" />
-                    </a>
+                    </button>
                   ) : (
                     <button
                       type="button"
@@ -401,14 +402,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <div className="pt-4 border-t border-slate-100 text-center space-y-1.5">
                   <p className="text-xs text-slate-500">Belum punya lisensi KidStack 30 Hari?</p>
                   {mayarUrl ? (
-                    <a
-                      href={mayarUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700"
+                    <button
+                      type="button"
+                      onClick={onOpenCheckout}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer"
                     >
                       Beli Akses Lifetime · Rp99.000 <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
+                    </button>
                   ) : (
                     <button
                       type="button"

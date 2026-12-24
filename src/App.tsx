@@ -3,6 +3,7 @@ import type { User } from '@supabase/supabase-js';
 import { LandingPage } from './components/LandingPage';
 import { KidStackApp } from './components/KidStackApp';
 import { LoginPage } from './components/LoginPage';
+import { CheckoutModal } from './components/CheckoutModal';
 import { loadStore, saveStore, type KidStackStore, type MasteryGrid } from './lib/storage';
 import {
   supabase,
@@ -14,6 +15,7 @@ import {
 export function App() {
   const [view, setView] = useState<'landing' | 'login' | 'app'>('landing');
   const [store, setStore] = useState<KidStackStore>(() => loadStore());
+  const [showCheckout, setShowCheckout] = useState<boolean>(false);
 
   // Strict SaaS Auth & Entitlement state (Full App is ALWAYS locked until logged in + active entitlement)
   const [user, setUser] = useState<User | null>(null);
@@ -155,32 +157,66 @@ export function App() {
 
   if (view === 'login') {
     return (
-      <LoginPage
-        userEmail={user?.email ?? null}
-        userPhone={user?.phone ?? null}
-        hasAccess={hasAccess}
-        checkingAccess={checkingAccess}
-        onBackToLanding={() => {
-          setView('landing');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        onRecheckAccess={async () => {
-          const allowed = await verifyEntitlementAndSync(user);
-          if (allowed) {
-            setView('app');
-          }
-        }}
-        onSignOut={handleSignOut}
-      />
+      <>
+        <LoginPage
+          userEmail={user?.email ?? null}
+          userPhone={user?.phone ?? null}
+          hasAccess={hasAccess}
+          checkingAccess={checkingAccess}
+          onBackToLanding={() => {
+            setView('landing');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onOpenCheckout={() => setShowCheckout(true)}
+          onRecheckAccess={async () => {
+            const allowed = await verifyEntitlementAndSync(user);
+            if (allowed) {
+              setView('app');
+            }
+          }}
+          onSignOut={handleSignOut}
+        />
+        <CheckoutModal
+          open={showCheckout}
+          prefillEmail={user?.email ?? null}
+          onClose={() => setShowCheckout(false)}
+          onAfterPayment={async () => {
+            if (user) {
+              const allowed = await verifyEntitlementAndSync(user);
+              if (allowed) setView('app');
+            } else {
+              setView('login');
+            }
+          }}
+        />
+      </>
     );
   }
 
   return (
-    <LandingPage
-      isLoggedIn={Boolean(user && hasAccess)}
-      onOpenLogin={handleOpenLogin}
-      onOpenFullApp={handleOpenFullApp}
-    />
+    <>
+      <LandingPage
+        isLoggedIn={Boolean(user && hasAccess)}
+        onOpenLogin={handleOpenLogin}
+        onOpenCheckout={() => setShowCheckout(true)}
+        onOpenFullApp={handleOpenFullApp}
+      />
+      <CheckoutModal
+        open={showCheckout}
+        prefillEmail={user?.email ?? null}
+        onClose={() => setShowCheckout(false)}
+        onAfterPayment={async () => {
+          if (user) {
+            const allowed = await verifyEntitlementAndSync(user);
+            if (allowed) {
+              setView('app');
+              return;
+            }
+          }
+          setView('login');
+        }}
+      />
+    </>
   );
 }
 

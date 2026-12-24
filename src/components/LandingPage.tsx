@@ -30,6 +30,7 @@ import { InteractiveDemo } from './InteractiveDemo';
 interface LandingPageProps {
   isLoggedIn?: boolean;
   onOpenLogin: () => void;
+  onOpenCheckout: () => void;
   onOpenFullApp: (grade?: number, demoGrid?: MasteryGrid) => void;
 }
 
@@ -112,6 +113,7 @@ const fadeUp = {
 export const LandingPage: React.FC<LandingPageProps> = ({
   isLoggedIn = false,
   onOpenLogin,
+  onOpenCheckout,
   onOpenFullApp,
 }) => {
   const { day0, day30 } = useMemo(() => buildIllustrationGrids(), []);
@@ -124,14 +126,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     children,
   }) =>
     mayarCheckoutUrl ? (
-      <a
-        href={mayarCheckoutUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={className}
-      >
+      <button type="button" onClick={onOpenCheckout} className={`${className ?? ''} cursor-pointer`}>
         {children}
-      </a>
+      </button>
     ) : (
       <a href="#harga" className={className}>
         {children}
