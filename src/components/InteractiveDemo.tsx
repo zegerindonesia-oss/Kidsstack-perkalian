@@ -33,7 +33,7 @@ const ELIMINATION_CAPTIONS = [
   { count: 64, label: 'Hapus ×1 dan ×10 — cukup pakai pola cermin & tambah nol.' },
   { count: 36, label: 'Hapus ×2 dan ×5 — cukup gandakan & setengah dari ×10.' },
   { count: 25, label: 'Hapus ×9 — pakai jurus jari & pola kurang 1.' },
-  { count: 15, label: 'Jurus bolak-balik (7×8 = 8×7) → tinggal 15 fakta inti saja!' },
+  { count: 15, label: 'Trik Tukar Posisi (7×8 = 8×7) → tinggal 15 fakta inti saja!' },
 ];
 
 interface InteractiveDemoProps {
@@ -243,7 +243,7 @@ export const InteractiveDemo: React.FC<InteractiveDemoProps> = ({ onOpenFullApp 
   const sidebarSteps = [
     { num: 1, title: 'Lihat rahasia: 100 hafalan jadi 15' },
     { num: 2, title: 'Tes kilat 15 detik' },
-    { num: 3, title: 'Jinakkan makhluk bandel 7 × 8' },
+    { num: 3, title: 'Kalahkan Bos Angka 7 × 8' },
     { num: 4, title: 'Dapat peta perkalian anak' },
   ];
 
@@ -574,7 +574,7 @@ export const InteractiveDemo: React.FC<InteractiveDemoProps> = ({ onOpenFullApp 
               >
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold mb-4">
                   <ShieldAlert className="w-3.5 h-3.5" />
-                  Makhluk bandel muncul: 7 × 8
+                  Bos Angka muncul: Kapten 56 (7 × 8)
                 </span>
 
                 <div className="my-2">
@@ -611,8 +611,8 @@ export const InteractiveDemo: React.FC<InteractiveDemoProps> = ({ onOpenFullApp 
 
                 <p className="text-sm text-slate-600 leading-relaxed mb-6">
                   {!grouped5678
-                    ? '7 × 8 termasuk fakta yang paling sering bikin anak tersandung. Jurusnya: tulis angka berurutan 5, 6, 7, 8.'
-                    : '56 = 7 × 8. Sekali ingat, susah lupa. Sekarang jinakkan makhluknya: jawab 7 × 8 dengan benar 3 kali!'}
+                    ? '7 × 8 termasuk soal yang paling sering bikin anak ragu. Triknya: tulis angka berurutan 5, 6, 7, 8.'
+                    : '56 = 7 × 8. Sekali paham polanya, langsung nempel! Sekarang kalahkan Kapten 56: jawab 7 × 8 dengan benar 3 kali!'}
                 </p>
 
                 {!grouped5678 ? (
@@ -639,7 +639,7 @@ export const InteractiveDemo: React.FC<InteractiveDemoProps> = ({ onOpenFullApp 
                     }}
                     className="tactile-btn w-full py-3.5 px-6 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-md shadow-rose-600/20 cursor-pointer"
                   >
-                    <Swords className="w-4 h-4" /> Lawan Makhluk Bandel!
+                    <Swords className="w-4 h-4" /> Kalahkan Bos Angka!
                   </button>
                 )}
               </motion.div>
@@ -657,7 +657,7 @@ export const InteractiveDemo: React.FC<InteractiveDemoProps> = ({ onOpenFullApp 
               >
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-bold uppercase tracking-wider text-rose-600">
-                    Makhluk Bandel
+                    Bos Angka · Kapten 56
                   </span>
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-semibold text-slate-500">Kekuatan tersisa</span>
@@ -699,7 +699,7 @@ export const InteractiveDemo: React.FC<InteractiveDemoProps> = ({ onOpenFullApp 
                     )}
                     {battleFeedback?.type === 'correct' && (
                       <p className="text-sm font-bold text-emerald-600">
-                        {bossHp === 0 ? 'Makhluk bandel berhasil dijinakkan!' : 'Kena! Lanjut!'}
+                        {bossHp === 0 ? 'Kapten 56 berhasil dikalahkan!' : 'Tepat! Lanjut!'}
                       </p>
                     )}
                   </div>
@@ -769,7 +769,7 @@ export const InteractiveDemo: React.FC<InteractiveDemoProps> = ({ onOpenFullApp 
                   ) : missedFacts.length > 0 ? (
                     <p>
                       <strong className="text-slate-900">
-                        Calon makhluk bandel berikutnya: {missedFacts.slice(0, 3).join(', ')}.
+                        Target Bos Angka berikutnya: {missedFacts.slice(0, 3).join(', ')}.
                       </strong>{' '}
                       Di program lengkap, fakta seperti ini diselipkan 2–4 sekaligus di antara fakta yang sudah lancar, 10 menit sehari, sampai ikut lancar.{' '}
                       <span className="text-slate-500">{gradeInfo.schoolRelevance}</span>
@@ -794,7 +794,7 @@ export const InteractiveDemo: React.FC<InteractiveDemoProps> = ({ onOpenFullApp 
                     href="#harga"
                     className="tactile-btn py-3 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm text-center"
                   >
-                    Ambil Akses · Rp97.500
+                    Ambil Akses · Rp99.000
                   </a>
                 </div>
               </motion.div>

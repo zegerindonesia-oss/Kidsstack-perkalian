@@ -338,7 +338,7 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
                           className="tactile-btn px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-bold text-sm inline-flex items-center gap-2 cursor-pointer"
                         >
                           <Sparkles className="w-4 h-4 text-amber-300" />
-                          Ronde Bonus Harian
+                          Misi Ekstra Harian
                         </button>
                       </div>
                     </div>
@@ -347,7 +347,7 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
                   {/* 6 Islands Curriculum List */}
                   <div className="space-y-3">
                     <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-400 px-1">
-                      Peta 6 Pulau (Program 30 Hari)
+                      6 Zona Misi (Program 30 Hari)
                     </h3>
                     {ISLAND_MODULES.map((mod) => {
                       const isCurrent =
@@ -377,7 +377,7 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
                                 </span>
                                 {isTamed && (
                                   <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600">
-                                    <CheckCircle2 className="w-3.5 h-3.5" /> Bos Jinak
+                                    <CheckCircle2 className="w-3.5 h-3.5" /> Bos Tuntas
                                   </span>
                                 )}
                               </div>
@@ -396,7 +396,7 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
                               }
                               className="tactile-btn px-4 py-2 rounded-xl bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 text-xs font-bold cursor-pointer shrink-0"
                             >
-                              Latihan Pulau
+                              Mulai Zona
                             </button>
                           </div>
                         </div>

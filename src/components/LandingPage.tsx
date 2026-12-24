@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   ArrowRight,
   CheckCircle2,
@@ -14,6 +15,11 @@ import {
   ChevronDown,
   LogIn,
   GraduationCap,
+  AlertCircle,
+  Brain,
+  Zap,
+  Rocket,
+  Heart,
 } from 'lucide-react';
 import { ISLAND_MODULES, RESEARCH_CITATIONS, getFactKey } from '../data/curriculum';
 import { createEmptyGrid, type MasteryGrid } from '../lib/storage';
@@ -34,15 +40,17 @@ function buildIllustrationGrids() {
   for (let r = 1; r <= 10; r++) {
     for (let c = 1; c <= 10; c++) {
       const key = getFactKey(r, c);
-      // Day 30: all mastered green
       day30[key] = { status: 'lancar', attempts: 5, bestMs: 1600, lancarDays: ['1', '2', '3'] };
 
-      // Day 0: realistic SD student pattern (easy x1, x2, x5, x10 green; mid amber; 6/7/8 red/untested)
       if (r === 1 || c === 1 || r === 10 || c === 10 || r === 2 || c === 2) {
         day0[key] = { status: 'lancar', attempts: 1, bestMs: 2100, lancarDays: ['1'] };
       } else if (r === 5 || c === 5) {
         day0[key] = { status: 'lambat', attempts: 1, bestMs: 3900, lancarDays: [] };
-      } else if ((r >= 6 && r <= 8 && c >= 6 && c <= 8) || (r === 4 && c === 7) || (r === 7 && c === 4)) {
+      } else if (
+        (r >= 6 && r <= 8 && c >= 6 && c <= 8) ||
+        (r === 4 && c === 7) ||
+        (r === 7 && c === 4)
+      ) {
         day0[key] = { status: 'salah', attempts: 1, lancarDays: [] };
       }
     }
@@ -50,24 +58,56 @@ function buildIllustrationGrids() {
   return { day0, day30 };
 }
 
+const PAIN_POINTS = [
+  {
+    title: 'Masih hitung jari di kelas 4–5 SD',
+    desc: 'Bertemu 7 × 8 atau 6 × 7 langsung diam lama, menghitung di balik meja, atau menebak asal.',
+  },
+  {
+    title: 'Hafal hari ini, besok lupa lagi',
+    desc: 'Sudah disuruh menghafal tabel 1–10 semalaman, tapi saat ulangan atau PR minggu depan hilang lagi.',
+  },
+  {
+    title: 'Macet di porogapit, pecahan & TKA',
+    desc: 'Bukan tidak paham konsep pembagian atau pecahan, tapi energi otak habis duluan untuk perkalian dasar.',
+  },
+  {
+    title: 'Drama malam hari & takut iklan HP',
+    desc: 'Menemani PR sering bikin orang tua terpancing emosi, sementara game belajar biasa penuh iklan dan gacha.',
+  },
+];
+
 const FAQS = [
   {
     q: 'Apakah anak kelas 1 atau 2 SD bisa langsung ikut?',
-    a: 'Belum disarankan. Anak kelas 1–2 sebaiknya menguatkan penjumlahan dan pengurangan dulu agar tidak bingung konsep. Program KidStack Perkalian dirancang optimal untuk kelas 3–5 SD dan penguatan kelas 6 SD.',
+    a: 'Belum disarankan. Anak kelas 1–2 sebaiknya menguatkan penjumlahan dan pengurangan dulu agar tidak bingung konsep. KidStack Perkalian dirancang optimal untuk kelas 3–5 SD dan penguatan kelas 6 SD.',
   },
   {
-    q: 'Kenapa hanya 10 menit sehari? Apakah cukup?',
-    a: 'Cukup dan justru lebih efektif. Berdasarkan riset spaced repetition, latihan singkat tapi konsisten setiap hari membentuk memori jangka panjang jauh lebih kuat dibanding menghafal 1–2 jam sekaligus.',
+    q: 'Kenapa hanya 10 menit sehari? Apakah benar cukup?',
+    a: 'Justru jauh lebih efektif. Berdasarkan riset spaced repetition, latihan singkat tapi konsisten setiap hari membentuk memori otomatis jauh lebih kuat dibanding maraton 1–2 jam yang bikin anak bosan.',
   },
   {
-    q: 'Apakah ada iklan, gacha, atau elemen yang bikin anak kecanduan layar?',
-    a: 'Tidak ada sama sekali. 0 iklan, 0 gacha, 0 loot box. Setelah sesi 10 menit selesai, anak tahu waktunya berhenti—atau bisa memilih 1 Ronde Bonus Harian jika sedang bersemangat.',
+    q: 'Apakah ada iklan, gacha, atau unsur yang bikin anak kecanduan layar?',
+    a: 'Tidak ada sama sekali. 0 iklan, 0 gacha, 0 loot box. Selesai 10 menit, anak tahu waktunya berhenti—atau bisa memilih Misi Ekstra Harian jika sedang semangat.',
   },
   {
-    q: 'Apakah bisa dipakai lebih dari satu anak di rumah?',
-    a: 'Bisa! Satu akses KidStack mendukung hingga 3 profil anak sekaligus, masing-masing dengan Peta 10×10, jadwal hari, dan rapor progres yang terpisah.',
+    q: 'Bagaimana cara login setelah pembayaran Rp99.000?',
+    a: 'Sangat simpel. Anda cukup ingat domain website KidStack ini, klik tombol Masuk, lalu login 1 klik pakai akun Google atau Email yang sama dengan saat membayar. Akses lifetime langsung terbuka di HP, tablet, maupun laptop!',
+  },
+  {
+    q: 'Apakah bisa dipakai untuk kakak dan adik sekaligus?',
+    a: 'Bisa! Satu akses KidStack berlaku untuk hingga 3 profil anak sekaligus, masing-masing dengan Peta 10×10, jadwal hari, dan sertifikat terpisah.',
   },
 ];
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] as const },
+  },
+};
 
 export const LandingPage: React.FC<LandingPageProps> = ({
   isLoggedIn = false,
@@ -79,9 +119,28 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const mayarCheckoutUrl = getMayarCheckoutUrl();
 
+  const CheckoutCTA: React.FC<{ className?: string; children: React.ReactNode }> = ({
+    className,
+    children,
+  }) =>
+    mayarCheckoutUrl ? (
+      <a
+        href={mayarCheckoutUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={className}
+      >
+        {children}
+      </a>
+    ) : (
+      <a href="#harga" className={className}>
+        {children}
+      </a>
+    );
+
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
-      {/* Navbar */}
+    <div className="min-h-screen bg-[#FAFAF9] text-slate-900 overflow-x-hidden">
+      {/* Sticky Glass Navbar */}
       <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <a href="#" className="flex items-center gap-2.5">
@@ -97,17 +156,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </a>
 
           <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
+            <a href="#masalah" className="hover:text-blue-600 transition-colors">
+              Masalah
+            </a>
             <a href="#demo" className="hover:text-blue-600 transition-colors">
               Demo 1 Menit
             </a>
             <a href="#rencana" className="hover:text-blue-600 transition-colors">
-              Rencana 30 Hari
-            </a>
-            <a href="#riset" className="hover:text-blue-600 transition-colors">
-              Riset
+              Program 30 Hari
             </a>
             <a href="#harga" className="hover:text-blue-600 transition-colors">
-              Paket & Bonus
+              Harga
             </a>
           </nav>
 
@@ -117,280 +176,397 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               onClick={onOpenLogin}
               className="tactile-btn px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <LogIn className="w-3.5 h-3.5" />
+              <LogIn className="w-3.5 h-3.5 text-blue-600" />
               {isLoggedIn ? 'Dashboard' : 'Masuk'}
             </button>
-            {mayarCheckoutUrl ? (
-              <a
-                href={mayarCheckoutUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hidden sm:inline-flex tactile-btn px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold items-center gap-1.5 shadow-xs"
-              >
-                Ambil Akses
-              </a>
-            ) : (
-              <a
-                href="#harga"
-                className="hidden sm:inline-flex tactile-btn px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold items-center gap-1.5 shadow-xs"
-              >
-                Ambil Akses
-              </a>
-            )}
+            <CheckoutCTA className="hidden sm:inline-flex tactile-btn px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold items-center gap-1.5 shadow-sm shadow-blue-600/20">
+              Ambil Akses · Rp99rb
+            </CheckoutCTA>
           </div>
         </div>
       </header>
 
-      {/* Asymmetrical Hero */}
-      <section className="pt-12 pb-16 sm:pt-16 sm:pb-24 px-4 sm:px-6">
+      {/* SECTION 1: EDITORIAL SPLIT HERO */}
+      <section className="relative pt-10 pb-16 sm:pt-16 sm:pb-24 px-4 sm:px-6 bg-gradient-to-b from-white via-[#F8FAFC] to-[#FAFAF9]">
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Copy */}
-          <div className="lg:col-span-6 space-y-6">
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            variants={fadeUp}
+            className="lg:col-span-6 space-y-6"
+          >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-blue-700 text-xs font-bold">
               <ShieldCheck className="w-4 h-4" />
-              Untuk Anak SD Kelas 3–6 · 0 Iklan · Tanpa Gacha
+              Untuk Anak SD Kelas 3–6 · 0 Iklan · 0 Gacha
             </div>
 
-            <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.1]">
-              Hafal Perkalian 1–10 dalam 30 Hari.{' '}
-              <span className="text-blue-600">Cukup 10 Menit Sehari.</span>
+            <h1 className="text-4xl sm:text-[50px] font-extrabold text-slate-900 tracking-tight leading-[1.08]">
+              Anak Hafal Perkalian 1–10 dalam 30 Hari —{' '}
+              <span className="text-blue-600">Tanpa Drama PR & Tanpa Hitung Jari.</span>
             </h1>
 
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
-              Bukan hafalan buta 100 soal yang bikin anak stres. KidStack meringkas 100 tabel perkalian menjadi{' '}
-              <strong className="text-slate-900">15 fakta inti</strong> dengan jurus mental, latihan aktif ketik jawaban, dan Peta 10×10 yang terukur.
+              Cukup <strong className="text-slate-900">10 menit sehari</strong>. KidStack meringkas 100 tabel perkalian menjadi hanya{' '}
+              <strong className="text-slate-900">15 fakta inti</strong> dengan trik visual yang mudah diingat, latihan refleks ≤ 3 detik, dan Peta Kemajuan 10×10 yang bisa dipantau orang tua kapan saja.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <a
                 href="#demo"
-                className="tactile-btn px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-600/20 inline-flex items-center gap-2"
+                className="tactile-btn px-6 py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-600/25 inline-flex items-center gap-2"
               >
-                Coba Demo 1 Menit <ArrowRight className="w-4 h-4" />
+                Coba Demo 1 Menit Gratis <ArrowRight className="w-4 h-4" />
               </a>
               <button
                 type="button"
                 onClick={onOpenLogin}
-                className="tactile-btn px-6 py-3.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold text-sm inline-flex items-center gap-2 cursor-pointer"
+                className="tactile-btn px-6 py-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold text-sm inline-flex items-center gap-2 shadow-xs cursor-pointer"
               >
                 <LogIn className="w-4 h-4 text-blue-600" />
                 {isLoggedIn ? 'Masuk Dashboard' : 'Masuk'}
               </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-200/80 max-w-md">
+            <div className="grid grid-cols-3 gap-4 pt-5 border-t border-slate-200/80 max-w-md">
               <div>
                 <div className="font-math text-2xl font-extrabold text-slate-900">100 → 15</div>
                 <div className="text-xs text-slate-500">Fakta inti saja</div>
               </div>
               <div>
                 <div className="font-math text-2xl font-extrabold text-slate-900">≤ 3 detik</div>
-                <div className="text-xs text-slate-500">Standar lancar</div>
+                <div className="text-xs text-slate-500">Standar refleks</div>
               </div>
               <div>
                 <div className="font-math text-2xl font-extrabold text-slate-900">3 Anak</div>
-                <div className="text-xs text-slate-500">Dalam 1 akses</div>
+                <div className="text-xs text-slate-500">Dalam 1 akun</div>
               </div>
             </div>
-          </div>
+          </motion.div>
 
-          {/* Right Interactive Visual: Day 0 vs Day 30 Map */}
-          <div className="lg:col-span-6">
-            <div className="bg-white rounded-3xl border border-slate-200/90 shadow-elevated p-5 sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                    Peta Kemajuan 10×10
-                  </div>
-                  <div className="text-sm font-extrabold text-slate-900">
-                    {heroView === 'day0'
-                      ? 'Hari ke-0: Terlihat jelas kotak yang masih tersendat'
-                      : 'Hari ke-30: Seluruh 100 fakta lancar ≤ 3 detik'}
-                  </div>
-                </div>
-                <div className="inline-flex bg-slate-100 p-1 rounded-xl">
-                  <button
-                    type="button"
-                    onClick={() => setHeroView('day0')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                      heroView === 'day0'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                  >
-                    Hari ke-0
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setHeroView('day30')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                      heroView === 'day30'
-                        ? 'bg-emerald-600 text-white shadow-xs'
-                        : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                  >
-                    Hari ke-30
-                  </button>
-                </div>
-              </div>
-
-              <MultiplicationGrid
-                mode="mastery"
-                grid={heroView === 'day0' ? day0 : day30}
-                compact
+          {/* Right Editorial Photography + Floating Animated Proof Badges */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 16 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-6 relative"
+          >
+            <div className="relative rounded-[28px] overflow-hidden border border-slate-200/90 shadow-elevated bg-slate-100 aspect-[4/3]">
+              <img
+                src="/images/hero-mom-child.jpg"
+                alt="Ibu dan anak belajar perkalian bersama dengan tenang menggunakan tablet KidStack"
+                className="w-full h-full object-cover"
               />
-
-              <div className="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                <div className="flex items-center gap-3">
-                  <span className="inline-flex items-center gap-1">
-                    <span className="w-2.5 h-2.5 rounded-xs bg-emerald-500" /> Lancar
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <span className="w-2.5 h-2.5 rounded-xs bg-amber-400" /> Lambat
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <span className="w-2.5 h-2.5 rounded-xs bg-rose-500" /> Salah
-                  </span>
-                </div>
-                <span className="font-semibold text-slate-700">
-                  Klik tombol Hari ke-0 / ke-30 di atas
-                </span>
-              </div>
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-900/35 via-transparent to-transparent" />
             </div>
-          </div>
+
+            {/* Floating Badge Top-Left: Instant Recall Proof */}
+            <motion.div
+              animate={{ y: [0, -6, 0] }}
+              transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+              className="hidden sm:flex items-center gap-3 absolute -top-4 -left-4 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-elevated rounded-2xl px-4 py-3"
+            >
+              <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                <Zap className="w-4 h-4 fill-current" />
+              </div>
+              <div>
+                <div className="font-math text-sm font-extrabold text-slate-900">7 × 8 = 56</div>
+                <div className="text-[11px] font-semibold text-emerald-600">Lancar · 1,4 detik ✓</div>
+              </div>
+            </motion.div>
+
+            {/* Floating Badge Bottom-Right: Parent Peace of Mind */}
+            <motion.div
+              animate={{ y: [0, 6, 0] }}
+              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
+              className="flex items-center gap-3 absolute -bottom-4 right-3 sm:-right-3 bg-slate-900/95 backdrop-blur-md text-white border border-white/10 shadow-elevated rounded-2xl px-4 py-3"
+            >
+              <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center">
+                <Heart className="w-4 h-4 fill-current" />
+              </div>
+              <div>
+                <div className="text-xs font-extrabold">10 Menit Sehari · Tanpa Marah</div>
+                <div className="text-[11px] text-slate-300">Hari ke-30: 100/100 kotak hijau</div>
+              </div>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
-      {/* Bento Grid: Why Fluency Matters for Grades 3-6 */}
-      <section className="py-16 px-4 sm:px-6 bg-white border-y border-slate-200/70">
-        <div className="max-w-6xl mx-auto">
-          <div className="max-w-2xl mb-10">
-            <p className="text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">
-              Kenapa Kelancaran Perkalian Krusial?
-            </p>
-            <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-              Bukan sekadar bisa hitung pakai jari — tapi otomatis di bawah 3 detik
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-            <div className="md:col-span-5 p-6 rounded-3xl bg-slate-900 text-white flex flex-col justify-between">
-              <div>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-emerald-300 text-xs font-bold mb-4">
-                  <Clock className="w-3.5 h-3.5" /> Definisi Hafal KidStack
-                </span>
-                <h3 className="text-2xl font-extrabold tracking-tight mb-2">
-                  Benar ≤ 3 detik, di 3 hari yang berbeda.
-                </h3>
-                <p className="text-sm text-slate-300 leading-relaxed">
-                  Jika anak hanya hafal hari ini lalu lupa besok, itu belum otomatis. Sistem KidStack baru menandai kotak hijau permanen setelah teruji cepat di 3 hari berbeda.
-                </p>
+      {/* SECTION 2: PAIN POINTS & AGITATION (#masalah) */}
+      <section id="masalah" className="py-16 sm:py-24 px-4 sm:px-6 bg-white border-y border-slate-200/70 scroll-mt-16">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left: Empathetic Photo */}
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={fadeUp}
+            className="lg:col-span-5 relative"
+          >
+            <div className="rounded-[28px] overflow-hidden border border-slate-200 shadow-elevated bg-slate-100 aspect-[4/4.2]">
+              <img
+                src="/images/pain-homework.jpg"
+                alt="Anak SD sedang bingung menghitung jari saat mengerjakan PR perkalian di malam hari"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl p-3.5 shadow-card flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                <AlertCircle className="w-5 h-5" />
               </div>
-              <div className="mt-6 pt-4 border-t border-white/10 text-xs text-slate-400">
-                Mencegah sistem kebut semalam & membangun memori otomatis jangka panjang.
+              <div className="text-xs leading-snug">
+                <span className="font-extrabold text-slate-900 block">
+                  "7 × 8 berapa ya… kemarin kan baru dihafal?"
+                </span>
+                <span className="text-slate-500">
+                  Situasi yang dialami ribuan orang tua anak SD kelas 3–6 setiap malam.
+                </span>
               </div>
             </div>
+          </motion.div>
 
-            <div className="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {[
-                {
-                  grade: 'Kelas 3 SD',
-                  title: 'Fondasi Perkalian 1–10',
-                  desc: 'Waktu emas membangun otomatisasi sebelum materi menumpuk di kelas atas.',
-                },
-                {
-                  grade: 'Kelas 4 SD',
-                  title: 'Pembagian & Perkalian Bersusun',
-                  desc: 'Tanpa perkalian otomatis, soal pembagian porogapit dan faktor terasa sangat berat.',
-                },
-                {
-                  grade: 'Kelas 5 SD',
-                  title: 'Kunci Pecahan, KPK & FPB',
-                  desc: 'Menyederhanakan pecahan dan menyamakan penyebut 100% bergantung pada kelancaran perkalian.',
-                },
-                {
-                  grade: 'Kelas 6 SD',
-                  title: 'Kecepatan & Ketenangan TKA',
-                  desc: 'Menghemat waktu hitung dasar sehingga energi otak fokus ke pemahaman soal cerita ujian.',
-                },
-              ].map((card) => (
+          {/* Right: 4 Pain Point Cards + Root Cause */}
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={fadeUp}
+            className="lg:col-span-7 space-y-6"
+          >
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-rose-600 mb-2">
+                Akar Masalah yang Sering Terlewat
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                Pernahkah malam-malam menemani PR Matematika, ujung-ujungnya Ayah/Bunda ikut emosi?
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {PAIN_POINTS.map((p, i) => (
                 <div
-                  key={card.grade}
-                  className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between"
+                  key={p.title}
+                  className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-rose-200 transition-colors"
                 >
-                  <div>
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 mb-1.5">
-                      <GraduationCap className="w-3.5 h-3.5" /> {card.grade}
-                    </span>
-                    <h4 className="font-extrabold text-slate-900 mb-1">{card.title}</h4>
-                    <p className="text-xs text-slate-600 leading-relaxed">{card.desc}</p>
-                  </div>
+                  <span className="font-math text-xs font-extrabold text-rose-500">
+                    0{i + 1}
+                  </span>
+                  <h3 className="font-extrabold text-slate-900 text-sm mt-1 mb-1">{p.title}</h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">{p.desc}</p>
                 </div>
               ))}
             </div>
+
+            <div className="p-5 rounded-2xl bg-slate-900 text-white flex items-start gap-3.5">
+              <Brain className="w-6 h-6 text-blue-400 shrink-0 mt-0.5" />
+              <div className="text-sm leading-relaxed text-slate-200">
+                <strong className="text-white block mb-0.5">
+                  Masalahnya BUKAN karena anak Anda kurang pintar.
+                </strong>
+                Anak disuruh menghafal <span className="font-math font-bold text-white">100</span> angka sekaligus tanpa pola. Begitu 100 tabel diringkas menjadi{' '}
+                <span className="font-math font-bold text-emerald-400">15 fakta inti</span> dan dilatih 10 menit/hari, otak anak langsung menangkapnya tanpa stres.
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* SECTION 3: BEFORE VS AFTER TRANSFORMATION + GRADE 3-6 IMPACT */}
+      <section className="py-16 sm:py-24 px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto space-y-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.2 }}
+              variants={fadeUp}
+              className="lg:col-span-5 space-y-5"
+            >
+              <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
+                Terukur Nyata, Bukan Cuma Perasaan
+              </p>
+              <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                Standar Hafal KidStack: Benar ≤ 3 Detik, di 3 Hari Berbeda.
+              </h2>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Ayah/Bunda tidak perlu menebak-nebak perkalian mana yang masih lemah. Setiap sesi otomatis memperbarui <strong>Peta Kemajuan 10×10</strong> secara real-time.
+              </p>
+
+              <div className="grid grid-cols-2 gap-3 pt-2">
+                {[
+                  { g: 'Kelas 3 SD', d: 'Fondasi emas sebelum materi menumpuk.' },
+                  { g: 'Kelas 4 SD', d: 'Pembagian porogapit & faktor jadi lancar.' },
+                  { g: 'Kelas 5 SD', d: 'Kunci cepat pecahan, KPK & FPB.' },
+                  { g: 'Kelas 6 SD', d: 'Hemat waktu saat ujian & TKA SD.' },
+                ].map((c) => (
+                  <div key={c.g} className="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
+                    <div className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 mb-1">
+                      <GraduationCap className="w-3.5 h-3.5" /> {c.g}
+                    </div>
+                    <p className="text-xs text-slate-600 leading-snug">{c.d}</p>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+
+            {/* Interactive Day 0 vs Day 30 Map */}
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.2 }}
+              variants={fadeUp}
+              className="lg:col-span-7"
+            >
+              <div className="bg-white rounded-3xl border border-slate-200/90 shadow-elevated p-5 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                      Simulasi Transformasi 30 Hari
+                    </div>
+                    <div className="text-sm font-extrabold text-slate-900">
+                      {heroView === 'day0'
+                        ? 'Hari ke-0: Terlihat jelas angka mana yang masih tersendat'
+                        : 'Hari ke-30: Seluruh 100 fakta otomatis ≤ 3 detik'}
+                    </div>
+                  </div>
+                  <div className="inline-flex bg-slate-100 p-1 rounded-xl">
+                    <button
+                      type="button"
+                      onClick={() => setHeroView('day0')}
+                      className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        heroView === 'day0'
+                          ? 'bg-white text-slate-900 shadow-xs'
+                          : 'text-slate-500 hover:text-slate-800'
+                      }`}
+                    >
+                      Hari ke-0
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHeroView('day30')}
+                      className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        heroView === 'day30'
+                          ? 'bg-emerald-600 text-white shadow-xs'
+                          : 'text-slate-500 hover:text-slate-800'
+                      }`}
+                    >
+                      Hari ke-30
+                    </button>
+                  </div>
+                </div>
+
+                <MultiplicationGrid
+                  mode="mastery"
+                  grid={heroView === 'day0' ? day0 : day30}
+                  compact
+                />
+
+                <div className="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex items-center gap-1">
+                      <span className="w-2.5 h-2.5 rounded-xs bg-emerald-500" /> Lancar ≤3d
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <span className="w-2.5 h-2.5 rounded-xs bg-amber-400" /> Lambat &gt;3d
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <span className="w-2.5 h-2.5 rounded-xs bg-rose-500" /> Perlu Ulang
+                    </span>
+                  </div>
+                  <span className="font-semibold text-blue-600">
+                    Klik Hari ke-0 / ke-30 untuk melihat perubahannya
+                  </span>
+                </div>
+              </div>
+            </motion.div>
           </div>
         </div>
       </section>
 
-      {/* EMBEDDED 1-MINUTE INTERACTIVE DEMO (#demo) */}
-      <section id="demo" className="py-16 sm:py-24 px-4 sm:px-6 scroll-mt-16">
+      {/* SECTION 4: EMBEDDED 1-MINUTE INTERACTIVE DEMO (#demo) */}
+      <section id="demo" className="py-16 sm:py-24 px-4 sm:px-6 bg-white border-y border-slate-200/70 scroll-mt-16">
         <div className="max-w-6xl mx-auto">
-          <div className="max-w-2xl mb-8">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={fadeUp}
+            className="max-w-2xl mb-8"
+          >
             <p className="text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">
-              Coba Langsung Sekarang
+              Buktikan Sendiri Sebelum Membeli
             </p>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-              Lihat bagaimana anak Anda belajar di Hari ke-1
+              Coba Demo Interaktif 1 Menit (Gratis)
             </h2>
             <p className="text-sm sm:text-base text-slate-600 mt-2">
-              Ikuti simulasi interaktif 1 menit di bawah ini — mulai dari pemangkasan 100 → 15 fakta, tes kilat 15 detik, sampai menjinakkan Makhluk Bandel <span className="font-math font-bold text-slate-900">7 × 8</span>.
+              Rasakan langsung cara KidStack memangkas 100 → 15 fakta inti, tes kilat 15 detik, hingga mengalahkan Bos Angka pertama <span className="font-math font-bold text-slate-900">Kapten 56 (7 × 8)</span>.
             </p>
-          </div>
+          </motion.div>
 
           <InteractiveDemo onOpenFullApp={onOpenFullApp} />
         </div>
       </section>
 
-      {/* 30-DAY PLAN & 2-3-5 MINUTE SESSION (#rencana) */}
-      <section id="rencana" className="py-16 sm:py-24 px-4 sm:px-6 bg-white border-y border-slate-200/70 scroll-mt-16">
+      {/* SECTION 5: 2+3+5 MINUTE DAILY SESSION & 6 MISSION ZONES (#rencana) */}
+      <section id="rencana" className="py-16 sm:py-24 px-4 sm:px-6 scroll-mt-16">
         <div className="max-w-6xl mx-auto space-y-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={fadeUp}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end"
+          >
             <div className="lg:col-span-7">
               <p className="text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">
                 Struktur Sesi Harian 10 Menit
               </p>
-              <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-                Pola 2 + 3 + 5 Menit yang Dirancang Sesuai Daya Fokus Anak SD
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                Pola 2 + 3 + 5 Menit yang Pas dengan Daya Fokus Anak SD
               </h2>
             </div>
             <div className="lg:col-span-5 text-sm text-slate-600">
-              Terstruktur otomatis setiap hari. Orang tua tidak perlu bingung menentukan soal apa yang harus dilatihkan hari ini.
+              Terstruktur otomatis dari Hari 1 sampai Hari 30. Orang tua tidak perlu pusing menyiapkan soal setiap malam.
+            </div>
+          </motion.div>
+
+          {/* Animated Proportional 2+3+5 Bar */}
+          <div className="p-2 rounded-2xl bg-white border border-slate-200 shadow-xs flex overflow-hidden gap-1.5 font-bold text-xs text-white">
+            <div className="w-[20%] py-2.5 px-3 rounded-xl bg-blue-600 text-center truncate">
+              2 mnt Pemanasan
+            </div>
+            <div className="w-[30%] py-2.5 px-3 rounded-xl bg-amber-500 text-center truncate">
+              3 mnt Trik Cepat
+            </div>
+            <div className="w-[50%] py-2.5 px-3 rounded-xl bg-slate-900 text-center truncate">
+              5 mnt Latihan Inti + Bos Angka
             </div>
           </div>
 
-          {/* 2-3-5 Minute Breakdown */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {[
               {
                 min: '2 Menit',
                 title: 'Pemanasan (Spaced Repetition)',
-                desc: 'Mengulang singkat fakta yang sudah dipelajari kemarin tepat sebelum otak mulai melupakannya.',
+                desc: 'Mengulang singkat fakta kemarin tepat sebelum otak mulai melupakannya.',
                 color: 'bg-blue-50 border-blue-200 text-blue-700',
               },
               {
                 min: '3 Menit',
-                title: 'Jurus Baru (Strategi Mental)',
-                desc: 'Visualisasi trik cepat (×2, ×5, ×9, 5-6-7-8, ganda dua kali) sehingga anak paham polanya sebelum dilatih cepat.',
+                title: 'Trik Cepat (Strategi Mental)',
+                desc: 'Belajar pola visual (×2, ×5, ×9, 5-6-7-8, lipat dua) agar anak paham sebelum latihan cepat.',
                 color: 'bg-amber-50 border-amber-200 text-amber-800',
               },
               {
                 min: '5 Menit',
-                title: 'Latihan Inti + Makhluk Bandel',
-                desc: 'Menyelipkan 2–4 fakta baru di antara fakta lancar, lalu ditutup duel 3 nyawa melawan bos fakta tersulit.',
+                title: 'Latihan Inti + Bos Angka',
+                desc: 'Menyelipkan 2–4 fakta baru di antara fakta lancar, lalu duel 3 nyawa melawan Bos Angka.',
                 color: 'bg-rose-50 border-rose-200 text-rose-700',
               },
             ].map((phase) => (
-              <div key={phase.title} className="p-6 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <div key={phase.title} className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-card">
                 <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold border mb-3 ${phase.color}`}>
                   {phase.min}
                 </span>
@@ -400,16 +576,23 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             ))}
           </div>
 
-          {/* 30-Day 6-Island Roadmap */}
+          {/* 6 Mission Zones Roadmap */}
           <div>
-            <h3 className="text-xl font-extrabold text-slate-900 tracking-tight mb-5">
-              Peta Perjalanan 30 Hari (6 Pulau)
-            </h3>
+            <div className="flex items-center gap-2 mb-5">
+              <Rocket className="w-5 h-5 text-blue-600" />
+              <h3 className="text-xl font-extrabold text-slate-900 tracking-tight">
+                6 Zona Misi Petualangan (Program 30 Hari)
+              </h3>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {ISLAND_MODULES.map((mod) => (
-                <div
+                <motion.div
                   key={mod.id}
-                  className="p-5 rounded-2xl bg-white border border-slate-200 shadow-card flex flex-col justify-between gap-4"
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={{ once: true, amount: 0.15 }}
+                  variants={fadeUp}
+                  className="p-5 rounded-2xl bg-white border border-slate-200 shadow-card hover:border-blue-300 transition-colors flex flex-col justify-between gap-4"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-2.5">
@@ -424,7 +607,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       </span>
                     </div>
                     <h4 className="text-base font-extrabold text-slate-900 mb-1">{mod.name}</h4>
-                    <p className="text-xs text-slate-600 leading-relaxed mb-3">{mod.subtitle}</p>
+                    <p className="text-xs text-slate-600 leading-relaxed">{mod.subtitle}</p>
                   </div>
                   <div className="pt-3 border-t border-slate-100 flex flex-wrap gap-1.5">
                     {mod.tricks.map((t) => (
@@ -436,28 +619,28 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       </span>
                     ))}
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* RESEARCH SECTION (#riset) */}
-      <section id="riset" className="py-16 sm:py-20 px-4 sm:px-6 scroll-mt-16">
+      {/* SECTION 6: SCIENTIFIC RESEARCH (#riset) */}
+      <section id="riset" className="py-16 sm:py-20 px-4 sm:px-6 bg-white border-y border-slate-200/70 scroll-mt-16">
         <div className="max-w-6xl mx-auto">
           <div className="max-w-2xl mb-10">
             <p className="text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">
               Berbasis Riset Pendidikan
             </p>
             <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-              Setiap mekanik di KidStack punya alasan ilmiah
+              Setiap fitur di KidStack punya dasar ilmiah yang teruji
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {RESEARCH_CITATIONS.map((r) => (
-              <div key={r.title} className="p-6 rounded-2xl bg-white border border-slate-200 shadow-card">
+              <div key={r.title} className="p-6 rounded-2xl bg-slate-50/70 border border-slate-200/80">
                 <div className="text-xs font-bold text-blue-600 mb-1">{r.citation}</div>
                 <h3 className="text-lg font-extrabold text-slate-900 mb-2">{r.title}</h3>
                 <p className="text-sm text-slate-600 leading-relaxed">{r.summary}</p>
@@ -467,17 +650,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      {/* PRICING & 6 BONUSES (#harga) */}
+      {/* SECTION 7: HIGH-CONVERTING OFFER & VALUE STACK (#harga) */}
       <section id="harga" className="py-16 sm:py-24 px-4 sm:px-6 bg-slate-900 text-white scroll-mt-16">
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           {/* Left: 6 Bonuses */}
           <div className="lg:col-span-7 space-y-6">
             <div>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-bold mb-3">
-                <Sparkles className="w-3.5 h-3.5" /> Paket Lengkap Produk Digital
+                <Sparkles className="w-3.5 h-3.5" /> Paket Lengkap Akses Seumur Hidup
               </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-                Satu kali bayar, semua fitur & 6 bonus langsung aktif di dalam aplikasi
+              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                Lebih murah dari 1x les privat — tapi dipakai 30 hari penuh, seumur hidup, untuk 3 anak!
               </h2>
             </div>
 
@@ -485,33 +668,33 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               {[
                 {
                   icon: Award,
-                  title: 'Bonus 1: Rapor Progres untuk Guru',
-                  desc: 'Peta Hari ke-0 vs Hari ke-30 + Sertifikat kelulusan siap cetak.',
+                  title: 'Bonus 1: Rapor Progres & Sertifikat',
+                  desc: 'Perbandingan Peta Hari ke-0 vs Hari ke-30 + Sertifikat Juara siap cetak.',
                 },
                 {
                   icon: BookOpen,
                   title: 'Bonus 2: Panduan Ortu Tanpa Marah',
-                  desc: 'Skrip menghadapi jawaban salah & trik menghubungkan ke PR sekolah.',
+                  desc: 'Skrip kalimat pengganti saat anak salah menjawab & trik sambung ke PR.',
                 },
                 {
                   icon: Layers,
-                  title: 'Bonus 3: 12 Kartu Jurus Siap Cetak',
-                  desc: 'Flashcard visual A4 siap tempel di meja belajar atau kulkas.',
+                  title: 'Bonus 3: 12 Kartu Trik Cepat (A4)',
+                  desc: 'Kartu visual siap cetak untuk ditempel di meja belajar atau kulkas.',
                 },
                 {
                   icon: FileText,
                   title: 'Bonus 4: Bank Soal Cerita Perkalian',
-                  desc: 'Soal konteks ujian kelas 3–6 lengkap dengan pembahasan jurusnya.',
+                  desc: 'Soal konteks ujian kelas 3–6 SD lengkap dengan pembahasan trik cepatnya.',
                 },
                 {
                   icon: Flame,
-                  title: 'Bonus 5: Ronde Bonus Harian',
-                  desc: 'Latihan ekstra opsional bagi anak yang bersemangat tanpa mengganggu jadwal.',
+                  title: 'Bonus 5: Misi Ekstra Harian',
+                  desc: 'Latihan tambahan opsional bagi anak yang bersemangat tanpa mengganggu jadwal.',
                 },
                 {
                   icon: Users,
                   title: 'Bonus 6: 1 Akses untuk 3 Anak',
-                  desc: 'Hingga 3 profil kakak-adik dengan Peta 10×10 independen.',
+                  desc: 'Hingga 3 profil kakak-adik dengan Peta 10×10 & cloud sync terpisah.',
                 },
               ].map((b) => {
                 const Icon = b.icon;
@@ -529,7 +712,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
           </div>
 
-          {/* Right: Offer Card */}
+          {/* Right: Rp99.000 Offer Card */}
           <div className="lg:col-span-5">
             <div className="p-7 sm:p-8 rounded-3xl bg-white text-slate-900 shadow-2xl space-y-6">
               <div>
@@ -538,25 +721,27 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     KidStack by FlowStack
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">
-                    Akses Seumur Hidup
+                    Hemat 78% · Lifetime
                   </span>
                 </div>
                 <div className="flex items-baseline gap-2.5 mt-3">
-                  <span className="font-math text-4xl font-extrabold text-slate-900">Rp97.500</span>
+                  <span className="font-math text-4xl sm:text-5xl font-extrabold text-slate-900">
+                    Rp99.000
+                  </span>
                   <span className="font-math text-sm text-slate-400 line-through">Rp463.000</span>
                 </div>
-                <p className="text-xs text-slate-500 mt-1">
-                  Sekali bayar · Tanpa biaya langganan bulanan · Bisa dipakai 3 anak
+                <p className="text-xs text-slate-500 mt-1.5">
+                  Sekali bayar seumur hidup · Tanpa langganan bulanan · Untuk 3 anak
                 </p>
               </div>
 
               <ul className="space-y-2.5 text-sm text-slate-700">
                 {[
-                  'Program 30 Hari Otomatisasi Perkalian 1–10',
-                  'Peta Diagnostik 10×10 otomatis setiap sesi',
-                  'Semua 6 Bonus (Rapor, Panduan, 12 Kartu, Soal Cerita, Ronde Bonus, 3 Anak)',
+                  'Program 30 Hari Otomatisasi Perkalian 1–10 (6 Zona Misi)',
+                  'Peta Diagnostik 10×10 otomatis tersinkron di cloud',
+                  'Semua 6 Bonus langsung aktif di dalam dashboard',
                   '100% bebas iklan, bebas gacha, aman untuk anak SD',
-                  'Bisa dipakai di HP, tablet, maupun laptop',
+                  'Login 1 klik dengan Google atau Email di domain KidStack',
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
@@ -565,31 +750,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 ))}
               </ul>
 
-              {mayarCheckoutUrl ? (
-                <a
-                  href={mayarCheckoutUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="tactile-btn w-full py-4 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2"
-                >
-                  Ambil Akses Sekarang · Rp97.500 <ArrowRight className="w-4 h-4" />
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => onOpenFullApp()}
-                  className="tactile-btn w-full py-4 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  Akses Aplikasi Penuh Sekarang <ArrowRight className="w-4 h-4" />
-                </button>
-              )}
+              <div className="space-y-2.5">
+                <CheckoutCTA className="tactile-btn w-full py-4 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2">
+                  Ambil Akses Lifetime · Rp99.000 <ArrowRight className="w-4 h-4" />
+                </CheckoutCTA>
+                <p className="text-[11px] text-center text-slate-400 flex items-center justify-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5" /> Pembayaran aman via QRIS, GoPay, OVO & Virtual Account
+                </p>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* FAQ */}
-      <section className="py-16 px-4 sm:px-6">
+      {/* SECTION 8: FAQ */}
+      <section className="py-16 sm:py-20 px-4 sm:px-6">
         <div className="max-w-3xl mx-auto">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight text-center mb-8">
             Pertanyaan yang Sering Ditanyakan
@@ -600,7 +775,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               return (
                 <div
                   key={item.q}
-                  className="bg-white rounded-2xl border border-slate-200 overflow-hidden"
+                  className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs"
                 >
                   <button
                     type="button"
@@ -626,6 +801,29 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
+      {/* Final Conversion Banner */}
+      <section className="px-4 sm:px-6 pb-16">
+        <div className="max-w-5xl mx-auto rounded-3xl bg-blue-600 text-white p-8 sm:p-12 text-center shadow-elevated space-y-5">
+          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight max-w-2xl mx-auto">
+            Siap mengakhiri drama PR perkalian dalam 30 hari ke depan?
+          </h2>
+          <p className="text-sm sm:text-base text-blue-100 max-w-xl mx-auto">
+            Mulai dari Demo 1 Menit gratis sekarang, atau langsung aktifkan paket Lifetime Rp99.000 untuk hingga 3 anak.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <CheckoutCTA className="tactile-btn px-7 py-4 rounded-2xl bg-white hover:bg-blue-50 text-blue-700 font-extrabold text-sm shadow-md inline-flex items-center gap-2">
+              Ambil Akses Lifetime · Rp99.000 <ArrowRight className="w-4 h-4" />
+            </CheckoutCTA>
+            <a
+              href="#demo"
+              className="tactile-btn px-6 py-4 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm border border-blue-500"
+            >
+              Coba Demo 1 Menit
+            </a>
+          </div>
+        </div>
+      </section>
+
       {/* Footer */}
       <footer className="py-10 px-4 sm:px-6 border-t border-slate-200 bg-white">
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
@@ -634,7 +832,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <span>· Produk Edukasi Digital dari</span>
             <span className="font-bold text-blue-600">FlowStack</span>
           </div>
-          <div>© {new Date().getFullYear()} FlowStack. Semua hak dilindungi.</div>
+          <div className="flex items-center gap-5">
+            <button
+              type="button"
+              onClick={onOpenLogin}
+              className="font-semibold text-slate-600 hover:text-blue-600 cursor-pointer"
+            >
+              Masuk Anggota
+            </button>
+            <span>© {new Date().getFullYear()} FlowStack. Semua hak dilindungi.</span>
+          </div>
         </div>
       </footer>
     </div>

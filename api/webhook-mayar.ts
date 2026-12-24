@@ -107,7 +107,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(400).json({ error: 'Customer email missing in webhook payload' });
   }
 
-  const amount = Number(data?.amount || data?.total || 97500);
+  const amount = Number(data?.amount || data?.total || 99000);
   const transactionId = String(
     data?.transactionId || data?.id || data?.orderId || `mayar_${Date.now()}`
   );
@@ -124,7 +124,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       {
         email: rawEmail,
         product_slug: productSlug,
-        amount: Number.isFinite(amount) ? Math.round(amount) : 97500,
+        amount: Number.isFinite(amount) ? Math.round(amount) : 99000,
         provider: 'mayar',
         provider_transaction_id: transactionId,
         status: 'paid',

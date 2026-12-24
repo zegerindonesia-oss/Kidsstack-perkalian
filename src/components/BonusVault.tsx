@@ -46,7 +46,7 @@ export const BonusVault: React.FC<BonusVaultProps> = ({ profile }) => {
         {[
           { id: 'rapor' as const, label: 'Bonus 1: Rapor & Sertifikat', icon: Award },
           { id: 'panduan' as const, label: 'Bonus 2: Panduan Ortu', icon: HeartHandshake },
-          { id: 'kartu' as const, label: 'Bonus 3: 12 Kartu Jurus', icon: Layers },
+          { id: 'kartu' as const, label: 'Bonus 3: 12 Kartu Trik Cepat', icon: Layers },
           { id: 'cerita' as const, label: 'Bonus 4: Bank Soal Cerita', icon: FileText },
         ].map((item) => {
           const Icon = item.icon;
@@ -132,7 +132,7 @@ export const BonusVault: React.FC<BonusVaultProps> = ({ profile }) => {
               <p className="text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">
                 Siswa Kelas {profile.grade} SD yang telah berlatih rutin dalam Program 30 Hari Otomatisasi Perkalian 1–10 dengan capaian{' '}
                 <strong className="text-slate-900 font-math">{stats.lancar} fakta lancar (≤3 detik)</strong> dan{' '}
-                <strong className="text-slate-900 font-math">{profile.tamedMonsters.length} makhluk bandel</strong> berhasil dijinakkan.
+                <strong className="text-slate-900 font-math">{profile.tamedMonsters.length} Bos Angka</strong> berhasil ditaklukkan.
               </p>
               <div className="mt-6 pt-5 border-t border-slate-200 flex flex-wrap items-center justify-center gap-8 text-xs text-slate-500">
                 <div>
@@ -202,7 +202,7 @@ export const BonusVault: React.FC<BonusVaultProps> = ({ profile }) => {
           <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
-                Bonus 3 · 12 Kartu Jurus Siap Cetak
+                Bonus 3 · 12 Kartu Trik Cepat Siap Cetak
               </span>
               <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
                 Tempel di Meja Belajar atau Kulkas
@@ -329,7 +329,7 @@ export const BonusVault: React.FC<BonusVaultProps> = ({ profile }) => {
                         </>
                       ) : (
                         <>
-                          <Eye className="w-3.5 h-3.5" /> Lihat jawaban & jurusnya
+                          <Eye className="w-3.5 h-3.5" /> Lihat jawaban & triknya
                         </>
                       )}
                     </button>

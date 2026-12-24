@@ -3,13 +3,11 @@ import {
   ArrowLeft,
   Mail,
   Lock,
-  Phone,
   ShieldCheck,
   CheckCircle2,
   ExternalLink,
   RefreshCw,
   LogOut,
-  KeyRound,
   Sparkles,
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured, getMayarCheckoutUrl } from '../lib/supabase';
@@ -24,7 +22,6 @@ interface LoginPageProps {
   onSignOut: () => Promise<void>;
 }
 
-type LoginMethod = 'email' | 'phone';
 type EmailMode = 'signin' | 'signup' | 'magic';
 
 const GoogleIcon: React.FC = () => (
@@ -57,19 +54,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   onRecheckAccess,
   onSignOut,
 }) => {
-  const [method, setMethod] = useState<LoginMethod>('email');
   const [emailMode, setEmailMode] = useState<EmailMode>('signin');
-
-  // Email fields
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
-
-  // Phone OTP fields
-  const [phone, setPhone] = useState<string>('');
-  const [otpCode, setOtpCode] = useState<string>('');
-  const [otpSent, setOtpSent] = useState<boolean>(false);
-
-  // Status
   const [loading, setLoading] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string>('');
   const [infoMsg, setInfoMsg] = useState<string>('');
@@ -77,14 +64,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const configured = isSupabaseConfigured();
   const mayarUrl = getMayarCheckoutUrl();
   const loggedInIdentity = userEmail || userPhone;
-
-  const normalizeIndonesianPhone = (raw: string): string => {
-    const cleaned = raw.replace(/[^\d+]/g, '');
-    if (cleaned.startsWith('+')) return cleaned;
-    if (cleaned.startsWith('0')) return `+62${cleaned.slice(1)}`;
-    if (cleaned.startsWith('62')) return `+${cleaned}`;
-    return `+62${cleaned}`;
-  };
 
   const handleGoogleLogin = async () => {
     if (!supabase) {
@@ -146,7 +125,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       return;
     }
 
-    // Standard email + password sign in
     const { error } = await supabase.auth.signInWithPassword({
       email: cleanEmail,
       password,
@@ -157,49 +135,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     }
   };
 
-  const handlePhoneSendOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!supabase) {
-      setErrorMsg('Supabase belum dikonfigurasi di environment variables.');
-      return;
-    }
-    setLoading(true);
-    setErrorMsg('');
-    setInfoMsg('');
-
-    const formatted = normalizeIndonesianPhone(phone);
-    const { error } = await supabase.auth.signInWithOtp({ phone: formatted });
-    setLoading(false);
-
-    if (error) {
-      setErrorMsg(`Gagal kirim OTP: ${error.message}. Pastikan Phone Auth (SMS/WhatsApp) sudah aktif di Supabase, atau gunakan Login Google / Email.`);
-    } else {
-      setOtpSent(true);
-      setInfoMsg(`Kode OTP 6 digit telah dikirim ke ${formatted}.`);
-    }
-  };
-
-  const handlePhoneVerifyOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!supabase) return;
-    setLoading(true);
-    setErrorMsg('');
-
-    const formatted = normalizeIndonesianPhone(phone);
-    const { error } = await supabase.auth.verifyOtp({
-      phone: formatted,
-      token: otpCode.trim(),
-      type: 'sms',
-    });
-    setLoading(false);
-    if (error) {
-      setErrorMsg('Kode OTP salah atau kedaluwarsa. Silakan coba lagi.');
-    }
-  };
-
   return (
     <div className="min-h-screen bg-[#F8FAFC] grid grid-cols-1 lg:grid-cols-12">
-      {/* Left Brand Panel (Desktop) */}
+      {/* Left Brand Panel */}
       <div className="hidden lg:flex lg:col-span-5 bg-slate-900 text-white p-10 xl:p-12 flex-col justify-between">
         <div>
           <button
@@ -216,7 +154,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             </div>
             <div>
               <div className="font-extrabold text-xl tracking-tight">KidStack</div>
-              <div className="text-xs text-slate-400">Ekosistem Edukasi FlowStack</div>
+              <div className="text-xs text-slate-400">Produk Edukasi Digital FlowStack</div>
             </div>
           </div>
 
@@ -232,7 +170,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               'Program 30 Hari Otomatisasi Perkalian 1–10 (10 menit/hari)',
               'Sinkronisasi cloud hingga 3 profil anak dalam 1 akun',
               '0 Iklan, 0 Gacha, 100% aman untuk anak SD kelas 3–6',
-              'Termasuk Rapor Guru, 12 Kartu Jurus, & Bank Soal Cerita',
+              'Termasuk Rapor Guru, 12 Kartu Trik Cepat, & Bank Soal Cerita',
             ].map((item) => (
               <li key={item} className="flex items-start gap-2.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
@@ -244,14 +182,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
         <div className="pt-8 border-t border-white/10 text-xs text-slate-400 flex items-center justify-between">
           <span>KidStack by FlowStack</span>
-          <span>Akses Lifetime · Tanpa Langganan</span>
+          <span>Akses Lifetime · Rp99.000</span>
         </div>
       </div>
 
       {/* Right Auth Card Panel */}
       <div className="lg:col-span-7 flex flex-col justify-center items-center p-5 sm:p-10">
         <div className="w-full max-w-md">
-          {/* Mobile back link */}
+          {/* Mobile Header */}
           <div className="lg:hidden flex items-center justify-between mb-6">
             <button
               type="button"
@@ -269,7 +207,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </div>
 
           <div className="bg-white rounded-3xl border border-slate-200/90 shadow-elevated p-6 sm:p-8">
-            {/* CASE A: Logged in, waiting for active entitlement */}
             {loggedInIdentity && !hasAccess ? (
               <div className="space-y-5">
                 <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center">
@@ -289,7 +226,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 </div>
 
                 <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-100 text-xs text-slate-700 leading-relaxed">
-                  Gunakan email yang sama (<strong className="text-slate-900">{loggedInIdentity}</strong>) saat menyelesaikan pembayaran di Mayar agar akses langsung aktif otomatis dalam hitungan detik.
+                  Gunakan email yang sama (<strong className="text-slate-900">{loggedInIdentity}</strong>) saat membayar di Mayar agar akses langsung aktif otomatis dalam hitungan detik.
                 </div>
 
                 <div className="space-y-2.5">
@@ -300,7 +237,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       rel="noopener noreferrer"
                       className="tactile-btn w-full py-3.5 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-600/20"
                     >
-                      Beli Akses Lifetime · Rp97.500 <ExternalLink className="w-4 h-4" />
+                      Beli Akses Lifetime · Rp99.000 <ExternalLink className="w-4 h-4" />
                     </a>
                   ) : (
                     <button
@@ -308,7 +245,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       onClick={onBackToLanding}
                       className="tactile-btn w-full py-3.5 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm cursor-pointer"
                     >
-                      Lihat Paket KidStack · Rp97.500
+                      Lihat Paket KidStack · Rp99.000
                     </button>
                   )}
 
@@ -332,29 +269,25 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 </div>
               </div>
             ) : (
-              /* CASE B: Standard SaaS Login / Register Page */
               <div className="space-y-5">
                 <div>
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold mb-3">
                     <ShieldCheck className="w-3.5 h-3.5" /> Portal Anggota FlowStack
                   </span>
                   <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-                    {emailMode === 'signup' && method === 'email'
-                      ? 'Buat Akun KidStack'
-                      : 'Masuk ke KidStack'}
+                    {emailMode === 'signup' ? 'Buat Akun KidStack' : 'Masuk ke KidStack'}
                   </h2>
                   <p className="text-sm text-slate-500 mt-1">
-                    Masuk dengan akun Google, Email, atau Nomor HP Anda.
+                    Masuk 1 klik dengan Google atau gunakan Email Anda.
                   </p>
                 </div>
 
                 {!configured && (
                   <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-                    <strong>Info setup:</strong> Environment variable Supabase belum terdeteksi. Pastikan `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` sudah disimpan di Vercel lalu lakukan Redeploy.
+                    <strong>Info setup:</strong> Environment variable Supabase belum terdeteksi di lingkungan ini.
                   </div>
                 )}
 
-                {/* Google 1-Click Login */}
                 <button
                   type="button"
                   disabled={loading || !configured}
@@ -368,46 +301,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <div className="relative flex items-center py-1">
                   <div className="flex-grow border-t border-slate-200" />
                   <span className="shrink mx-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    atau gunakan
+                    atau dengan email
                   </span>
                   <div className="flex-grow border-t border-slate-200" />
                 </div>
 
-                {/* Method Switcher: Email vs Nomor HP */}
-                <div className="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMethod('email');
-                      setErrorMsg('');
-                      setInfoMsg('');
-                    }}
-                    className={`py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                      method === 'email'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                  >
-                    <Mail className="w-3.5 h-3.5" /> Email
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMethod('phone');
-                      setErrorMsg('');
-                      setInfoMsg('');
-                    }}
-                    className={`py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                      method === 'phone'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                  >
-                    <Phone className="w-3.5 h-3.5" /> Nomor HP
-                  </button>
-                </div>
-
-                {/* Alerts */}
                 {errorMsg && (
                   <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700 leading-relaxed">
                     {errorMsg}
@@ -419,162 +317,87 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   </div>
                 )}
 
-                {/* EMAIL FORM */}
-                {method === 'email' && (
-                  <form onSubmit={handleEmailSubmit} className="space-y-4">
+                <form onSubmit={handleEmailSubmit} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      Alamat Email
+                    </label>
+                    <div className="relative">
+                      <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="email"
+                        required
+                        placeholder="ayah.bunda@email.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+                  </div>
+
+                  {emailMode !== 'magic' && (
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                        Alamat Email
+                        Kata Sandi
                       </label>
                       <div className="relative">
-                        <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                         <input
-                          type="email"
+                          type="password"
                           required
-                          placeholder="ayah.bunda@email.com"
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
+                          minLength={6}
+                          placeholder="Minimal 6 karakter"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
                           className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
                         />
                       </div>
                     </div>
+                  )}
 
-                    {emailMode !== 'magic' && (
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                          Kata Sandi
-                        </label>
-                        <div className="relative">
-                          <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                          <input
-                            type="password"
-                            required
-                            minLength={6}
-                            placeholder="Minimal 6 karakter"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
-                          />
-                        </div>
-                      </div>
-                    )}
-
-                    <button
-                      type="submit"
-                      disabled={loading || !configured}
-                      className="tactile-btn w-full py-3.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-600/20 disabled:opacity-50 cursor-pointer"
-                    >
-                      {loading
-                        ? 'Memproses...'
-                        : emailMode === 'signup'
-                          ? 'Daftar Akun'
-                          : emailMode === 'magic'
-                            ? 'Kirim Link Masuk ke Email'
-                            : 'Masuk'}
-                    </button>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEmailMode(emailMode === 'signup' ? 'signin' : 'signup');
-                          setErrorMsg('');
-                          setInfoMsg('');
-                        }}
-                        className="font-bold text-blue-600 hover:underline cursor-pointer"
-                      >
-                        {emailMode === 'signup'
-                          ? 'Sudah punya akun? Masuk'
-                          : 'Belum punya password? Daftar akun'}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEmailMode(emailMode === 'magic' ? 'signin' : 'magic');
-                          setErrorMsg('');
-                          setInfoMsg('');
-                        }}
-                        className="font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
-                      >
-                        {emailMode === 'magic' ? 'Pakai password' : 'Masuk via Link Email'}
-                      </button>
-                    </div>
-                  </form>
-                )}
-
-                {/* PHONE OTP FORM */}
-                {method === 'phone' && (
-                  <form
-                    onSubmit={otpSent ? handlePhoneVerifyOtp : handlePhoneSendOtp}
-                    className="space-y-4"
+                  <button
+                    type="submit"
+                    disabled={loading || !configured}
+                    className="tactile-btn w-full py-3.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-600/20 disabled:opacity-50 cursor-pointer"
                   >
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                        Nomor HP (Indonesia)
-                      </label>
-                      <div className="relative">
-                        <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                        <input
-                          type="tel"
-                          required
-                          disabled={otpSent}
-                          placeholder="081234567890"
-                          value={phone}
-                          onChange={(e) => setPhone(e.target.value)}
-                          className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-slate-50"
-                        />
-                      </div>
-                    </div>
+                    {loading
+                      ? 'Memproses...'
+                      : emailMode === 'signup'
+                        ? 'Daftar Akun'
+                        : emailMode === 'magic'
+                          ? 'Kirim Link Masuk ke Email'
+                          : 'Masuk'}
+                  </button>
 
-                    {otpSent && (
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                          Kode OTP (6 Digit)
-                        </label>
-                        <div className="relative">
-                          <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                          <input
-                            type="text"
-                            required
-                            maxLength={6}
-                            placeholder="123456"
-                            value={otpCode}
-                            onChange={(e) => setOtpCode(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 font-math text-sm font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-500"
-                          />
-                        </div>
-                      </div>
-                    )}
-
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
                     <button
-                      type="submit"
-                      disabled={loading || !configured}
-                      className="tactile-btn w-full py-3.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-600/20 disabled:opacity-50 cursor-pointer"
+                      type="button"
+                      onClick={() => {
+                        setEmailMode(emailMode === 'signup' ? 'signin' : 'signup');
+                        setErrorMsg('');
+                        setInfoMsg('');
+                      }}
+                      className="font-bold text-blue-600 hover:underline cursor-pointer"
                     >
-                      {loading
-                        ? 'Memproses...'
-                        : otpSent
-                          ? 'Verifikasi & Masuk'
-                          : 'Kirim Kode OTP'}
+                      {emailMode === 'signup'
+                        ? 'Sudah punya akun? Masuk'
+                        : 'Belum punya password? Daftar'}
                     </button>
 
-                    {otpSent && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setOtpSent(false);
-                          setOtpCode('');
-                        }}
-                        className="w-full text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
-                      >
-                        Ubah nomor HP
-                      </button>
-                    )}
-                  </form>
-                )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEmailMode(emailMode === 'magic' ? 'signin' : 'magic');
+                        setErrorMsg('');
+                        setInfoMsg('');
+                      }}
+                      className="font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
+                    >
+                      {emailMode === 'magic' ? 'Pakai password' : 'Masuk via Link Email'}
+                    </button>
+                  </div>
+                </form>
 
-                {/* Bottom Purchase Link */}
                 <div className="pt-4 border-t border-slate-100 text-center space-y-1.5">
                   <p className="text-xs text-slate-500">Belum punya lisensi KidStack 30 Hari?</p>
                   {mayarUrl ? (
@@ -584,7 +407,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700"
                     >
-                      Beli Akses Lifetime · Rp97.500 <ExternalLink className="w-3.5 h-3.5" />
+                      Beli Akses Lifetime · Rp99.000 <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                   ) : (
                     <button
@@ -592,7 +415,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       onClick={onBackToLanding}
                       className="text-xs font-bold text-blue-600 hover:underline cursor-pointer"
                     >
-                      Lihat Paket & 6 Bonus · Rp97.500
+                      Lihat Paket & 6 Bonus · Rp99.000
                     </button>
                   )}
                 </div>

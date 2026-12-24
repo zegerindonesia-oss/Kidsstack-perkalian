@@ -29,7 +29,7 @@ export const MultiplicationGrid: React.FC<MultiplicationGridProps> = ({
       const isElimX1X10 = eliminationStep >= 1 && stage === 'x1_x10';
       const isElimX2X5 = eliminationStep >= 2 && stage === 'x2_x5';
       const isElimX9 = eliminationStep >= 3 && stage === 'x9';
-      const isElimDup = eliminationStep >= 4 && stage === 'bolak_balik';
+      const isElimDup = eliminationStep >= 4 && stage === 'tukar_posisi';
 
       if (isElimX1X10 || isElimX2X5 || isElimX9) {
         return 'bg-slate-100 text-slate-300 border-slate-200/70';

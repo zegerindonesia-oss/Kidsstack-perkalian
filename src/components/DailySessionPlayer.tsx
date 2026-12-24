@@ -137,7 +137,7 @@ export const DailySessionPlayer: React.FC<DailySessionPlayerProps> = ({
             setBossAnim('hit');
             const nextHp = bossHp - 1;
             setBossHp(nextHp);
-            setFeedback({ type: 'correct', text: nextHp === 0 ? `${island.bossName} berhasil dijinakkan!` : 'Serangan tepat!' });
+            setFeedback({ type: 'correct', text: nextHp === 0 ? `${island.bossName} berhasil dikalahkan!` : 'Serangan tepat!' });
 
             window.setTimeout(() => {
               setInputVal('');
@@ -192,24 +192,24 @@ export const DailySessionPlayer: React.FC<DailySessionPlayerProps> = ({
   }, [feedback, phase, currentFact, moveNext]);
 
   const monsterVariant =
-    island.id === 'peta-awal'
+    island.id === 'basecamp-awal'
       ? 'spiky'
-      : island.id === 'jurus-kilat'
+      : island.id === 'zona-roket'
         ? 'golem'
-        : island.id === 'pulau-3-4'
+        : island.id === 'arena-3-4'
           ? 'horned'
-          : island.id === 'pulau-6-8'
+          : island.id === 'arena-6-8'
             ? 'dragon'
             : 'king';
 
   const phaseSteps =
     mode === 'bonus'
-      ? [{ id: 'core', label: 'Ronde Bonus' }]
+      ? [{ id: 'core', label: 'Misi Ekstra' }]
       : [
           { id: 'warmup', label: '1. Pemanasan (2 mnt)' },
-          { id: 'lesson', label: '2. Jurus Baru (3 mnt)' },
+          { id: 'lesson', label: '2. Trik Cepat (3 mnt)' },
           { id: 'core', label: '3. Latihan Inti (5 mnt)' },
-          { id: 'boss', label: '4. Makhluk Bandel' },
+          { id: 'boss', label: '4. Bos Angka' },
         ];
 
   return (
@@ -226,7 +226,7 @@ export const DailySessionPlayer: React.FC<DailySessionPlayerProps> = ({
 
         <div className="text-right">
           <div className="text-xs font-bold text-blue-600">
-            {mode === 'bonus' ? 'Ronde Bonus Harian' : `Hari ke-${dayNumber} · ${island.name}`}
+            {mode === 'bonus' ? 'Misi Ekstra Harian' : `Hari ke-${dayNumber} · ${island.name}`}
           </div>
           <div className="text-[11px] text-slate-500">Target kelancaran: ≤ 3 detik</div>
         </div>
@@ -266,7 +266,7 @@ export const DailySessionPlayer: React.FC<DailySessionPlayerProps> = ({
               className="text-center max-w-md mx-auto"
             >
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold mb-4">
-                <Lightbulb className="w-3.5 h-3.5" /> Jurus Baru Hari Ini
+                <Lightbulb className="w-3.5 h-3.5" /> Trik Cepat Hari Ini
               </span>
               <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight mb-2">
                 {island.bossTrickTitle}
@@ -277,7 +277,7 @@ export const DailySessionPlayer: React.FC<DailySessionPlayerProps> = ({
 
               <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-left space-y-2.5 mb-6">
                 <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Jurus yang dipelajari di {island.name}
+                  Trik yang dipelajari di {island.name}
                 </div>
                 {island.tricks.map((trick) => (
                   <div key={trick} className="flex items-center gap-2.5 text-sm font-semibold text-slate-800">
@@ -335,7 +335,7 @@ export const DailySessionPlayer: React.FC<DailySessionPlayerProps> = ({
                   <div className="flex items-center justify-between text-xs font-bold text-slate-500 mb-1.5">
                     <span className="inline-flex items-center gap-1 text-blue-600">
                       {phase === 'warmup' ? <Flame className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />}
-                      {phase === 'warmup' ? 'Pemanasan' : mode === 'bonus' ? 'Ronde Bonus' : 'Latihan Inti'}
+                      {phase === 'warmup' ? 'Pemanasan' : mode === 'bonus' ? 'Misi Ekstra' : 'Latihan Inti'}
                     </span>
                     <span className="font-math">
                       Soal {qIndex + 1} / {activeQueue.length}
@@ -400,12 +400,12 @@ export const DailySessionPlayer: React.FC<DailySessionPlayerProps> = ({
                 <Trophy className="w-8 h-8" />
               </div>
               <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-                {mode === 'bonus' ? 'Ronde Bonus Tuntas!' : `Sesi Hari ke-${dayNumber} Selesai!`}
+                {mode === 'bonus' ? 'Misi Ekstra Tuntas!' : `Sesi Hari ke-${dayNumber} Selesai!`}
               </h3>
               <p className="text-sm text-slate-600 mt-1.5 mb-6">
                 {mode === 'bonus'
                   ? 'Latihan tambahan tercatat di Peta 10×10 tanpa mengubah jadwal harian.'
-                  : `${island.bossName} (${island.bossFact[0]} × ${island.bossFact[1]}) berhasil dijinakkan! Peta 10×10 otomatis diperbarui.`}
+                  : `${island.bossName} (${island.bossFact[0]} × ${island.bossFact[1]}) berhasil dikalahkan! Peta 10×10 otomatis diperbarui.`}
               </p>
 
               <div className="grid grid-cols-3 gap-3 mb-6">

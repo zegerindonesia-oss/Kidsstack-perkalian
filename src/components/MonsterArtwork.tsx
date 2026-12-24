@@ -8,6 +8,7 @@ interface MonsterArtworkProps {
   label?: string;
 }
 
+// 100% Original KidStack Friendly Space-Bot ("Bos Angka") Artwork
 export const MonsterArtwork: React.FC<MonsterArtworkProps> = ({
   variant = 'spiky',
   state = 'idle',
@@ -15,11 +16,11 @@ export const MonsterArtwork: React.FC<MonsterArtworkProps> = ({
   label,
 }) => {
   const palette = {
-    spiky: { body: '#F43F5E', accent: '#FB7185', dark: '#9F1239' },
-    golem: { body: '#0EA5E9', accent: '#38BDF8', dark: '#075985' },
-    horned: { body: '#10B981', accent: '#34D399', dark: '#065F46' },
-    dragon: { body: '#F59E0B', accent: '#FBBF24', dark: '#92400E' },
-    king: { body: '#6366F1', accent: '#818CF8', dark: '#3730A3' },
+    spiky: { shell: '#2563EB', visor: '#0F172A', glow: '#38BDF8', badge: '#F43F5E' },
+    golem: { shell: '#0EA5E9', visor: '#0F172A', glow: '#7DD3FC', badge: '#F59E0B' },
+    horned: { shell: '#10B981', visor: '#0F172A', glow: '#6EE7B7', badge: '#2563EB' },
+    dragon: { shell: '#F59E0B', visor: '#0F172A', glow: '#FDE68A', badge: '#F43F5E' },
+    king: { shell: '#6366F1', visor: '#0F172A', glow: '#A5B4FC', badge: '#10B981' },
   }[variant];
 
   const isTamed = state === 'tamed';
@@ -32,7 +33,7 @@ export const MonsterArtwork: React.FC<MonsterArtworkProps> = ({
         isHit
           ? { x: [-8, 8, -5, 5, 0], scale: [1, 0.92, 1.05, 1] }
           : isTamed
-            ? { y: [0, -6, 0], scale: [1, 1.04, 1] }
+            ? { y: [0, -7, 0], scale: [1, 1.05, 1] }
             : { y: [0, -4, 0] }
       }
       transition={
@@ -49,57 +50,65 @@ export const MonsterArtwork: React.FC<MonsterArtworkProps> = ({
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
       >
-        {/* Ambient shadow */}
-        <ellipse cx="60" cy="108" rx="30" ry="6" fill="#0F172A" fillOpacity="0.1" />
+        {/* Ground shadow */}
+        <ellipse cx="60" cy="109" rx="28" ry="5.5" fill="#0F172A" fillOpacity="0.1" />
 
-        {/* Spiky star silhouette */}
-        <path
-          d="M60 12L72 28L92 22L88 42L106 54L92 70L98 90L78 88L68 104L52 94L34 102L36 82L16 74L28 56L16 38L36 36L42 16L60 26V12Z"
-          fill={isTamed ? '#10B981' : palette.body}
-          stroke={isTamed ? '#065F46' : palette.dark}
-          strokeWidth="3"
-          strokeLinejoin="round"
+        {/* Antenna */}
+        <line x1="60" y1="26" x2="60" y2="12" stroke={isTamed ? '#059669' : palette.shell} strokeWidth="4" strokeLinecap="round" />
+        <circle cx="60" cy="11" r="5" fill={isTamed ? '#10B981' : palette.badge} />
+
+        {/* Ear Pods */}
+        <rect x="14" y="48" width="10" height="24" rx="5" fill={isTamed ? '#059669' : palette.badge} />
+        <rect x="96" y="48" width="10" height="24" rx="5" fill={isTamed ? '#059669' : palette.badge} />
+
+        {/* Bot Helmet Head */}
+        <rect
+          x="22"
+          y="26"
+          width="76"
+          height="68"
+          rx="24"
+          fill={isTamed ? '#10B981' : palette.shell}
         />
-        {/* Inner highlight */}
-        <circle
-          cx="60"
-          cy="60"
-          r="26"
-          fill={isTamed ? '#34D399' : palette.accent}
-          fillOpacity="0.45"
+        {/* Subtle top highlight */}
+        <rect
+          x="32"
+          y="31"
+          width="56"
+          height="8"
+          rx="4"
+          fill="#FFFFFF"
+          fillOpacity="0.22"
         />
 
-        {/* Eyes */}
+        {/* Dark Visor Screen */}
+        <rect x="31" y="43" width="58" height="36" rx="14" fill={palette.visor} />
+
+        {/* LED Eyes inside Visor */}
         {isTamed ? (
           <>
-            <path d="M44 56C46 51 52 51 54 56" stroke="#0F172A" strokeWidth="3.5" strokeLinecap="round" />
-            <path d="M66 56C68 51 74 51 76 56" stroke="#0F172A" strokeWidth="3.5" strokeLinecap="round" />
+            <path d="M42 60C44 54 50 54 52 60" stroke="#34D399" strokeWidth="3.5" strokeLinecap="round" />
+            <path d="M68 60C70 54 76 54 78 60" stroke="#34D399" strokeWidth="3.5" strokeLinecap="round" />
+            <path d="M53 69C56 73 64 73 67 69" stroke="#34D399" strokeWidth="3" strokeLinecap="round" />
           </>
         ) : isHit ? (
           <>
-            <path d="M44 52L52 60M52 52L44 60" stroke="#0F172A" strokeWidth="3.5" strokeLinecap="round" />
-            <path d="M68 52L76 60M76 52L68 60" stroke="#0F172A" strokeWidth="3.5" strokeLinecap="round" />
+            <path d="M43 54L51 62M51 54L43 62" stroke="#FB7185" strokeWidth="3.5" strokeLinecap="round" />
+            <path d="M69 54L77 62M77 54L69 62" stroke="#FB7185" strokeWidth="3.5" strokeLinecap="round" />
+            <circle cx="60" cy="70" r="3.5" fill="#FB7185" />
           </>
         ) : (
           <>
-            <circle cx="49" cy="56" r="6.5" fill="#FFFFFF" />
-            <circle cx="71" cy="56" r="6.5" fill="#FFFFFF" />
-            <circle cx="50.5" cy="56.5" r="3.2" fill="#0F172A" />
-            <circle cx="72.5" cy="56.5" r="3.2" fill="#0F172A" />
-            {/* Cheeky determined eyebrows */}
-            <path d="M42 46L55 50" stroke="#0F172A" strokeWidth="3" strokeLinecap="round" />
-            <path d="M78 46L65 50" stroke="#0F172A" strokeWidth="3" strokeLinecap="round" />
+            <rect x="42" y="54" width="10" height="12" rx="5" fill={palette.glow} />
+            <rect x="68" y="54" width="10" height="12" rx="5" fill={palette.glow} />
+            <circle cx="45" cy="57" r="2" fill="#FFFFFF" />
+            <circle cx="71" cy="57" r="2" fill="#FFFFFF" />
+            <path d="M54 70H66" stroke={palette.glow} strokeWidth="2.8" strokeLinecap="round" />
           </>
         )}
 
-        {/* Mouth */}
-        {isTamed ? (
-          <path d="M49 69C53 76 67 76 71 69" stroke="#0F172A" strokeWidth="3.5" strokeLinecap="round" />
-        ) : isHit ? (
-          <circle cx="60" cy="72" r="5" fill="#0F172A" />
-        ) : (
-          <path d="M50 72Q60 66 70 72" stroke="#0F172A" strokeWidth="3.2" strokeLinecap="round" />
-        )}
+        {/* Base Thruster */}
+        <rect x="44" y="94" width="32" height="8" rx="4" fill="#334155" />
       </svg>
 
       {label && (
@@ -114,34 +123,29 @@ export const MonsterArtwork: React.FC<MonsterArtworkProps> = ({
 export const OnboardingTrio: React.FC = () => {
   return (
     <div className="flex items-end justify-center gap-3 py-2" aria-hidden="true">
-      {/* Left geometric companion */}
-      <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
-        <rect x="8" y="14" width="48" height="42" rx="18" fill="#DBEAFE" stroke="#2563EB" strokeWidth="2.5" />
-        <circle cx="24" cy="34" r="3.5" fill="#0F172A" />
-        <circle cx="40" cy="34" r="3.5" fill="#0F172A" />
-        <path d="M27 42C29 45 35 45 37 42" stroke="#0F172A" strokeWidth="2.5" strokeLinecap="round" />
+      {/* Mini Bot 1 */}
+      <svg width="42" height="42" viewBox="0 0 64 64" fill="none">
+        <rect x="10" y="14" width="44" height="38" rx="14" fill="#DBEAFE" stroke="#2563EB" strokeWidth="2.5" />
+        <rect x="17" y="24" width="30" height="18" rx="8" fill="#0F172A" />
+        <circle cx="26" cy="33" r="3" fill="#38BDF8" />
+        <circle cx="38" cy="33" r="3" fill="#38BDF8" />
       </svg>
-      {/* Center hero spiky companion */}
+      {/* Center Hero KidStack Bot */}
       <svg width="56" height="56" viewBox="0 0 80 80" fill="none">
-        <path
-          d="M40 6L49 18L64 14L61 29L74 38L63 50L67 65L52 63L45 74L34 67L21 72L23 57L9 51L18 39L10 26L24 24L29 10L40 17V6Z"
-          fill="#F43F5E"
-          stroke="#9F1239"
-          strokeWidth="2.5"
-          strokeLinejoin="round"
-        />
-        <circle cx="32" cy="38" r="4.5" fill="#FFFFFF" />
-        <circle cx="48" cy="38" r="4.5" fill="#FFFFFF" />
-        <circle cx="33" cy="38" r="2.2" fill="#0F172A" />
-        <circle cx="49" cy="38" r="2.2" fill="#0F172A" />
-        <path d="M34 49C37 52 43 52 46 49" stroke="#0F172A" strokeWidth="2.5" strokeLinecap="round" />
+        <line x1="40" y1="16" x2="40" y2="7" stroke="#2563EB" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="40" cy="6" r="3.5" fill="#F59E0B" />
+        <rect x="12" y="16" width="56" height="50" rx="18" fill="#2563EB" />
+        <rect x="20" y="28" width="40" height="24" rx="10" fill="#0F172A" />
+        <circle cx="31" cy="40" r="4" fill="#38BDF8" />
+        <circle cx="49" cy="40" r="4" fill="#38BDF8" />
+        <path d="M36 47C38 49.5 42 49.5 44 47" stroke="#38BDF8" strokeWidth="2.5" strokeLinecap="round" />
       </svg>
-      {/* Right geometric companion */}
-      <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
-        <path d="M32 10C46 10 54 24 54 38C54 49 45 56 32 56C19 56 10 49 10 38C10 24 18 10 32 10Z" fill="#D1FAE5" stroke="#059669" strokeWidth="2.5" />
-        <circle cx="24" cy="35" r="3.5" fill="#0F172A" />
-        <circle cx="40" cy="35" r="3.5" fill="#0F172A" />
-        <path d="M27 43C29 46 35 46 37 43" stroke="#0F172A" strokeWidth="2.5" strokeLinecap="round" />
+      {/* Mini Bot 2 */}
+      <svg width="42" height="42" viewBox="0 0 64 64" fill="none">
+        <rect x="10" y="14" width="44" height="38" rx="14" fill="#D1FAE5" stroke="#059669" strokeWidth="2.5" />
+        <rect x="17" y="24" width="30" height="18" rx="8" fill="#0F172A" />
+        <circle cx="26" cy="33" r="3" fill="#34D399" />
+        <circle cx="38" cy="33" r="3" fill="#34D399" />
       </svg>
     </div>
   );
