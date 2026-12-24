@@ -12,7 +12,7 @@ import {
   FileText,
   Flame,
   ChevronDown,
-  Play,
+  LogIn,
   GraduationCap,
 } from 'lucide-react';
 import { ISLAND_MODULES, RESEARCH_CITATIONS, getFactKey } from '../data/curriculum';
@@ -22,6 +22,8 @@ import { MultiplicationGrid } from './MultiplicationGrid';
 import { InteractiveDemo } from './InteractiveDemo';
 
 interface LandingPageProps {
+  isLoggedIn?: boolean;
+  onOpenLogin: () => void;
   onOpenFullApp: (grade?: number, demoGrid?: MasteryGrid) => void;
 }
 
@@ -67,7 +69,11 @@ const FAQS = [
   },
 ];
 
-export const LandingPage: React.FC<LandingPageProps> = ({ onOpenFullApp }) => {
+export const LandingPage: React.FC<LandingPageProps> = ({
+  isLoggedIn = false,
+  onOpenLogin,
+  onOpenFullApp,
+}) => {
   const { day0, day30 } = useMemo(() => buildIllustrationGrids(), []);
   const [heroView, setHeroView] = useState<'day0' | 'day30'>('day0');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -108,12 +114,29 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenFullApp }) => {
           <div className="flex items-center gap-2.5">
             <button
               type="button"
-              onClick={() => onOpenFullApp()}
-              className="tactile-btn px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              onClick={onOpenLogin}
+              className="tactile-btn px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <Play className="w-3.5 h-3.5 fill-current" />
-              Buka Aplikasi
+              <LogIn className="w-3.5 h-3.5" />
+              {isLoggedIn ? 'Dashboard' : 'Masuk'}
             </button>
+            {mayarCheckoutUrl ? (
+              <a
+                href={mayarCheckoutUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden sm:inline-flex tactile-btn px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold items-center gap-1.5 shadow-xs"
+              >
+                Ambil Akses
+              </a>
+            ) : (
+              <a
+                href="#harga"
+                className="hidden sm:inline-flex tactile-btn px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold items-center gap-1.5 shadow-xs"
+              >
+                Ambil Akses
+              </a>
+            )}
           </div>
         </div>
       </header>
@@ -147,10 +170,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenFullApp }) => {
               </a>
               <button
                 type="button"
-                onClick={() => onOpenFullApp()}
+                onClick={onOpenLogin}
                 className="tactile-btn px-6 py-3.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold text-sm inline-flex items-center gap-2 cursor-pointer"
               >
-                Masuk Aplikasi 30 Hari
+                <LogIn className="w-4 h-4 text-blue-600" />
+                {isLoggedIn ? 'Masuk Dashboard' : 'Masuk'}
               </button>
             </div>
 

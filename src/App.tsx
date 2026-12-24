@@ -2,40 +2,35 @@ import { useState, useEffect, useCallback } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { LandingPage } from './components/LandingPage';
 import { KidStackApp } from './components/KidStackApp';
-import { AuthGateModal } from './components/AuthGateModal';
+import { LoginPage } from './components/LoginPage';
 import { loadStore, saveStore, type KidStackStore, type MasteryGrid } from './lib/storage';
 import {
   supabase,
-  isSupabaseConfigured,
   checkKidStackAccess,
   loadCloudKidStackState,
   saveCloudKidStackState,
 } from './lib/supabase';
 
 export function App() {
-  const [view, setView] = useState<'landing' | 'app'>('landing');
+  const [view, setView] = useState<'landing' | 'login' | 'app'>('landing');
   const [store, setStore] = useState<KidStackStore>(() => loadStore());
 
-  // Supabase Auth & Entitlement state
+  // Strict SaaS Auth & Entitlement state (Full App is ALWAYS locked until logged in + active entitlement)
   const [user, setUser] = useState<User | null>(null);
-  const [hasAccess, setHasAccess] = useState<boolean>(() => !isSupabaseConfigured());
+  const [hasAccess, setHasAccess] = useState<boolean>(false);
   const [checkingAccess, setCheckingAccess] = useState<boolean>(false);
-  const [showAuthModal, setShowAuthModal] = useState<boolean>(false);
   const [cloudHydrated, setCloudHydrated] = useState<boolean>(false);
 
   const verifyEntitlementAndSync = useCallback(async (currentUser: User | null) => {
-    if (!isSupabaseConfigured()) {
-      setHasAccess(true);
-      return true;
-    }
-    if (!currentUser?.email) {
+    if (!currentUser) {
       setHasAccess(false);
       setCloudHydrated(false);
       return false;
     }
 
     setCheckingAccess(true);
-    const allowed = await checkKidStackAccess(currentUser.email);
+    const identifier = currentUser.email || currentUser.phone || '';
+    const allowed = await checkKidStackAccess(identifier);
     setHasAccess(allowed);
 
     if (allowed) {
@@ -49,7 +44,7 @@ export function App() {
     return allowed;
   }, []);
 
-  // Listen to Supabase Auth session (including Magic Link redirect)
+  // Listen to Supabase Auth session (Google OAuth, Email/Password, Magic Link, Phone OTP)
   useEffect(() => {
     if (!supabase) return;
 
@@ -63,22 +58,23 @@ export function App() {
       }
     });
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       const u = session?.user ?? null;
       setUser(u);
       if (u) {
         verifyEntitlementAndSync(u).then((allowed) => {
           if (allowed) {
-            setShowAuthModal(false);
             setView('app');
-          } else {
-            setShowAuthModal(true);
+          } else if (event === 'SIGNED_IN') {
+            setView('login');
           }
         });
       } else {
         setHasAccess(false);
         setCloudHydrated(false);
-        setView('landing');
+        if (event === 'SIGNED_OUT') {
+          setView('login');
+        }
       }
     });
 
@@ -94,6 +90,15 @@ export function App() {
       saveCloudKidStackState(user.id, store).catch(() => {});
     }
   }, [store, user, hasAccess, cloudHydrated]);
+
+  const handleOpenLogin = () => {
+    if (user && hasAccess) {
+      setView('app');
+    } else {
+      setView('login');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handleOpenFullApp = (grade?: number, demoGrid?: MasteryGrid) => {
     if (grade || demoGrid) {
@@ -111,8 +116,10 @@ export function App() {
       });
     }
 
-    if (isSupabaseConfigured() && (!user || !hasAccess)) {
-      setShowAuthModal(true);
+    // Strictly require login + active entitlement to access the 30-day app
+    if (!user || !hasAccess) {
+      setView('login');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
@@ -126,43 +133,54 @@ export function App() {
     }
     setUser(null);
     setHasAccess(false);
-    setShowAuthModal(false);
-    setView('landing');
+    setCloudHydrated(false);
+    setView('login');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  return (
-    <>
-      {view === 'app' && (!isSupabaseConfigured() || hasAccess) ? (
-        <KidStackApp
-          store={store}
-          onUpdateStore={setStore}
-          userEmail={user?.email ?? null}
-          onSignOut={user ? handleSignOut : undefined}
-          onBackToLanding={() => {
-            setView('landing');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-        />
-      ) : (
-        <LandingPage onOpenFullApp={handleOpenFullApp} />
-      )}
+  if (view === 'app' && user && hasAccess) {
+    return (
+      <KidStackApp
+        store={store}
+        onUpdateStore={setStore}
+        userEmail={user.email ?? user.phone ?? null}
+        onSignOut={handleSignOut}
+        onBackToLanding={() => {
+          setView('landing');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
+    );
+  }
 
-      <AuthGateModal
-        open={showAuthModal}
+  if (view === 'login') {
+    return (
+      <LoginPage
         userEmail={user?.email ?? null}
+        userPhone={user?.phone ?? null}
         hasAccess={hasAccess}
         checkingAccess={checkingAccess}
-        onClose={() => setShowAuthModal(false)}
+        onBackToLanding={() => {
+          setView('landing');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
         onRecheckAccess={async () => {
           const allowed = await verifyEntitlementAndSync(user);
           if (allowed) {
-            setShowAuthModal(false);
             setView('app');
           }
         }}
         onSignOut={handleSignOut}
       />
-    </>
+    );
+  }
+
+  return (
+    <LandingPage
+      isLoggedIn={Boolean(user && hasAccess)}
+      onOpenLogin={handleOpenLogin}
+      onOpenFullApp={handleOpenFullApp}
+    />
   );
 }
 

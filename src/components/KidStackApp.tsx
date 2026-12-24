@@ -223,10 +223,11 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
               <button
                 type="button"
                 onClick={onSignOut}
-                className="p-2 rounded-xl border border-slate-200 bg-white text-slate-500 hover:text-rose-600 hover:border-rose-200 cursor-pointer"
+                className="tactile-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:text-rose-600 hover:border-rose-200 cursor-pointer"
                 title={`Keluar (${userEmail ?? ''})`}
               >
-                <LogOut className="w-4 h-4" />
+                <LogOut className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Keluar</span>
               </button>
             )}
           </div>
