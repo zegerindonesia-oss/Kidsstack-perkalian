@@ -685,8 +685,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 },
                 {
                   icon: Flame,
-                  title: 'Bonus 5: 100 Listening Flashcard Fokus',
-                  desc: '100 kartu percakapan lisan (Level 1–3) untuk melatih fokus & daya simak anak, plus Misi Ekstra Harian.',
+                  title: 'Bonus 5: 1.000 Listening Flashcard Fokus',
+                  desc: '1.000 kartu percakapan lisan (Level 1–3) untuk melatih fokus & daya simak anak, plus Misi Ekstra Harian.',
                 },
                 {
                   icon: Users,

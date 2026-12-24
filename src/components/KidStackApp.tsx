@@ -15,6 +15,8 @@ import {
   ArrowLeft,
   ShieldCheck,
   LogOut,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
 import { ISLAND_MODULES, CORE_15_FACTS, getFactKey, type IslandModule } from '../data/curriculum';
 import {
@@ -57,10 +59,13 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
     mode: 'daily' | 'bonus';
   } | null>(null);
 
-  // Add child modal
+  // Add / Edit child modal
   const [showAddChild, setShowAddChild] = useState<boolean>(false);
+  const [editingChildId, setEditingChildId] = useState<string | null>(null);
   const [newName, setNewName] = useState<string>('');
   const [newGrade, setNewGrade] = useState<number>(4);
+  const [newAge, setNewAge] = useState<number>(9);
+  const [profileNotice, setProfileNotice] = useState<string>('');
 
   const activeProfile: ChildProfile =
     store.profiles.find((p) => p.id === store.activeProfileId) ?? store.profiles[0];
@@ -82,20 +87,72 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
   };
 
   const handleSelectProfile = (id: string) => {
+    const found = store.profiles.find((p) => p.id === id);
     onUpdateStore({ ...store, activeProfileId: id });
+    if (found) {
+      setProfileNotice(`Beralih ke profil ${found.name} (Kelas ${found.grade})`);
+      window.setTimeout(() => setProfileNotice(''), 2400);
+    }
   };
 
-  const handleAddChild = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newName.trim() || store.profiles.length >= 3) return;
-    const color = AVATAR_COLORS[store.profiles.length % AVATAR_COLORS.length];
-    const created = createDefaultProfile(newName.trim(), newGrade, color);
-    onUpdateStore({
-      profiles: [...store.profiles, created],
-      activeProfileId: created.id,
-    });
+  const openAddModal = () => {
+    setEditingChildId(null);
     setNewName('');
+    setNewGrade(4);
+    setNewAge(9);
+    setShowAddChild(true);
+  };
+
+  const openEditModal = () => {
+    setEditingChildId(activeProfile.id);
+    setNewName(activeProfile.name);
+    setNewGrade(activeProfile.grade);
+    setNewAge(activeProfile.age ?? activeProfile.grade + 5);
+    setShowAddChild(true);
+  };
+
+  const handleSaveChild = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newName.trim()) return;
+
+    if (editingChildId) {
+      const updated = store.profiles.map((p) =>
+        p.id === editingChildId
+          ? { ...p, name: newName.trim(), grade: newGrade, age: newAge }
+          : p
+      );
+      onUpdateStore({ ...store, profiles: updated });
+      setProfileNotice(`Profil ${newName.trim()} berhasil diperbarui!`);
+    } else {
+      if (store.profiles.length >= 3) return;
+      const color = AVATAR_COLORS[store.profiles.length % AVATAR_COLORS.length];
+      const created = createDefaultProfile(newName.trim(), newGrade, color, newAge);
+      onUpdateStore({
+        ...store,
+        profiles: [...store.profiles, created],
+        activeProfileId: created.id,
+      });
+      setProfileNotice(`Profil anak baru "${created.name}" aktif! Peta 10×10 & Sertifikatnya terpisah.`);
+    }
+
+    setNewName('');
+    setEditingChildId(null);
     setShowAddChild(false);
+    window.setTimeout(() => setProfileNotice(''), 3200);
+  };
+
+  const handleDeleteActiveChild = () => {
+    if (store.profiles.length <= 1) return;
+    const remaining = store.profiles.filter((p) => p.id !== activeProfile.id);
+    onUpdateStore({
+      ...store,
+      profiles: remaining,
+      activeProfileId: remaining[0].id,
+    });
+    setEditingChildId(null);
+    setShowAddChild(false);
+    setProfileNotice(`Profil dihapus. Beralih ke ${remaining[0].name}.`);
+    window.setTimeout(() => setProfileNotice(''), 2800);
   };
 
   const handleSessionComplete = (updatedGrid: MasteryGrid, tamedBoss: boolean) => {
@@ -201,7 +258,7 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
               {store.profiles.length < 3 && (
                 <button
                   type="button"
-                  onClick={() => setShowAddChild(true)}
+                  onClick={openAddModal}
                   className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-white transition-colors cursor-pointer"
                   title="Tambah profil anak (maks 3)"
                 >
@@ -235,6 +292,56 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
       </header>
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
+        {/* Active Child Banner + Quick Edit */}
+        {!activeSession && (
+          <div className="no-print mb-5 px-4 py-3 rounded-2xl bg-white border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span
+                className="w-9 h-9 rounded-xl text-white font-extrabold text-sm flex items-center justify-center shrink-0"
+                style={{ backgroundColor: activeProfile.avatarColor }}
+              >
+                {activeProfile.name.slice(0, 1).toUpperCase()}
+              </span>
+              <div>
+                <div className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                  Profil Aktif: {activeProfile.name}
+                  <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">
+                    Kelas {activeProfile.grade} SD
+                  </span>
+                </div>
+                <div className="text-xs text-slate-500">
+                  {profileNotice ? (
+                    <span className="text-emerald-600 font-bold">{profileNotice}</span>
+                  ) : (
+                    <span>
+                      Hari ke-{activeProfile.currentDay} · Peta 10×10, Rapor &amp; Sertifikat khusus milik {activeProfile.name}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={openEditModal}
+                className="tactile-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+              >
+                <Pencil className="w-3.5 h-3.5" /> Edit Profil
+              </button>
+              {store.profiles.length < 3 && (
+                <button
+                  type="button"
+                  onClick={openAddModal}
+                  className="tactile-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Tambah Anak ({store.profiles.length}/3)
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
         {activeSession ? (
           <DailySessionPlayer
             island={activeSession.island}
@@ -494,36 +601,56 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
 
             {/* TAB 3: PARENT & BONUS VAULT */}
             {activeTab === 'bonus' && (
-              <BonusVault profile={activeProfile} parentName={store.parentName} />
+              <BonusVault
+                key={activeProfile.id}
+                profile={activeProfile}
+                parentName={store.parentName}
+              />
             )}
           </>
         )}
       </main>
 
-      {/* Add Child Modal */}
+      {/* Add / Edit Child Modal */}
       {showAddChild && (
         <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
           <form
-            onSubmit={handleAddChild}
+            onSubmit={handleSaveChild}
             className="bg-white rounded-3xl border border-slate-200 shadow-elevated max-w-sm w-full p-6 space-y-4"
           >
             <div>
-              <h3 className="text-lg font-extrabold text-slate-900">Tambah Profil Anak</h3>
+              <h3 className="text-lg font-extrabold text-slate-900">
+                {editingChildId ? 'Edit Profil Anak' : 'Tambah Profil Anak'}
+              </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Hingga 3 anak dalam satu akses KidStack, masing-masing dengan Peta 10×10 terpisah.
+                Hingga 3 anak dalam satu akses KidStack, masing-masing dengan Peta 10×10, Rapor, dan Sertifikat terpisah.
               </p>
             </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">Nama Anak</label>
-              <input
-                type="text"
-                required
-                maxLength={24}
-                placeholder="Contoh: Nadia"
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
+            <div className="grid grid-cols-3 gap-2.5">
+              <div className="col-span-2">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Nama Anak</label>
+                <input
+                  type="text"
+                  required
+                  maxLength={24}
+                  placeholder="Contoh: Nadia"
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Usia</label>
+                <input
+                  type="number"
+                  required
+                  min={6}
+                  max={14}
+                  value={newAge}
+                  onChange={(e) => setNewAge(Number(e.target.value))}
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold font-math focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">Kelas SD</label>
@@ -532,7 +659,10 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
                   <button
                     key={g}
                     type="button"
-                    onClick={() => setNewGrade(g)}
+                    onClick={() => {
+                      setNewGrade(g);
+                      setNewAge(g + 5);
+                    }}
                     className={`py-2 rounded-xl text-xs font-bold border cursor-pointer ${
                       newGrade === g
                         ? 'bg-blue-600 text-white border-blue-600'
@@ -544,20 +674,33 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
                 ))}
               </div>
             </div>
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowAddChild(false)}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 cursor-pointer"
-              >
-                Batal
-              </button>
-              <button
-                type="submit"
-                className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
-              >
-                Simpan Profil
-              </button>
+            <div className="flex items-center justify-between gap-2 pt-2">
+              {editingChildId && store.profiles.length > 1 ? (
+                <button
+                  type="button"
+                  onClick={handleDeleteActiveChild}
+                  className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" /> Hapus
+                </button>
+              ) : (
+                <span />
+              )}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAddChild(false)}
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
+                >
+                  Simpan Profil
+                </button>
+              </div>
             </div>
           </form>
         </div>

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { LandingPage } from './components/LandingPage';
 import { KidStackApp } from './components/KidStackApp';
@@ -18,16 +18,18 @@ export function App() {
   const [store, setStore] = useState<KidStackStore>(() => loadStore());
   const [showCheckout, setShowCheckout] = useState<boolean>(false);
 
-  // Strict SaaS Auth & Entitlement state (Full App is ALWAYS locked until logged in + active entitlement)
+  // Strict SaaS Auth & Entitlement state
   const [user, setUser] = useState<User | null>(null);
   const [hasAccess, setHasAccess] = useState<boolean>(false);
   const [checkingAccess, setCheckingAccess] = useState<boolean>(false);
   const [cloudHydrated, setCloudHydrated] = useState<boolean>(false);
+  const hydratedUserIdRef = useRef<string | null>(null);
 
-  const verifyEntitlementAndSync = useCallback(async (currentUser: User | null) => {
+  const verifyEntitlementAndSync = useCallback(async (currentUser: User | null, forceHydrate = false) => {
     if (!currentUser) {
       setHasAccess(false);
       setCloudHydrated(false);
+      hydratedUserIdRef.current = null;
       return false;
     }
 
@@ -36,18 +38,19 @@ export function App() {
     const allowed = await checkKidStackAccess(identifier);
     setHasAccess(allowed);
 
-    if (allowed) {
+    // Only hydrate from cloud once per user session (never overwrite active edits on TOKEN_REFRESHED)
+    if (allowed && (forceHydrate || hydratedUserIdRef.current !== currentUser.id)) {
       const cloud = await loadCloudKidStackState(currentUser.id);
       if (cloud) {
         setStore(cloud);
       }
+      hydratedUserIdRef.current = currentUser.id;
       setCloudHydrated(true);
     }
     setCheckingAccess(false);
     return allowed;
   }, []);
 
-  // Listen to Supabase Auth session (Google OAuth, Email/Password, Magic Link, Phone OTP)
   useEffect(() => {
     if (!supabase) return;
 
@@ -55,7 +58,7 @@ export function App() {
       const u = data.session?.user ?? null;
       setUser(u);
       if (u) {
-        verifyEntitlementAndSync(u).then((allowed) => {
+        verifyEntitlementAndSync(u, true).then((allowed) => {
           if (allowed) setView('app');
         });
       }
@@ -64,20 +67,19 @@ export function App() {
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       const u = session?.user ?? null;
       setUser(u);
-      if (u) {
-        verifyEntitlementAndSync(u).then((allowed) => {
-          if (allowed) {
-            setView('app');
-          } else if (event === 'SIGNED_IN') {
-            setView('login');
-          }
-        });
-      } else {
+      if (event === 'SIGNED_OUT' || !u) {
         setHasAccess(false);
         setCloudHydrated(false);
-        if (event === 'SIGNED_OUT') {
-          setView('login');
-        }
+        hydratedUserIdRef.current = null;
+        if (event === 'SIGNED_OUT') setView('login');
+        return;
+      }
+
+      if (event === 'SIGNED_IN') {
+        verifyEntitlementAndSync(u, false).then((allowed) => {
+          if (allowed) setView('app');
+          else setView('login');
+        });
       }
     });
 
@@ -86,7 +88,7 @@ export function App() {
     };
   }, [verifyEntitlementAndSync]);
 
-  // Persist locally & sync to Supabase cloud when authorized
+  // Persist locally & sync to Supabase cloud whenever store changes
   useEffect(() => {
     saveStore(store);
     if (user && hasAccess && cloudHydrated) {
@@ -119,7 +121,6 @@ export function App() {
       });
     }
 
-    // Strictly require login + active entitlement to access the 30-day app
     if (!user || !hasAccess) {
       setView('login');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -137,6 +138,7 @@ export function App() {
     setUser(null);
     setHasAccess(false);
     setCloudHydrated(false);
+    hydratedUserIdRef.current = null;
     setView('login');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -197,7 +199,7 @@ export function App() {
           }}
           onOpenCheckout={() => setShowCheckout(true)}
           onRecheckAccess={async () => {
-            const allowed = await verifyEntitlementAndSync(user);
+            const allowed = await verifyEntitlementAndSync(user, true);
             if (allowed) {
               setView('app');
             }
@@ -210,7 +212,7 @@ export function App() {
           onClose={() => setShowCheckout(false)}
           onAfterPayment={async () => {
             if (user) {
-              const allowed = await verifyEntitlementAndSync(user);
+              const allowed = await verifyEntitlementAndSync(user, true);
               if (allowed) setView('app');
             } else {
               setView('login');
@@ -235,7 +237,7 @@ export function App() {
         onClose={() => setShowCheckout(false)}
         onAfterPayment={async () => {
           if (user) {
-            const allowed = await verifyEntitlementAndSync(user);
+            const allowed = await verifyEntitlementAndSync(user, true);
             if (allowed) {
               setView('app');
               return;

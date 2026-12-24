@@ -50,7 +50,9 @@ export const BonusVault: React.FC<BonusVaultProps> = ({ profile, parentName }) =
   // Listening Flashcard state
   const [lfCategory, setLfCategory] = useState<'Semua' | ListeningCategory>('Semua');
   const [lfLevel, setLfLevel] = useState<'all' | 1 | 2 | 3>('all');
+  const [lfSearch, setLfSearch] = useState<string>('');
   const [lfIndex, setLfIndex] = useState<number>(0);
+  const [lfPage, setLfPage] = useState<number>(0);
   const [lfShowAnswer, setLfShowAnswer] = useState<boolean>(true);
   const [lfViewMode, setLfViewMode] = useState<'card' | 'grid'>('card');
 
@@ -64,12 +66,22 @@ export const BonusVault: React.FC<BonusVaultProps> = ({ profile, parentName }) =
       : WORD_PROBLEMS.filter((wp) => wp.grade === gradeFilter);
 
   const filteredListening = useMemo(() => {
+    const q = lfSearch.trim().toLowerCase();
     return LISTENING_FLASHCARDS.filter((c) => {
       const catOk = lfCategory === 'Semua' || c.category === lfCategory;
       const lvlOk = lfLevel === 'all' || c.level === lfLevel;
-      return catOk && lvlOk;
+      const qOk =
+        !q ||
+        c.code.toLowerCase().includes(q) ||
+        c.statement.toLowerCase().includes(q) ||
+        c.question.toLowerCase().includes(q);
+      return catOk && lvlOk && qOk;
     });
-  }, [lfCategory, lfLevel]);
+  }, [lfCategory, lfLevel, lfSearch]);
+
+  const PAGE_SIZE = 20;
+  const totalPages = Math.max(1, Math.ceil(filteredListening.length / PAGE_SIZE));
+  const pagedListening = filteredListening.slice(lfPage * PAGE_SIZE, (lfPage + 1) * PAGE_SIZE);
 
   const activeListeningCard =
     filteredListening[lfIndex % Math.max(1, filteredListening.length)] ?? LISTENING_FLASHCARDS[0];
@@ -122,7 +134,7 @@ export const BonusVault: React.FC<BonusVaultProps> = ({ profile, parentName }) =
           { id: 'panduan' as const, label: 'Bonus 2: Panduan Ortu', icon: HeartHandshake },
           { id: 'kartu' as const, label: 'Bonus 3: 12 Kartu Trik Cepat', icon: Layers },
           { id: 'cerita' as const, label: 'Bonus 4: Bank Soal Cerita', icon: FileText },
-          { id: 'listening' as const, label: 'Bonus 5: 100 Listening Flashcard', icon: Headphones },
+          { id: 'listening' as const, label: 'Bonus 5: 1.000 Listening Flashcard', icon: Headphones },
         ].map((item) => {
           const Icon = item.icon;
           const active = tab === item.id;
@@ -538,7 +550,7 @@ export const BonusVault: React.FC<BonusVaultProps> = ({ profile, parentName }) =
           <div className="no-print flex flex-wrap items-start justify-between gap-4">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-600">
-                Bonus 5 · 100 Kartu Listening Flashcard
+                Bonus 5 · 1.000 Kartu Listening Flashcard
               </span>
               <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
                 Latihan Fokus, Daya Simak & Memori Kerja Anak
@@ -592,6 +604,7 @@ export const BonusVault: React.FC<BonusVaultProps> = ({ profile, parentName }) =
                   onClick={() => {
                     setLfCategory(cat);
                     setLfIndex(0);
+                    setLfPage(0);
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
                     lfCategory === cat
@@ -612,6 +625,7 @@ export const BonusVault: React.FC<BonusVaultProps> = ({ profile, parentName }) =
                   onClick={() => {
                     setLfLevel(lvl);
                     setLfIndex(0);
+                    setLfPage(0);
                   }}
                   className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
                     lfLevel === lvl
@@ -732,49 +746,98 @@ export const BonusVault: React.FC<BonusVaultProps> = ({ profile, parentName }) =
                 </div>
               </div>
 
-              <div className="text-center text-xs font-semibold text-slate-400 font-math">
-                Kartu {(lfIndex % filteredListening.length) + 1} dari {filteredListening.length}
+              <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-semibold text-slate-500">
+                <span className="font-math">
+                  Kartu {(lfIndex % Math.max(1, filteredListening.length)) + 1} dari {filteredListening.length}
+                </span>
+                <input
+                  type="text"
+                  placeholder="Cari kode (LF0250) atau kata..."
+                  value={lfSearch}
+                  onChange={(e) => {
+                    setLfSearch(e.target.value);
+                    setLfIndex(0);
+                    setLfPage(0);
+                  }}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 w-56"
+                />
               </div>
             </div>
           )}
 
-          {/* MODE 2: PRINTABLE / ALL CARDS GRID */}
+          {/* MODE 2: PRINTABLE / PAGINATED CARDS GRID (20 kartu/halaman agar ringan saat cetak A4) */}
           {lfViewMode === 'grid' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {filteredListening.map((card, idx) => (
-                <div
-                  key={card.id}
-                  onClick={() => {
-                    setLfIndex(idx);
-                    setLfViewMode('card');
+            <div className="space-y-4">
+              <div className="no-print flex flex-wrap items-center justify-between gap-3">
+                <input
+                  type="text"
+                  placeholder="Cari dari 1.000 kartu (kode LF0050 / kata)..."
+                  value={lfSearch}
+                  onChange={(e) => {
+                    setLfSearch(e.target.value);
+                    setLfPage(0);
                   }}
-                  className="print-break-inside-avoid rounded-2xl p-2.5 bg-emerald-500/90 cursor-pointer hover:ring-2 hover:ring-blue-500 transition-all"
-                >
-                  <div className="flex items-center justify-between px-1.5 pb-2 text-[11px] font-extrabold">
-                    <span className="px-2.5 py-0.5 rounded-full bg-white text-slate-900">
-                      {card.topicLabel}
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-white text-slate-900 font-math">
-                      {card.code} – Level {card.level}
-                    </span>
-                  </div>
-                  <div className="bg-white rounded-xl p-3.5 grid grid-cols-2 gap-3 divide-x divide-slate-200 text-xs">
-                    <div>
-                      <div className="font-extrabold text-slate-900 mb-1">Pernyataan:</div>
-                      <p className="text-slate-700 leading-snug">{card.statement}</p>
-                    </div>
-                    <div className="pl-3 flex flex-col justify-between gap-2">
-                      <div>
-                        <div className="font-extrabold text-slate-900 mb-1">Pertanyaan:</div>
-                        <p className="text-slate-700 leading-snug">{card.question}</p>
-                      </div>
-                      <div className="px-2.5 py-1 rounded-full bg-emerald-500 text-white text-[11px] font-extrabold text-center">
-                        Jawaban: {card.answer}
-                      </div>
-                    </div>
-                  </div>
+                  className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 w-full sm:w-72"
+                />
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-600">
+                  <button
+                    type="button"
+                    disabled={lfPage === 0}
+                    onClick={() => setLfPage((p) => Math.max(0, p - 1))}
+                    className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 cursor-pointer"
+                  >
+                    ← Hal. Sebelumnya
+                  </button>
+                  <span className="font-math">
+                    Hal {lfPage + 1} / {totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={lfPage + 1 >= totalPages}
+                    onClick={() => setLfPage((p) => Math.min(totalPages - 1, p + 1))}
+                    className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 cursor-pointer"
+                  >
+                    Hal. Berikutnya →
+                  </button>
                 </div>
-              ))}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {pagedListening.map((card, idx) => (
+                  <div
+                    key={card.id}
+                    onClick={() => {
+                      setLfIndex(lfPage * PAGE_SIZE + idx);
+                      setLfViewMode('card');
+                    }}
+                    className="print-break-inside-avoid rounded-2xl p-2.5 bg-emerald-500/90 cursor-pointer hover:ring-2 hover:ring-blue-500 transition-all"
+                  >
+                    <div className="flex items-center justify-between px-1.5 pb-2 text-[11px] font-extrabold">
+                      <span className="px-2.5 py-0.5 rounded-full bg-white text-slate-900">
+                        {card.topicLabel}
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-white text-slate-900 font-math">
+                        {card.code} – Level {card.level}
+                      </span>
+                    </div>
+                    <div className="bg-white rounded-xl p-3.5 grid grid-cols-2 gap-3 divide-x divide-slate-200 text-xs">
+                      <div>
+                        <div className="font-extrabold text-slate-900 mb-1">Pernyataan:</div>
+                        <p className="text-slate-700 leading-snug">{card.statement}</p>
+                      </div>
+                      <div className="pl-3 flex flex-col justify-between gap-2">
+                        <div>
+                          <div className="font-extrabold text-slate-900 mb-1">Pertanyaan:</div>
+                          <p className="text-slate-700 leading-snug">{card.question}</p>
+                        </div>
+                        <div className="px-2.5 py-1 rounded-full bg-emerald-500 text-white text-[11px] font-extrabold text-center">
+                          Jawaban: {card.answer}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>
