@@ -19,6 +19,7 @@ import { MultiplicationGrid } from './MultiplicationGrid';
 import { Numpad } from './Numpad';
 import { MonsterArtwork, OnboardingTrio } from './MonsterArtwork';
 import { sound } from '../lib/sound';
+import { trackViewContent } from '../lib/metaPixel';
 
 type DemoStage = 'grade' | 'step1_reduce' | 'step2_sprint' | 'step3_trick' | 'step3_battle' | 'step4_result';
 
@@ -416,6 +417,7 @@ export const InteractiveDemo: React.FC<InteractiveDemoProps> = ({ onOpenFullApp 
                     sound.correct();
                     setElimStep(0);
                     setStage('step1_reduce');
+                    trackViewContent({ content_category: 'demo' });
                   }}
                   className={`tactile-btn w-full py-3.5 px-6 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 ${
                     gradeInfo.recommended
