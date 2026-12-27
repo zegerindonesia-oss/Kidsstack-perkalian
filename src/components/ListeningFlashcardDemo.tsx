@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Volume2, Square, Loader2, Headphones, Eye, EyeOff } from 'lucide-react';
 import { LISTENING_FLASHCARDS } from '../data/listeningFlashcards';
 import { speakFlashcard, stopFlashcardSpeech, type TtsStatus } from '../lib/tts';
-import { trackViewContent } from '../lib/metaPixel';
+import { trackDemoStart } from '../lib/metaPixel';
 
 // 6 representative sample cards for Landing Page interactive preview
 const DEMO_CARDS = [
@@ -25,7 +25,7 @@ export const ListeningFlashcardDemo: React.FC = () => {
   const markDemoViewed = () => {
     if (viewedDemoRef.current) return;
     viewedDemoRef.current = true;
-    trackViewContent({
+    trackDemoStart({
       content_name: 'KidStack Listening Flashcard Demo',
       content_category: 'demo',
     });
@@ -51,7 +51,7 @@ export const ListeningFlashcardDemo: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold mb-2">
-            <Headphones className="w-3.5 h-3.5" /> Demo Bonus 5 · Nilai Rp450.000
+            <Headphones className="w-3.5 h-3.5" /> Demo Bonus 5 · Listening Flashcard
           </span>
           <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Coba 1.000 Kartu <span className="text-emerald-600">Listening Flashcard</span> Fokus Anak

@@ -11,12 +11,18 @@ export const KIDSTACK_CHECKOUT_EVENT = {
   content_name: 'KidStack Perkalian',
 } as const;
 
+export const KIDSTACK_LANDING_VIEW_EVENT = {
+  ...KIDSTACK_CHECKOUT_EVENT,
+  content_category: 'landing',
+} as const;
+
+const LANDING_VIEW_SESSION_KEY = 'kidstack_vc_landing';
+
 /**
  * Purchase is intentionally not auto-fired from the client.
  * Mayar completes payment in an iframe / hosted page, and entitlement is
- * granted by `/api/webhook-mayar`. The app has no thank-you route, and a
- * later `checkKidStackAccess() === true` cannot distinguish a new payment
- * from a returning member who already owned KidStack.
+ * granted by `/api/webhook-mayar`. Server-side CAPI sends Purchase with
+ * `event_id = purchase_<transactionId>`.
  */
 
 export type MetaStandardEvent =
@@ -73,6 +79,11 @@ function isFbqAvailable(): boolean {
   return typeof window !== 'undefined' && typeof window.fbq === 'function';
 }
 
+export function newEventId(prefix: string): string {
+  const rand = Math.random().toString(36).slice(2, 10);
+  return `${prefix}_${Date.now()}_${rand}`;
+}
+
 /**
  * Fire a standard Meta Pixel event when `window.fbq` is available.
  * Returns true when the call was handed to the pixel (including its pre-load queue).
@@ -98,6 +109,27 @@ export function trackMetaEvent(
   }
 }
 
+export function trackCustomEvent(
+  eventName: string,
+  params?: MetaEventParams,
+  options?: MetaEventOptions
+): boolean {
+  if (!isFbqAvailable() || !window.fbq) return false;
+
+  try {
+    if (params && options) {
+      window.fbq('trackCustom', eventName, params, options);
+    } else if (params) {
+      window.fbq('trackCustom', eventName, params);
+    } else {
+      window.fbq('trackCustom', eventName);
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function trackViewContent(params?: MetaEventParams): boolean {
   return trackMetaEvent('ViewContent', {
     content_name: 'KidStack Perkalian',
@@ -106,8 +138,53 @@ export function trackViewContent(params?: MetaEventParams): boolean {
   });
 }
 
-export function trackInitiateCheckout(): boolean {
-  return trackMetaEvent('InitiateCheckout', { ...KIDSTACK_CHECKOUT_EVENT });
+/**
+ * Standard ViewContent for prospective buyers: once per browser session
+ * after meaningful landing-page engagement.
+ */
+export function trackLandingViewContent(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    if (window.sessionStorage.getItem(LANDING_VIEW_SESSION_KEY) === '1') {
+      return false;
+    }
+  } catch {
+    // Continue and still try to fire if sessionStorage is unavailable.
+  }
+
+  const fired = trackViewContent({ ...KIDSTACK_LANDING_VIEW_EVENT });
+  if (fired) {
+    try {
+      window.sessionStorage.setItem(LANDING_VIEW_SESSION_KEY, '1');
+    } catch {
+      // Session flag is best-effort.
+    }
+  }
+  return fired;
+}
+
+export function trackDemoStart(params?: MetaEventParams): boolean {
+  return trackCustomEvent('DemoStart', {
+    content_name: 'KidStack Perkalian Demo',
+    content_category: 'demo',
+    ...params,
+  });
+}
+
+export function trackMemberAppOpen(): boolean {
+  return trackCustomEvent('MemberAppOpen', {
+    content_name: 'KidStack Perkalian',
+    content_category: 'member_app',
+  });
+}
+
+export function trackInitiateCheckout(eventID?: string): boolean {
+  const id = eventID || newEventId('ic');
+  return trackMetaEvent(
+    'InitiateCheckout',
+    { ...KIDSTACK_CHECKOUT_EVENT, num_items: 1 },
+    { eventID: id }
+  );
 }
 
 export function trackPurchase(): boolean {
