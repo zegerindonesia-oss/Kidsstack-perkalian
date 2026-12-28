@@ -1,23 +1,7 @@
 import crypto from 'node:crypto';
-import { createClient } from '@supabase/supabase-js';
-
-interface VercelRequest {
-  method?: string;
-  headers: Record<string, string | string[] | undefined>;
-  query?: Record<string, string | string[] | undefined>;
-  body?: unknown;
-}
-
-interface VercelResponse {
-  status: (code: number) => VercelResponse;
-  json: (data: unknown) => void;
-}
-
-function getHeader(headers: VercelRequest['headers'], key: string): string {
-  const val = headers[key] ?? headers[key.toLowerCase()];
-  if (Array.isArray(val)) return val[0] ?? '';
-  return val ?? '';
-}
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { sendMetaPurchase } from './_lib/metaCapi.js';
+import { getHeader, type VercelRequest, type VercelResponse } from './_lib/request.js';
 
 function verifyMayarToken(req: VercelRequest, expectedToken: string): boolean {
   if (!expectedToken) return true; // If not set yet, skip verification (dev only)
@@ -47,6 +31,106 @@ function verifyMayarToken(req: VercelRequest, expectedToken: string): boolean {
   }
 
   return false;
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+}
+
+function firstString(...values: unknown[]): string {
+  for (const value of values) {
+    if (typeof value === 'string' && value.trim()) return value.trim();
+    if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  }
+  return '';
+}
+
+function extractPhone(data: Record<string, unknown>, customer: Record<string, unknown>, payload: Record<string, unknown>): string {
+  return firstString(
+    data.customerMobile,
+    data.customerPhone,
+    data.mobile,
+    data.phone,
+    data.phoneNumber,
+    customer.mobile,
+    customer.phone,
+    customer.phoneNumber,
+    payload.customerMobile,
+    payload.mobile,
+    payload.phone
+  );
+}
+
+interface CheckoutIntentMatch {
+  id?: string;
+  fbp?: string | null;
+  fbc?: string | null;
+  client_ip_address?: string | null;
+  client_user_agent?: string | null;
+}
+
+async function matchCheckoutIntent(
+  supabase: SupabaseClient,
+  email: string
+): Promise<CheckoutIntentMatch | null> {
+  try {
+    const since = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
+
+    const { data: byEmail, error: emailErr } = await supabase
+      .from('checkout_intents')
+      .select('id, fbp, fbc, client_ip_address, client_user_agent')
+      .eq('email', email)
+      .is('matched_order_id', null)
+      .gte('created_at', since)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (!emailErr && byEmail) return byEmail as CheckoutIntentMatch;
+
+    // Time-window fallback only when exactly one unmatched intent exists.
+    const { data: recent, error: recentErr } = await supabase
+      .from('checkout_intents')
+      .select('id, fbp, fbc, client_ip_address, client_user_agent')
+      .is('matched_order_id', null)
+      .gte('created_at', since)
+      .order('created_at', { ascending: false })
+      .limit(2);
+
+    if (recentErr || !recent || recent.length !== 1) return null;
+    return recent[0] as CheckoutIntentMatch;
+  } catch {
+    return null;
+  }
+}
+
+async function persistOrderAttribution(
+  supabase: SupabaseClient,
+  orderId: string | null | undefined,
+  intent: CheckoutIntentMatch | null
+): Promise<void> {
+  if (!orderId || !intent) return;
+  try {
+    await supabase
+      .from('orders')
+      .update({
+        fbp: intent.fbp ?? null,
+        fbc: intent.fbc ?? null,
+      })
+      .eq('id', orderId);
+  } catch {
+    // Optional columns may not exist yet.
+  }
+
+  if (!intent.id) return;
+  try {
+    await supabase
+      .from('checkout_intents')
+      .update({ matched_order_id: orderId, matched_at: new Date().toISOString() })
+      .eq('id', intent.id);
+  } catch {
+    // Matching is best-effort.
+  }
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -92,7 +176,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({ ok: true, ignored: true, event });
   }
 
-  const customer = (data?.customer as Record<string, unknown>) || {};
+  const customer = asRecord(data?.customer);
   const rawEmail = String(
     data?.customerEmail ||
       data?.email ||
@@ -112,6 +196,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     data?.transactionId || data?.id || data?.orderId || `mayar_${Date.now()}`
   );
   const productSlug = String(data?.productSlug || 'kidstack').toLowerCase();
+  const phone = extractPhone(data, customer, payload);
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },
@@ -168,6 +253,27 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   } catch {
     // Non-fatal: buyer can also request Magic Link anytime on the login modal
+  }
+
+  // 4. Best-effort Meta CAPI Purchase. Never fail the webhook if this errors.
+  try {
+    const intent = await matchCheckoutIntent(supabase, rawEmail);
+    await persistOrderAttribution(supabase, orderRow?.id, intent);
+    const capi = await sendMetaPurchase({
+      email: rawEmail,
+      phone: phone || undefined,
+      amount: Number.isFinite(amount) ? Math.round(amount) : 99000,
+      transactionId,
+      fbp: intent?.fbp || undefined,
+      fbc: intent?.fbc || undefined,
+      ip: intent?.client_ip_address || undefined,
+      userAgent: intent?.client_user_agent || undefined,
+    });
+    if (!capi.sent && capi.skipped !== 'META_CAPI_ACCESS_TOKEN unset') {
+      console.error('Meta CAPI Purchase failed', capi.status, capi.body);
+    }
+  } catch (err) {
+    console.error('Meta CAPI Purchase error', err);
   }
 
   return res.status(200).json({

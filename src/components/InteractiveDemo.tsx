@@ -19,7 +19,7 @@ import { MultiplicationGrid } from './MultiplicationGrid';
 import { Numpad } from './Numpad';
 import { MonsterArtwork, OnboardingTrio } from './MonsterArtwork';
 import { sound } from '../lib/sound';
-import { trackViewContent } from '../lib/metaPixel';
+import { trackDemoStart } from '../lib/metaPixel';
 
 type DemoStage = 'grade' | 'step1_reduce' | 'step2_sprint' | 'step3_trick' | 'step3_battle' | 'step4_result';
 
@@ -70,6 +70,7 @@ export const InteractiveDemo: React.FC<InteractiveDemoProps> = ({ onOpenFullApp 
   const [battleFeedback, setBattleFeedback] = useState<{ type: 'correct' | 'wrong'; text?: string } | null>(null);
 
   const gradeInfo = GRADES.find((g) => g.grade === selectedGrade) ?? GRADES[3];
+  const canStartDemo = gradeInfo.demoAllowed;
 
   const toggleMute = () => {
     const next = !muted;
@@ -412,25 +413,26 @@ export const InteractiveDemo: React.FC<InteractiveDemoProps> = ({ onOpenFullApp 
 
                 <button
                   type="button"
-                  disabled={!gradeInfo.recommended}
+                  disabled={!canStartDemo}
                   onClick={() => {
                     sound.correct();
                     setElimStep(0);
                     setStage('step1_reduce');
-                    trackViewContent({ content_category: 'demo' });
+                    trackDemoStart({ content_category: 'demo' });
                   }}
                   className={`tactile-btn w-full py-3.5 px-6 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 ${
-                    gradeInfo.recommended
+                    canStartDemo
                       ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/20 cursor-pointer'
                       : 'bg-slate-100 text-slate-600 border border-slate-300 cursor-not-allowed'
                   }`}
                 >
-                  {gradeInfo.recommended ? (
+                  {canStartDemo ? (
                     <>
-                      Mulai Demo, 1 Menit <ArrowRight className="w-4 h-4" />
+                      {selectedGrade === 2 ? 'Mulai Demo dengan Pendampingan' : 'Mulai Demo, 1 Menit'}{' '}
+                      <ArrowRight className="w-4 h-4" />
                     </>
                   ) : (
-                    'Untuk kelas 3–6'
+                    'Utama untuk kelas 3–6'
                   )}
                 </button>
               </motion.div>

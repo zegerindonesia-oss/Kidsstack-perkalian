@@ -5,6 +5,7 @@ export interface GradeInfo {
   label: string;
   badge: string;
   recommended: boolean;
+  demoAllowed: boolean;
   message: string;
   schoolRelevance: string;
 }
@@ -15,6 +16,7 @@ export const GRADES: GradeInfo[] = [
     label: 'Kelas 1',
     badge: 'Belum disarankan',
     recommended: false,
+    demoAllowed: false,
     message:
       'Kelas 1 sebaiknya menguatkan penjumlahan dan pengurangan dulu. Program penjumlahan KidStack sedang disiapkan.',
     schoolRelevance: 'Fokus kelas 1 adalah mengenal bilangan, penjumlahan, dan pengurangan dasar.',
@@ -22,10 +24,11 @@ export const GRADES: GradeInfo[] = [
   {
     grade: 2,
     label: 'Kelas 2',
-    badge: 'Belum disarankan',
+    badge: 'Dengan pendampingan',
     recommended: false,
+    demoAllowed: true,
     message:
-      'Kelas 2 sebaiknya menguatkan penjumlahan dan pengurangan dulu. Program penjumlahan KidStack sedang disiapkan.',
+      'Kelas 2 yang baru mengenal perkalian dasar tetap bisa mencoba dengan pendampingan langsung orang tua.',
     schoolRelevance: 'Fokus kelas 2 adalah kelancaran tambah-kurang sebelum masuk perkalian penuh.',
   },
   {
@@ -33,6 +36,7 @@ export const GRADES: GradeInfo[] = [
     label: 'Kelas 3',
     badge: 'Disarankan',
     recommended: true,
+    demoAllowed: true,
     message:
       'Di kelas 3, perkalian 1–10 sedang dipelajari di sekolah. Ini waktu terbaik membangun refleks hitung cepat.',
     schoolRelevance:
@@ -43,6 +47,7 @@ export const GRADES: GradeInfo[] = [
     label: 'Kelas 4',
     badge: 'Disarankan',
     recommended: true,
+    demoAllowed: true,
     message:
       'Di kelas 4, perkalian dipakai untuk pembagian bersusun, faktor, kelipatan, dan perkalian 2 digit.',
     schoolRelevance:
@@ -53,6 +58,7 @@ export const GRADES: GradeInfo[] = [
     label: 'Kelas 5',
     badge: 'Disarankan',
     recommended: true,
+    demoAllowed: true,
     message:
       'Di kelas 5, perkalian jadi kunci utama menyederhanakan pecahan, mencari KPK, dan FPB tanpa tersendat.',
     schoolRelevance:
@@ -63,6 +69,7 @@ export const GRADES: GradeInfo[] = [
     label: 'Kelas 6',
     badge: 'Penguatan',
     recommended: true,
+    demoAllowed: true,
     message:
       'Di kelas 6, kelancaran perkalian menentukan kecepatan dan ketenangan anak saat mengerjakan soal TKA & ujian akhir.',
     schoolRelevance:

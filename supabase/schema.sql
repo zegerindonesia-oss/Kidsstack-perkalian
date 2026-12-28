@@ -13,8 +13,34 @@ create table if not exists public.orders (
   provider_transaction_id text unique,
   status text not null default 'paid',
   raw_payload jsonb,
+  fbp text,
+  fbc text,
   created_at timestamptz not null default now()
 );
+
+-- 1b. Checkout intents: capture _fbp/_fbc/UTM when the buyer opens Mayar checkout.
+-- Optional for CAPI matching. Webhook degrades gracefully if this table is absent.
+create table if not exists public.checkout_intents (
+  id uuid primary key default gen_random_uuid(),
+  email text,
+  fbp text,
+  fbc text,
+  fbclid text,
+  utm_source text,
+  utm_medium text,
+  utm_campaign text,
+  utm_content text,
+  utm_term text,
+  landing_url text,
+  client_user_agent text,
+  client_ip_address text,
+  matched_order_id uuid references public.orders(id) on delete set null,
+  matched_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_checkout_intents_email on public.checkout_intents (lower(email));
+create index if not exists idx_checkout_intents_created_at on public.checkout_intents (created_at desc);
 
 -- 2. Tabel Entitlements (Hak Akses Multi-Produk FlowStack)
 -- Satu akun user bisa memiliki banyak product_slug ('kidstack', 'produk-2', dst.)
@@ -45,11 +71,12 @@ create table if not exists public.kidstack_state (
 -- Row Level Security (RLS)
 -- =====================================================================
 alter table public.orders enable row level security;
+alter table public.checkout_intents enable row level security;
 alter table public.user_entitlements enable row level security;
 alter table public.kidstack_state enable row level security;
 
--- Orders: hanya service_role (server webhook) yang boleh baca/tulis.
--- Tidak ada policy publik untuk public.orders.
+-- Orders & checkout_intents: hanya service_role (server webhook / checkout-intent)
+-- yang boleh baca/tulis. Tidak ada policy publik.
 
 -- Entitlements: user yang login boleh melihat hak akses miliknya (cocok via user_id ATAU email)
 drop policy if exists "Users can read own entitlements" on public.user_entitlements;

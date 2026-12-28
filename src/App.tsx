@@ -13,7 +13,8 @@ import {
   saveCloudKidStackState,
   getMayarCheckoutUrl,
 } from './lib/supabase';
-import { trackViewContent, trackInitiateCheckout } from './lib/metaPixel';
+import { newEventId, trackInitiateCheckout, trackMemberAppOpen } from './lib/metaPixel';
+import { captureAttribution, postCheckoutIntent } from './lib/attribution';
 
 export function App() {
   const [view, setView] = useState<'landing' | 'login' | 'app'>('landing');
@@ -26,7 +27,7 @@ export function App() {
   const [checkingAccess, setCheckingAccess] = useState<boolean>(false);
   const [cloudHydrated, setCloudHydrated] = useState<boolean>(false);
   const hydratedUserIdRef = useRef<string | null>(null);
-  const viewedProductRef = useRef<boolean>(false);
+  const viewedMemberAppRef = useRef<boolean>(false);
 
   const verifyEntitlementAndSync = useCallback(async (currentUser: User | null, forceHydrate = false) => {
     if (!currentUser) {
@@ -52,6 +53,10 @@ export function App() {
     }
     setCheckingAccess(false);
     return allowed;
+  }, []);
+
+  useEffect(() => {
+    captureAttribution();
   }, []);
 
   useEffect(() => {
@@ -101,15 +106,16 @@ export function App() {
 
   const handleOpenCheckout = () => {
     if (getMayarCheckoutUrl()) {
-      trackInitiateCheckout();
+      trackInitiateCheckout(newEventId('ic'));
+      void postCheckoutIntent(user?.email ?? null);
     }
     setShowCheckout(true);
   };
 
   useEffect(() => {
-    if (view === 'app' && user && hasAccess && !viewedProductRef.current) {
-      viewedProductRef.current = true;
-      trackViewContent({ content_category: 'product' });
+    if (view === 'app' && user && hasAccess && !viewedMemberAppRef.current) {
+      viewedMemberAppRef.current = true;
+      trackMemberAppOpen();
     }
   }, [view, user, hasAccess]);
 
@@ -156,7 +162,7 @@ export function App() {
     setHasAccess(false);
     setCloudHydrated(false);
     hydratedUserIdRef.current = null;
-    viewedProductRef.current = false;
+    viewedMemberAppRef.current = false;
     setView('login');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
