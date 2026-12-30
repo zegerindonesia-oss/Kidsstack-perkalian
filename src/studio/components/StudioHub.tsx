@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
-import { Calculator, Languages, Layers, CheckCircle2, Sparkles } from 'lucide-react';
+import { Calculator, Languages, Layers, CheckCircle2, Sparkles, Swords } from 'lucide-react';
 import { ColumnMathLab } from './ColumnMathLab';
 import { EnglishKidsStudio } from './EnglishKidsStudio';
+import { DuelMathGame } from './DuelMathGame';
 import { MERDEKA_PHASES } from '../data/englishData';
 
 interface StudioHubProps {
   childName: string;
   childGrade: number;
+  parentName?: string;
 }
 
-export const StudioHub: React.FC<StudioHubProps> = ({ childName, childGrade }) => {
-  const [subTab, setSubTab] = useState<'column' | 'english' | 'merdeka'>('column');
+export const StudioHub: React.FC<StudioHubProps> = ({ childName, childGrade, parentName }) => {
+  const [subTab, setSubTab] = useState<'duel' | 'column' | 'english' | 'merdeka'>('duel');
   const [phaseId, setPhaseId] = useState<string>(
     childGrade <= 2 ? 'fase-a' : childGrade <= 4 ? 'fase-b' : 'fase-c'
   );
@@ -23,9 +25,10 @@ export const StudioHub: React.FC<StudioHubProps> = ({ childName, childGrade }) =
       <div className="no-print bg-white rounded-2xl border border-slate-200 p-2 shadow-2xs flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1 overflow-x-auto">
           {[
+            { id: 'duel' as const, label: 'Duel Berdua (Ibu vs Anak!)', icon: Swords },
             { id: 'column' as const, label: 'Hitung Bersusun & Worksheet A4', icon: Calculator },
-            { id: 'english' as const, label: 'English Kids (12 Tema + Pronunciation)', icon: Languages },
-            { id: 'merdeka' as const, label: '24 Topik Kurikulum Merdeka (Fase A–C)', icon: Layers },
+            { id: 'english' as const, label: 'English Kids (12 Tema)', icon: Languages },
+            { id: 'merdeka' as const, label: '24 Topik Merdeka (Fase A–C)', icon: Layers },
           ].map((t) => {
             const Icon = t.icon;
             const active = subTab === t.id;
@@ -51,6 +54,7 @@ export const StudioHub: React.FC<StudioHubProps> = ({ childName, childGrade }) =
         </span>
       </div>
 
+      {subTab === 'duel' && <DuelMathGame childName={childName} parentName={parentName} />}
       {subTab === 'column' && <ColumnMathLab childName={childName} />}
       {subTab === 'english' && <EnglishKidsStudio childName={childName} />}
 

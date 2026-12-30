@@ -552,11 +552,11 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
                       Kurikulum Merdeka, Bersusun &amp; English
                     </h2>
                     <p className="text-xs sm:text-sm text-slate-200 leading-relaxed line-clamp-2">
-                      Lab Hitung Bersusun kotak simpanan, 24 Topik Fase A–C, 12 Tema Kosakata &amp; 8 Pronunciation English + cetak A4.
+                      Game <strong>Duel Berdua (Ibu vs Anak)</strong>, Lab Hitung Bersusun, 24 Topik Merdeka &amp; 12 Tema English Kids.
                     </p>
                     <div className="pt-1 flex items-center justify-between gap-3">
                       <span className="text-[11px] font-bold text-indigo-200">
-                        ∞ Soal Acak · Worksheet A4
+                        ⚔️ Duel Berdua · ∞ Soal · Cetak A4
                       </span>
                       <span className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl bg-white text-slate-900 group-hover:bg-indigo-50 text-xs font-extrabold shadow-md transition-colors">
                         Buka Studio <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -934,6 +934,7 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
                 key={activeProfile.id}
                 childName={activeProfile.name}
                 childGrade={activeProfile.grade}
+                parentName={store.parentName}
               />
             )}
 
