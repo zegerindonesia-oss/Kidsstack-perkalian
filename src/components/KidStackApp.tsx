@@ -18,6 +18,7 @@ import {
   Pencil,
   Trash2,
   GraduationCap,
+  Calculator,
 } from 'lucide-react';
 import { ISLAND_MODULES, CORE_15_FACTS, getFactKey, type IslandModule } from '../data/curriculum';
 import {
@@ -33,6 +34,7 @@ import { MultiplicationGrid } from './MultiplicationGrid';
 import { DailySessionPlayer } from './DailySessionPlayer';
 import { BonusVault } from './BonusVault';
 import { CambridgeModuleHub } from '../cambridge/components/CambridgeModuleHub';
+import { StudioHub } from '../studio/components/StudioHub';
 import { sound } from '../lib/sound';
 
 interface KidStackAppProps {
@@ -43,7 +45,7 @@ interface KidStackAppProps {
   onBackToLanding: () => void;
 }
 
-type AppTab = 'journey' | 'map' | 'cambridge' | 'bonus';
+type AppTab = 'journey' | 'map' | 'cambridge' | 'studio' | 'bonus';
 
 const AVATAR_COLORS = ['#2563EB', '#10B981', '#F59E0B'];
 
@@ -228,7 +230,7 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
                   </span>
                 </div>
                 <div className="text-[11px] text-slate-500 hidden sm:block">
-                  {store.parentName ? `Halo, ${store.parentName} · ` : ''}Perkalian 30 Hari &amp; Kurikulum Cambridge
+                  {store.parentName ? `Halo, ${store.parentName} · ` : ''}All-in-One: Perkalian · Cambridge · Hitung Bersusun &amp; English
                 </div>
               </div>
             </div>
@@ -360,27 +362,31 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
             <div className="no-print flex flex-wrap items-center justify-between gap-4 mb-6">
               <div className="inline-flex flex-wrap bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs gap-1">
                 {[
-                  { id: 'journey' as const, label: 'Peta Perkalian 30 Hari', icon: Map, badge: '' },
-                  { id: 'map' as const, label: 'Peta 10×10', icon: Grid3X3, badge: '' },
-                  { id: 'cambridge' as const, label: 'Kurikulum Cambridge', icon: GraduationCap, badge: 'EY–S6' },
-                  { id: 'bonus' as const, label: 'Ruang Ortu & Bonus', icon: BookOpen, badge: '' },
+                  { id: 'journey' as const, label: 'Perkalian 30 Hari', icon: Map, badge: '', tone: 'blue' },
+                  { id: 'map' as const, label: 'Peta 10×10', icon: Grid3X3, badge: '', tone: 'blue' },
+                  { id: 'cambridge' as const, label: 'Cambridge', icon: GraduationCap, badge: 'EY–S6', tone: 'red' },
+                  { id: 'studio' as const, label: 'Bersusun & English', icon: Calculator, badge: 'NEW', tone: 'indigo' },
+                  { id: 'bonus' as const, label: 'Ortu & 1.000 Flashcard', icon: BookOpen, badge: '', tone: 'blue' },
                 ].map((t) => {
                   const Icon = t.icon;
                   const active = activeTab === t.id;
-                  const isCambridge = t.id === 'cambridge';
                   return (
                     <button
                       key={t.id}
                       type="button"
                       onClick={() => setActiveTab(t.id)}
-                      className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                      className={`inline-flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                         active
-                          ? isCambridge
+                          ? t.tone === 'red'
                             ? 'bg-red-700 text-white shadow-xs'
-                            : 'bg-blue-600 text-white shadow-xs'
-                          : isCambridge
+                            : t.tone === 'indigo'
+                              ? 'bg-indigo-600 text-white shadow-xs'
+                              : 'bg-blue-600 text-white shadow-xs'
+                          : t.tone === 'red'
                             ? 'text-red-700 hover:bg-red-50'
-                            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                            : t.tone === 'indigo'
+                              ? 'text-indigo-700 hover:bg-indigo-50'
+                              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
@@ -388,7 +394,11 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
                       {t.badge && (
                         <span
                           className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-md ${
-                            active ? 'bg-white/20 text-white' : 'bg-red-100 text-red-700'
+                            active
+                              ? 'bg-white/20 text-white'
+                              : t.tone === 'red'
+                                ? 'bg-red-100 text-red-700'
+                                : 'bg-indigo-100 text-indigo-700'
                           }`}
                         >
                           {t.badge}
@@ -637,7 +647,16 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
               />
             )}
 
-            {/* TAB 4: PARENT & BONUS VAULT */}
+            {/* TAB 4: STUDIO HITUNG BERSUSUN, MERDEKA 24 TOPIK & ENGLISH KIDS */}
+            {activeTab === 'studio' && (
+              <StudioHub
+                key={activeProfile.id}
+                childName={activeProfile.name}
+                childGrade={activeProfile.grade}
+              />
+            )}
+
+            {/* TAB 5: PARENT & BONUS VAULT */}
             {activeTab === 'bonus' && (
               <BonusVault
                 key={activeProfile.id}

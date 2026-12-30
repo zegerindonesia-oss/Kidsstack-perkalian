@@ -30,6 +30,7 @@ import { InteractiveDemo } from './InteractiveDemo';
 import { ListeningFlashcardDemo } from './ListeningFlashcardDemo';
 import { trackLandingViewContent } from '../lib/metaPixel';
 import { InteractivePlacementDemo } from '../cambridge/components/InteractivePlacementDemo';
+import { ColumnMathLab } from '../studio/components/ColumnMathLab';
 
 interface LandingPageProps {
   isLoggedIn?: boolean;
@@ -92,6 +93,11 @@ const VALUE_STACK_ITEMS = [
     icon: GraduationCap,
     title: 'Modul 2: Kurikulum Lengkap Cambridge Primary Math (Early Years – Stage 6)',
     desc: '80+ modul terstruktur (Number, Geometry, Statistics), 6 Game Arena, Worksheet A4 & Ebook Panduan.',
+  },
+  {
+    icon: Zap,
+    title: 'Modul 3: Studio Hitung Bersusun, 24 Topik Kurikulum Merdeka & English Kids',
+    desc: 'Latihan hitung bersusun kotak simpanan, 24 topik Fase A–C, 12 tema kosakata + 8 paket pronunciation bahasa Inggris + worksheet A4 cetak.',
   },
   {
     icon: Award,
@@ -311,19 +317,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-blue-700 text-xs font-bold">
               <ShieldCheck className="w-4 h-4" />
-              2-in-1: Perkalian 30 Hari + Kurikulum Cambridge (TK–Kelas 6 SD) · 0 Iklan
+              3-in-1 All-in-One: Perkalian + Cambridge + Hitung Bersusun &amp; English · 0 Iklan
             </div>
 
-            <h1 className="text-4xl sm:text-[50px] font-extrabold text-slate-900 tracking-tight leading-[1.08]">
-              Bantu Anak Kuasai Perkalian &amp; Matematika Standar Cambridge{' '}
-              <span className="text-blue-600">Tanpa Drama PR &amp; Tanpa Hitung Jari.</span>
+            <h1 className="text-4xl sm:text-[48px] font-extrabold text-slate-900 tracking-tight leading-[1.08]">
+              1 Aplikasi Lengkap untuk Mengajar Anak di Rumah —{' '}
+              <span className="text-blue-600">Tanpa Les Mahal &amp; Tanpa Drama PR.</span>
             </h1>
 
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
-              Cukup <strong className="text-slate-900">10 menit sehari</strong> di HP, tablet, atau komputer. Satu akses lengkap berisi{' '}
-              <strong className="text-slate-900">Program Perkalian 30 Hari (15 Fakta Inti)</strong>,{' '}
-              <strong className="text-red-700">Kurikulum Cambridge Primary Math (EY–Stage 6)</strong>, plus{' '}
-              <strong className="text-slate-900">1.000 Listening Flashcard</strong> dengan Suara Bunda.
+              Cocok untuk mengisi <strong className="text-slate-900">liburan sekolah</strong> maupun rutinitas belajar <strong className="text-slate-900">10–15 menit sehari</strong>. Dalam 1 akun (untuk 3 anak TK–Kelas 6 SD), Anda langsung mendapat{' '}
+              <strong className="text-slate-900">Perkalian 30 Hari</strong>,{' '}
+              <strong className="text-red-700">Kurikulum Cambridge (80+ Modul)</strong>,{' '}
+              <strong className="text-indigo-700">Hitung Bersusun, Kurikulum Merdeka &amp; English Kids</strong>, plus{' '}
+              <strong className="text-slate-900">1.000 Listening Flashcard Suara Bunda</strong>!
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -343,18 +350,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-4 pt-5 border-t border-slate-200/80 max-w-md">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-5 border-t border-slate-200/80">
               <div>
-                <div className="font-math text-2xl font-extrabold text-slate-900">100 → 15</div>
-                <div className="text-xs text-slate-500">Fakta inti perkalian</div>
+                <div className="font-math text-xl sm:text-2xl font-extrabold text-slate-900">110+</div>
+                <div className="text-[11px] text-slate-500 font-semibold">Modul &amp; Topik</div>
               </div>
               <div>
-                <div className="font-math text-2xl font-extrabold text-red-700">80+ Modul</div>
-                <div className="text-xs text-slate-500">Cambridge EY–S6</div>
+                <div className="font-math text-xl sm:text-2xl font-extrabold text-blue-600">∞ Soal</div>
+                <div className="text-[11px] text-slate-500 font-semibold">Acak &amp; Worksheet A4</div>
               </div>
               <div>
-                <div className="font-math text-2xl font-extrabold text-slate-900">1.000+</div>
-                <div className="text-xs text-slate-500">Kartu fokus lisan</div>
+                <div className="font-math text-xl sm:text-2xl font-extrabold text-red-700">10+ Game</div>
+                <div className="text-[11px] text-slate-500 font-semibold">Math &amp; English</div>
+              </div>
+              <div>
+                <div className="font-math text-xl sm:text-2xl font-extrabold text-emerald-600">1.000+</div>
+                <div className="text-[11px] text-slate-500 font-semibold">Flashcard Fokus</div>
               </div>
             </div>
           </motion.div>
@@ -488,6 +499,90 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
             </div>
           </motion.div>
+        </div>
+      </section>
+
+      {/* SECTION 2.5: 3-IN-1 ALL-IN-ONE SUPER-APP BREAKDOWN (LIBURAN & TANPA LES MAHAL) */}
+      <section className="py-16 sm:py-20 px-4 sm:px-6 bg-slate-900 text-white">
+        <div className="max-w-6xl mx-auto space-y-10">
+          <div className="max-w-3xl">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-extrabold uppercase tracking-wider mb-3">
+              <Sparkles className="w-3.5 h-3.5" /> 3 Produk Digital Jadi 1 · Hemat Biaya Les Jutaan Rupiah
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+              Bukan Sekadar Aplikasi Perkalian — Ini{' '}
+              <span className="text-amber-300">Super-App Belajar All-in-One</span> untuk Liburan &amp; Sekolah!
+            </h2>
+            <p className="text-sm sm:text-base text-slate-300 mt-3 leading-relaxed">
+              Daripada anak menghabiskan liburan dengan scroll HP tanpa arah atau orang tua habis jutaan rupiah untuk les tambahan, cukup <strong className="text-white">1 akun KidStack</strong> (untuk hingga 3 anak TK–Kelas 6 SD) — Ayah &amp; Bunda bisa mendampingi anak belajar mandiri dengan terarah setiap hari.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="p-6 rounded-3xl bg-white/5 border border-white/10 space-y-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-extrabold">
+                MODUL 1 · PERKALIAN &amp; FOKUS
+              </div>
+              <h3 className="text-xl font-extrabold text-white">
+                KidStack Perkalian 30 Hari + 1.000 Listening Flashcard
+              </h3>
+              <ul className="space-y-2 text-xs sm:text-sm text-slate-300">
+                <li>✓ 6 Zona Misi + Peta 10×10 Otomatis (≤ 3 detik)</li>
+                <li>✓ 100 tabel diringkas jadi 15 Fakta Inti + 12 Kartu Trik A4</li>
+                <li>✓ 1.000 Kartu Listening Flashcard dengan Suara Bunda</li>
+                <li>✓ Rapor Guru &amp; Sertifikat Resmi Siap Cetak</li>
+              </ul>
+            </div>
+
+            <div className="p-6 rounded-3xl bg-red-500/10 border border-red-400/30 space-y-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/25 text-red-200 text-xs font-extrabold">
+                MODUL 2 · KURIKULUM INTERNASIONAL
+              </div>
+              <h3 className="text-xl font-extrabold text-white">
+                Cambridge Primary Math (Early Years – Stage 6)
+              </h3>
+              <ul className="space-y-2 text-xs sm:text-sm text-slate-200">
+                <li>✓ 80+ Modul Terstruktur (Number, Geometry, Statistics)</li>
+                <li>✓ 6 Game Arena Interaktif + Sistem Bintang &amp; Streak</li>
+                <li>✓ Worksheet A4 per Stage &amp; Ebook Panduan Ortu</li>
+                <li>✓ Laporan Progres &amp; Sertifikat Standar Cambridge</li>
+              </ul>
+            </div>
+
+            <div className="p-6 rounded-3xl bg-indigo-500/10 border border-indigo-400/30 space-y-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/25 text-indigo-200 text-xs font-extrabold">
+                MODUL 3 · BERSUSUN, MERDEKA &amp; ENGLISH
+              </div>
+              <h3 className="text-xl font-extrabold text-white">
+                Hitung Bersusun + 24 Topik Merdeka + English Kids
+              </h3>
+              <ul className="space-y-2 text-xs sm:text-sm text-slate-200">
+                <li>✓ Lab Hitung Bersusun Interaktif + Kotak Simpanan</li>
+                <li>✓ 24 Topik Kurikulum Merdeka (Fase A, B, C · Kelas 1–6)</li>
+                <li>✓ 12 Tema Kosakata English (100+ kata) + 8 Pronunciation</li>
+                <li>✓ ∞ Soal Acak + Generator Worksheet A4 &amp; Kunci Jawaban</li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-white/10 text-center">
+            <div className="p-4 rounded-2xl bg-white/5">
+              <div className="font-math text-2xl sm:text-3xl font-extrabold text-amber-300">110+</div>
+              <div className="text-xs text-slate-300 mt-1">Total Modul &amp; Topik</div>
+            </div>
+            <div className="p-4 rounded-2xl bg-white/5">
+              <div className="font-math text-2xl sm:text-3xl font-extrabold text-emerald-400">∞ Soal</div>
+              <div className="text-xs text-slate-300 mt-1">Latihan Acak &amp; Cetak A4</div>
+            </div>
+            <div className="p-4 rounded-2xl bg-white/5">
+              <div className="font-math text-2xl sm:text-3xl font-extrabold text-sky-400">10+ Game</div>
+              <div className="text-xs text-slate-300 mt-1">Math &amp; English Seru</div>
+            </div>
+            <div className="p-4 rounded-2xl bg-white/5">
+              <div className="font-math text-2xl sm:text-3xl font-extrabold text-rose-300">3 Anak</div>
+              <div className="text-xs text-slate-300 mt-1">1 Akun · Tanpa Les Mahal</div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -664,6 +759,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               onOpenFullApp={() => onOpenFullApp()}
               onOpenCheckout={onOpenCheckout}
             />
+          </motion.div>
+
+          {/* Interactive Column Arithmetic Demo (Modul 3) */}
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.15 }}
+            variants={fadeUp}
+            className="pt-4"
+          >
+            <ColumnMathLab demoMode />
           </motion.div>
         </div>
       </section>
