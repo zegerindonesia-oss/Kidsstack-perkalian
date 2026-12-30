@@ -10,7 +10,6 @@ import {
   Award,
   Layers,
   Users,
-  FileText,
   ChevronDown,
   LogIn,
   GraduationCap,
@@ -86,48 +85,51 @@ const PAIN_POINTS = [
 const VALUE_STACK_ITEMS = [
   {
     icon: Rocket,
-    title: 'Modul 1: KidStack Perkalian 30 Hari (6 Zona Misi + Peta 10×10 Cloud)',
-    desc: 'Akses penuh di HP, tablet, atau komputer. Sistem otomatis memetakan kecepatan ≤ 3 detik.',
+    title: 'Modul 1: Challenge Perkalian 30 Hari (6 Zona Misi + Peta 10×10 Cloud)',
+    desc: 'Akses penuh di HP, tablet, atau komputer. Sistem otomatis memetakan kecepatan ≤ 3 detik & meringkas 100 tabel jadi 15 Fakta Inti.',
+    value: 'Rp350.000',
   },
   {
     icon: GraduationCap,
     title: 'Modul 2: Kurikulum Lengkap Cambridge Primary Math (Early Years – Stage 6)',
-    desc: '80+ modul terstruktur (Number, Geometry, Statistics), 6 Game Arena, Worksheet A4 & Ebook Panduan.',
+    desc: '80+ modul standar internasional (Number, Geometry, Statistics), 6 Game Arena, Worksheet A4 & Ebook Panduan Ortu.',
+    value: 'Rp1.250.000',
   },
   {
     icon: Zap,
-    title: 'Modul 3: Studio Hitung Bersusun, 24 Topik Kurikulum Merdeka & English Kids',
-    desc: 'Latihan hitung bersusun kotak simpanan, 24 topik Fase A–C, 12 tema kosakata + 8 paket pronunciation bahasa Inggris + worksheet A4 cetak.',
+    title: 'Modul 3: Kurikulum Merdeka (24 Topik), Lab Hitung Bersusun, 8 Game & English Kids',
+    desc: 'Duel Berdua Ibu vs Anak, Hujan Angka, 6 game hitung lainnya, Lab Hitung Bersusun kotak simpanan, 24 topik Fase A–C & 12 tema English Kids.',
+    value: 'Rp750.000',
+  },
+  {
+    icon: Headphones,
+    title: 'Modul 4: 1.000 Kartu Listening Flashcard Fokus Anak (Suara Bunda Natural)',
+    desc: '1.000 kartu tanya-jawab lisan (5 kategori fokus & memori kerja, Level 1–3) dengan suara natural & siap cetak A4.',
+    value: 'Rp450.000',
   },
   {
     icon: Award,
-    title: 'Bonus 1: Rapor Progres Guru & Sertifikat Siap Cetak',
-    desc: 'Perbandingan Peta Hari ke-0 vs Hari ke-30 + Sertifikat kelulusan bernomor seri unik.',
+    title: 'Bonus 1: Rapor Progres Guru & Sertifikat Resmi Siap Cetak',
+    desc: 'Perbandingan Peta Hari ke-0 vs Hari ke-30 + Sertifikat kelulusan bernomor seri unik untuk setiap anak.',
+    value: 'Rp150.000',
   },
   {
     icon: BookOpen,
     title: 'Bonus 2: Panduan Orang Tua "Dampingi 10 Menit Tanpa Marah"',
     desc: 'Skrip kalimat pengganti saat anak salah menjawab & trik menyambungkan ke PR sekolah.',
+    value: 'Rp125.000',
   },
   {
     icon: Layers,
-    title: 'Bonus 3: 12 Kartu Trik Cepat Siap Cetak (Format A4)',
-    desc: 'Kartu visual strategi mental siap cetak untuk ditempel di meja belajar atau kulkas.',
-  },
-  {
-    icon: FileText,
-    title: 'Bonus 4: Bank Soal Cerita Perkalian (Kelas 3–6 SD)',
-    desc: 'Soal konteks ujian sekolah & TKA lengkap dengan pembahasan trik cepatnya.',
-  },
-  {
-    icon: Headphones,
-    title: 'Bonus 5: 1.000 Kartu Listening Flashcard Fokus Anak (Level 1–3)',
-    desc: '1.000 kartu percakapan lisan (5 kategori fokus & memori kerja), bisa dipakai di HP atau dicetak A4.',
+    title: 'Bonus 3: 12 Kartu Trik Cepat A4 + Bank Soal Cerita Kelas 3–6 SD',
+    desc: 'Kartu visual strategi mental siap cetak + soal konteks ujian sekolah & TKA lengkap pembahasannya.',
+    value: 'Rp175.000',
   },
   {
     icon: Users,
-    title: 'Bonus 6: 1 Akses Seumur Hidup untuk maksimal 3 Anak + Misi Ekstra Harian',
-    desc: 'Hingga 3 profil kakak-adik dengan Peta 10×10, Rapor, dan Sertifikat terpisah.',
+    title: 'Bonus 4: 1 Akses Seumur Hidup untuk Maksimal 3 Anak + Update Gratis',
+    desc: 'Hingga 3 profil kakak-adik dengan Peta 10×10, Rapor, dan Sertifikat terpisah tanpa biaya bulanan.',
+    value: 'Rp200.000',
   },
 ];
 
@@ -965,10 +967,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           >
             <div>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-bold mb-3">
-                <Sparkles className="w-3.5 h-3.5" /> Isi paket yang langsung aktif di akun
+                <Sparkles className="w-3.5 h-3.5" /> 4 Modul Lengkap + 4 Bonus Eksklusif
               </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-                Program 30 Hari + 6 Bonus Lengkap, Sekali Bayar untuk Maksimal 3 Anak
+                Total Nilai Rp3.450.000 — Hari Ini Cukup Rp49.000 Sekali Bayar untuk 3 Anak!
               </h2>
             </div>
 
@@ -989,13 +991,34 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         <p className="text-xs text-slate-300 leading-relaxed mt-0.5">{item.desc}</p>
                       </div>
                     </div>
+                    <span className="font-math text-xs sm:text-sm font-bold text-amber-300 shrink-0 mt-0.5">
+                      {item.value}
+                    </span>
                   </div>
                 );
               })}
+
+              {/* Total Value Summary Bar */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-blue-600/25 to-emerald-500/20 border border-emerald-400/40 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                    Total Nilai Seluruh Modul &amp; Bonus
+                  </div>
+                  <div className="text-xs text-emerald-300 font-semibold mt-0.5">
+                    Semua langsung aktif dalam 1 akun · Tanpa biaya bulanan
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="font-math text-sm text-slate-400 line-through">Rp3.450.000</div>
+                  <div className="font-math text-2xl font-extrabold text-emerald-400">
+                    Hanya Rp49.000
+                  </div>
+                </div>
+              </div>
             </div>
           </motion.div>
 
-          {/* Right: Rp99.000 honest offer card */}
+          {/* Right: Rp49.000 All-in-One Offer Card */}
           <motion.div
             initial="hidden"
             whileInView="visible"
@@ -1004,44 +1027,47 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             className="lg:col-span-5 lg:sticky lg:top-24"
           >
             <div className="p-7 sm:p-8 rounded-3xl bg-white text-slate-900 shadow-2xl space-y-6">
-              <div className="p-3.5 rounded-2xl bg-blue-50 border border-blue-100 text-center space-y-1.5">
-                <div className="text-xs font-extrabold text-blue-700 uppercase tracking-wide">
-                  Akses Penuh KidStack — Rp99.000 Sekali Bayar
+              <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-1">
+                <div className="text-xs font-extrabold text-emerald-800 uppercase tracking-wide">
+                  Promo All-in-One 4 Modul — Hemat 98%
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Tanpa biaya bulanan. Sekali daftar, berlaku seumur hidup untuk maksimal 3 anak, termasuk seluruh pembaruan materi perkalian di dalamnya.
+                  Dari total nilai <strong className="text-slate-900">Rp3.450.000</strong> (harga normal Rp99.000), hari ini cukup <strong className="text-emerald-700">Rp49.000 sekali bayar</strong> seumur hidup!
                 </p>
               </div>
 
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
-                    KidStack by FlowStack
+                    KidStack All-in-One
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-extrabold">
                     Sekali Bayar · Lifetime
                   </span>
                 </div>
-                <div className="mt-2">
+                <div className="flex items-baseline gap-2.5 mt-2">
                   <span className="font-math text-4xl sm:text-5xl font-extrabold text-slate-900">
-                    Rp99.000
+                    Rp49.000
+                  </span>
+                  <span className="font-math text-base font-bold text-slate-400 line-through">
+                    Rp3.450.000
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 mt-1.5">
-                  Rp99.000 Sekali Bayar Seumur Hidup, tanpa langganan, maksimal 3 anak
+                  Rp49.000 Sekali Bayar Seumur Hidup, tanpa langganan, maksimal 3 anak
                 </p>
                 <p className="text-xs text-slate-600 leading-relaxed mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
-                  Sebagai gambaran, biaya les atau bimbel matematika umumnya berkisar Rp150.000–Rp300.000 per bulan untuk satu anak. Dengan KidStack, Bunda cukup bayar sekali Rp99.000 untuk program latihan terstruktur yang bisa dipakai hingga 3 anak di rumah.
+                  Biaya les matematika atau bahasa Inggris umumnya Rp200.000–Rp500.000 per bulan per anak. Dengan KidStack, Bunda cukup bayar sekali <strong>Rp49.000</strong> untuk 4 modul lengkap yang bisa dipakai hingga 3 anak di rumah.
                 </p>
               </div>
 
               <ul className="space-y-2.5 text-sm text-slate-700">
                 {[
-                  'Program 30 Hari Otomatisasi Perkalian 1–10 (6 Zona Misi)',
-                  'Bonus 1.000 Kartu Listening Flashcard Fokus Anak',
-                  'Rapor Guru, Sertifikat Resmi, 12 Kartu Trik, & Bank Soal Cerita',
-                  '0 Iklan · Bisa dibuka di HP, tablet, atau komputer + siap cetak',
-                  'Login 1 klik dengan Google atau Email · 1 akun untuk 3 anak',
+                  'Modul 1: Challenge Perkalian 30 Hari + Peta 10×10 Otomatis',
+                  'Modul 2: Kurikulum Cambridge Primary (EY–Stage 6 · 80+ Modul)',
+                  'Modul 3: Merdeka 24 Topik, Hitung Bersusun, 8 Game & English Kids',
+                  'Modul 4: 1.000 Kartu Listening Flashcard Suara Bunda + Cetak A4',
+                  '0 Iklan · Login 1 klik Google/Email · 1 akun untuk 3 anak',
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
@@ -1052,7 +1078,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
               <div className="space-y-2.5">
                 <CheckoutCTA className="tactile-btn w-full py-4 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2">
-                  Ambil Akses Lifetime · Rp99.000 <ArrowRight className="w-4 h-4" />
+                  Ambil Akses Lifetime · Rp49.000 <ArrowRight className="w-4 h-4" />
                 </CheckoutCTA>
                 <p className="text-[11px] text-center text-slate-400 flex items-center justify-center gap-1.5">
                   <Clock className="w-3.5 h-3.5" /> Pembayaran aman di web ini via QRIS, E-Wallet &amp; VA
@@ -1135,17 +1161,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           className="max-w-5xl mx-auto rounded-3xl bg-blue-600 text-white p-8 sm:p-12 text-center shadow-elevated space-y-5"
         >
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 text-white text-xs font-bold">
-            Rp99.000 Sekali Bayar Seumur Hidup · Maksimal 3 anak
+            Total Nilai Rp3.450.000 → Hari Ini Rp49.000 Sekali Bayar · Maksimal 3 Anak
           </div>
           <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight max-w-2xl mx-auto">
-            Siap dampingi anak latihan perkalian 10 menit sehari selama 30 hari?
+            Siap dampingi anak belajar 4 modul lengkap tanpa drama &amp; tanpa les mahal?
           </h2>
           <p className="text-sm sm:text-base text-blue-100 max-w-xl mx-auto">
-            Program terstruktur + 1.000 Listening Flashcard, tanpa langganan. Cukup <strong>Rp99.000 sekali bayar</strong> untuk maksimal 3 anak.
+            Perkalian 30 Hari + Cambridge Primary + Kurikulum Merdeka &amp; English + 1.000 Listening Flashcard. Cukup <strong>Rp49.000 sekali bayar</strong> seumur hidup.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <CheckoutCTA className="tactile-btn px-7 py-4 rounded-2xl bg-white hover:bg-blue-50 text-blue-700 font-extrabold text-sm shadow-md inline-flex items-center gap-2">
-              Ambil Akses Lifetime · Rp99.000 <ArrowRight className="w-4 h-4" />
+              Ambil Akses Lifetime · Rp49.000 <ArrowRight className="w-4 h-4" />
             </CheckoutCTA>
             <a
               href="#demo"

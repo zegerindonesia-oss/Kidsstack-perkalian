@@ -798,7 +798,7 @@ export const InteractiveDemo: React.FC<InteractiveDemoProps> = ({ onOpenFullApp 
                     href="#harga"
                     className="tactile-btn py-3 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm text-center"
                   >
-                    Ambil Akses · Rp99.000
+                    Ambil Akses · Rp49.000
                   </a>
                 </div>
               </motion.div>

@@ -6,7 +6,7 @@
 export const META_PIXEL_ID = '2553654721790254';
 
 export const KIDSTACK_CHECKOUT_EVENT = {
-  value: 99000,
+  value: 49000,
   currency: 'IDR',
   content_name: 'KidStack Perkalian',
 } as const;

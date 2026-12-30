@@ -184,7 +184,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
         <div className="pt-8 border-t border-white/10 text-xs text-slate-400 flex items-center justify-between">
           <span>KidStack by FlowStack</span>
-          <span>Akses Lifetime · Rp99.000</span>
+          <span>Akses Lifetime · Rp49.000</span>
         </div>
       </div>
 
@@ -238,7 +238,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       onClick={onOpenCheckout}
                       className="tactile-btn w-full py-3.5 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-600/20 cursor-pointer"
                     >
-                      Beli Akses Lifetime · Rp99.000 <ExternalLink className="w-4 h-4" />
+                      Beli Akses Lifetime · Rp49.000 <ExternalLink className="w-4 h-4" />
                     </button>
                   ) : (
                     <button
@@ -246,7 +246,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       onClick={onBackToLanding}
                       className="tactile-btn w-full py-3.5 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm cursor-pointer"
                     >
-                      Lihat Paket KidStack · Rp99.000
+                      Lihat Paket KidStack · Rp49.000
                     </button>
                   )}
 
@@ -407,7 +407,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       onClick={onOpenCheckout}
                       className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer"
                     >
-                      Beli Akses Lifetime · Rp99.000 <ExternalLink className="w-3.5 h-3.5" />
+                      Beli Akses Lifetime · Rp49.000 <ExternalLink className="w-3.5 h-3.5" />
                     </button>
                   ) : (
                     <button
@@ -415,7 +415,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       onClick={onBackToLanding}
                       className="text-xs font-bold text-blue-600 hover:underline cursor-pointer"
                     >
-                      Lihat Paket & 6 Bonus · Rp99.000
+                      Lihat Paket & 6 Bonus · Rp49.000
                     </button>
                   )}
                 </div>

@@ -50,7 +50,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   Pembayaran KidStack Lifetime
                 </span>
                 <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-math text-[11px] font-bold shrink-0">
-                  Rp99.000
+                  Rp49.000
                 </span>
               </div>
               <div className="text-[11px] text-slate-500 flex items-center gap-1 truncate">
