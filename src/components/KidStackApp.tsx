@@ -19,6 +19,10 @@ import {
   Trash2,
   GraduationCap,
   Calculator,
+  Headphones,
+  ArrowRight,
+  Target,
+  LayoutGrid,
 } from 'lucide-react';
 import { ISLAND_MODULES, CORE_15_FACTS, getFactKey, type IslandModule } from '../data/curriculum';
 import {
@@ -45,7 +49,7 @@ interface KidStackAppProps {
   onBackToLanding: () => void;
 }
 
-type AppTab = 'journey' | 'map' | 'cambridge' | 'studio' | 'bonus';
+type AppTab = 'home' | 'journey' | 'map' | 'cambridge' | 'studio' | 'flashcard' | 'bonus';
 
 const AVATAR_COLORS = ['#2563EB', '#10B981', '#F59E0B'];
 
@@ -56,7 +60,7 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
   onSignOut,
   onBackToLanding,
 }) => {
-  const [activeTab, setActiveTab] = useState<AppTab>('journey');
+  const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [muted, setMuted] = useState<boolean>(sound.isMuted());
   const [activeSession, setActiveSession] = useState<{
     island: IslandModule;
@@ -74,6 +78,15 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
 
   const activeProfile: ChildProfile =
     store.profiles.find((p) => p.id === store.activeProfileId) ?? store.profiles[0];
+
+  const cambridgeProfile = getCambridgeProfile(activeProfile);
+  const cambridgeStars = Object.values(cambridgeProfile.moduleProgress).reduce(
+    (sum, m) => sum + m.stars,
+    0
+  );
+  const cambridgeDone = Object.values(cambridgeProfile.moduleProgress).filter(
+    (m) => m.stars >= 1
+  ).length;
 
   const stats = getGridStats(activeProfile.currentGrid);
   const coreLancar = CORE_15_FACTS.filter(
@@ -205,9 +218,9 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-16">
-      {/* Top App Bar */}
-      <header className="no-print sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div className="min-h-screen liquid-canvas pb-16">
+      {/* Top App Bar (Apple Liquid Glass) */}
+      <header className="no-print sticky top-0 z-30 bg-white/70 backdrop-blur-2xl border-b border-white/80 shadow-2xs">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
@@ -297,9 +310,9 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
       </header>
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
-        {/* Active Child Banner + Quick Edit */}
+        {/* Active Child Banner + Quick Edit (1 Shared Profile for All Modules) */}
         {!activeSession && (
-          <div className="no-print mb-5 px-4 py-3 rounded-2xl bg-white border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+          <div className="no-print mb-6 px-4 sm:px-5 py-3.5 rounded-3xl liquid-glass flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <span
                 className="w-9 h-9 rounded-xl text-white font-extrabold text-sm flex items-center justify-center shrink-0"
@@ -319,7 +332,7 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
                     <span className="text-emerald-600 font-bold">{profileNotice}</span>
                   ) : (
                     <span>
-                      Hari ke-{activeProfile.currentDay} · Peta 10×10, Rapor &amp; Sertifikat khusus milik {activeProfile.name}
+                      1 Profil untuk semua modul · Hari ke-{activeProfile.currentDay} Perkalian · Stage {cambridgeProfile.stage} Cambridge
                     </span>
                   )}
                 </div>
@@ -356,65 +369,274 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
             onComplete={handleSessionComplete}
             onExit={() => setActiveSession(null)}
           />
+        ) : activeTab === 'home' ? (
+          /* APPLE LIQUID GLASS MODULE LAUNCHER (HOME) */
+          <div className="space-y-7">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 border border-white text-blue-700 text-xs font-extrabold shadow-2xs mb-2">
+                  <Sparkles className="w-3.5 h-3.5" /> Ruang Belajar All-in-One · Pilih Modul
+                </span>
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                  Mau belajar modul apa hari ini, {activeProfile.name}?
+                </h1>
+                <p className="text-sm text-slate-600 mt-1">
+                  Setiap modul sudah terhubung otomatis ke profil <strong>{activeProfile.name} (Kelas {activeProfile.grade} SD)</strong>. Pilih satu modul di bawah untuk mulai fokus belajar.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <div className="px-3.5 py-2 rounded-2xl liquid-glass flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                  <Flame className="w-4 h-4 text-amber-500" /> {activeProfile.streakDays} hari streak
+                </div>
+                <div className="px-3.5 py-2 rounded-2xl liquid-glass flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                  <Trophy className="w-4 h-4 text-emerald-500" />
+                  <span className="font-math">{stats.lancar}/100</span>
+                </div>
+              </div>
+            </div>
+
+            {/* 4 Primary Apple Liquid Glass Module Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {/* MODUL 1: CHALLENGE PERKALIAN 30 HARI */}
+              <button
+                type="button"
+                onClick={() => setActiveTab('journey')}
+                className="liquid-glass-card rounded-[32px] p-6 sm:p-7 text-left flex flex-col justify-between gap-5 cursor-pointer group relative overflow-hidden"
+              >
+                <div className="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-blue-400/20 blur-2xl pointer-events-none" />
+                <div className="space-y-4 relative z-10">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 text-white flex items-center justify-center shadow-lg shadow-blue-600/25">
+                      <Map className="w-6 h-6" />
+                    </div>
+                    <span className="px-3 py-1 rounded-full bg-blue-50/90 border border-blue-200/80 text-blue-700 text-[11px] font-extrabold">
+                      MODUL 1 · PERKALIAN
+                    </span>
+                  </div>
+
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                      Challenge Perkalian 30 Hari
+                    </h2>
+                    <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-blue-50/90 text-blue-800 text-xs font-bold">
+                      <Target className="w-3.5 h-3.5 shrink-0" />
+                      Goal: Refleks 0–100 di bawah 3 detik tanpa hitung jari
+                    </div>
+                    <p className="text-sm text-slate-600 mt-3 leading-relaxed">
+                      Meringkas 100 tabel perkalian menjadi <strong>15 Fakta Inti</strong> lewat 6 Zona Misi (10 menit/hari), Peta Kemajuan 10×10 otomatis, dan Bos Angka.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-slate-200/70 flex items-center justify-between gap-3 relative z-10">
+                  <div className="text-xs font-bold text-slate-500">
+                    Hari ke-<span className="font-math text-slate-900">{activeProfile.currentDay}</span> ·{' '}
+                    <span className="font-math text-emerald-700">{stats.lancar}/100 lancar</span>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 group-hover:bg-blue-700 text-white text-xs font-extrabold shadow-xs transition-colors">
+                    Buka Modul <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </span>
+                </div>
+              </button>
+
+              {/* MODUL 2: KURIKULUM CAMBRIDGE PRIMARY MATH */}
+              <button
+                type="button"
+                onClick={() => setActiveTab('cambridge')}
+                className="liquid-glass-card rounded-[32px] p-6 sm:p-7 text-left flex flex-col justify-between gap-5 cursor-pointer group relative overflow-hidden"
+              >
+                <div className="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-rose-400/20 blur-2xl pointer-events-none" />
+                <div className="space-y-4 relative z-10">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-red-600 to-rose-700 text-white flex items-center justify-center shadow-lg shadow-red-700/25">
+                      <GraduationCap className="w-6 h-6" />
+                    </div>
+                    <span className="px-3 py-1 rounded-full bg-red-50/90 border border-red-200/80 text-red-700 text-[11px] font-extrabold">
+                      MODUL 2 · CAMBRIDGE EY–S6
+                    </span>
+                  </div>
+
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                      Kurikulum Cambridge Primary Math
+                    </h2>
+                    <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-red-50/90 text-red-800 text-xs font-bold">
+                      <Target className="w-3.5 h-3.5 shrink-0" />
+                      Goal: Kuasai Number, Geometry &amp; Statistics standar global
+                    </div>
+                    <p className="text-sm text-slate-600 mt-3 leading-relaxed">
+                      <strong>80+ modul terstruktur</strong> dari Early Years (TK) hingga Stage 6 (Kelas 6 SD), dilengkapi 6 Game Arena, Worksheet A4 &amp; Sertifikat Cambridge.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-slate-200/70 flex items-center justify-between gap-3 relative z-10">
+                  <div className="text-xs font-bold text-slate-500">
+                    Stage <span className="font-math text-slate-900">{cambridgeProfile.stage}</span> ·{' '}
+                    <span className="font-math text-amber-600">{cambridgeStars} Bintang</span> ·{' '}
+                    <span className="font-math text-slate-700">{cambridgeDone} modul</span>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-700 group-hover:bg-red-800 text-white text-xs font-extrabold shadow-xs transition-colors">
+                    Buka Modul <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </span>
+                </div>
+              </button>
+
+              {/* MODUL 3: KURIKULUM MERDEKA, HITUNG BERSUSUN & ENGLISH KIDS */}
+              <button
+                type="button"
+                onClick={() => setActiveTab('studio')}
+                className="liquid-glass-card rounded-[32px] p-6 sm:p-7 text-left flex flex-col justify-between gap-5 cursor-pointer group relative overflow-hidden"
+              >
+                <div className="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-indigo-400/20 blur-2xl pointer-events-none" />
+                <div className="space-y-4 relative z-10">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-700 text-white flex items-center justify-center shadow-lg shadow-indigo-600/25">
+                      <Calculator className="w-6 h-6" />
+                    </div>
+                    <span className="px-3 py-1 rounded-full bg-indigo-50/90 border border-indigo-200/80 text-indigo-700 text-[11px] font-extrabold">
+                      MODUL 3 · MERDEKA &amp; ENGLISH
+                    </span>
+                  </div>
+
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                      Kurikulum Merdeka, Bersusun &amp; English
+                    </h2>
+                    <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-indigo-50/90 text-indigo-800 text-xs font-bold">
+                      <Target className="w-3.5 h-3.5 shrink-0" />
+                      Goal: Lancar hitung bersusun, 24 topik SD &amp; bahasa Inggris
+                    </div>
+                    <p className="text-sm text-slate-600 mt-3 leading-relaxed">
+                      Lab <strong>Hitung Bersusun kotak simpanan</strong>, 24 Topik Kurikulum Merdeka (Fase A–C), plus <strong>12 Tema Kosakata &amp; 8 Pronunciation English</strong> + cetak A4.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-slate-200/70 flex items-center justify-between gap-3 relative z-10">
+                  <div className="text-xs font-bold text-slate-500">
+                    24 Topik SD · 12 Tema English · ∞ Soal Acak
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 group-hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs transition-colors">
+                    Buka Modul <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </span>
+                </div>
+              </button>
+
+              {/* MODUL 4: 1.000 LISTENING FLASHCARD FOKUS ANAK */}
+              <button
+                type="button"
+                onClick={() => setActiveTab('flashcard')}
+                className="liquid-glass-card rounded-[32px] p-6 sm:p-7 text-left flex flex-col justify-between gap-5 cursor-pointer group relative overflow-hidden"
+              >
+                <div className="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-emerald-400/20 blur-2xl pointer-events-none" />
+                <div className="space-y-4 relative z-10">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-lg shadow-emerald-600/25">
+                      <Headphones className="w-6 h-6" />
+                    </div>
+                    <span className="px-3 py-1 rounded-full bg-emerald-50/90 border border-emerald-200/80 text-emerald-700 text-[11px] font-extrabold">
+                      MODUL 4 · FOKUS &amp; DAYA SIMAK
+                    </span>
+                  </div>
+
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                      1.000 Listening Flashcard Fokus
+                    </h2>
+                    <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-50/90 text-emerald-800 text-xs font-bold">
+                      <Target className="w-3.5 h-3.5 shrink-0" />
+                      Goal: Latih konsentrasi, memori kerja &amp; kedekatan Ibu–Anak
+                    </div>
+                    <p className="text-sm text-slate-600 mt-3 leading-relaxed">
+                      <strong>1.000 kartu tanya-jawab lisan</strong> (5 kategori fokus, Level 1–3) dilengkapi <strong>Suara Bunda natural</strong> (Gemini TTS) dan mode cetak kartu A4.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-slate-200/70 flex items-center justify-between gap-3 relative z-10">
+                  <div className="text-xs font-bold text-slate-500">
+                    1.000 Kartu · 5 Kategori · Suara Bunda Aktif
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 group-hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition-colors">
+                    Buka Modul <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </span>
+                </div>
+              </button>
+            </div>
+
+            {/* Compact Liquid Glass Bar: Ruang Orang Tua, Rapor & Sertifikat */}
+            <div className="liquid-glass rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+                  <BookOpen className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="text-sm sm:text-base font-extrabold text-slate-900">
+                    Ruang Orang Tua, Rapor Guru &amp; Sertifikat Cetak
+                  </div>
+                  <div className="text-xs text-slate-600">
+                    Cetak Rapor Progres Perkalian, Sertifikat Kelulusan {activeProfile.name}, Panduan Tanpa Marah, 12 Kartu Trik A4 &amp; Bank Soal Cerita.
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('bonus')}
+                className="tactile-btn inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer"
+              >
+                Buka Ruang Ortu <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
         ) : (
           <>
-            {/* Navigation Tabs + Quick Stats */}
-            <div className="no-print flex flex-wrap items-center justify-between gap-4 mb-6">
-              <div className="inline-flex flex-wrap bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs gap-1">
-                {[
-                  { id: 'journey' as const, label: 'Perkalian 30 Hari', icon: Map, badge: '', tone: 'blue' },
-                  { id: 'map' as const, label: 'Peta 10×10', icon: Grid3X3, badge: '', tone: 'blue' },
-                  { id: 'cambridge' as const, label: 'Cambridge', icon: GraduationCap, badge: 'EY–S6', tone: 'red' },
-                  { id: 'studio' as const, label: 'Bersusun & English', icon: Calculator, badge: 'NEW', tone: 'indigo' },
-                  { id: 'bonus' as const, label: 'Ortu & 1.000 Flashcard', icon: BookOpen, badge: '', tone: 'blue' },
-                ].map((t) => {
-                  const Icon = t.icon;
-                  const active = activeTab === t.id;
-                  return (
+            {/* Focused Module Top Bar with "← Semua Modul" Back Pill */}
+            <div className="no-print flex flex-wrap items-center justify-between gap-3 mb-6">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('home')}
+                  className="tactile-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl liquid-glass text-slate-800 hover:text-blue-700 text-xs sm:text-sm font-extrabold cursor-pointer"
+                >
+                  <LayoutGrid className="w-4 h-4 text-blue-600" />
+                  ← Semua Modul
+                </button>
+
+                {(activeTab === 'journey' || activeTab === 'map') && (
+                  <div className="inline-flex bg-white/80 backdrop-blur-md p-1 rounded-2xl border border-white shadow-xs gap-1">
                     <button
-                      key={t.id}
                       type="button"
-                      onClick={() => setActiveTab(t.id)}
-                      className={`inline-flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                        active
-                          ? t.tone === 'red'
-                            ? 'bg-red-700 text-white shadow-xs'
-                            : t.tone === 'indigo'
-                              ? 'bg-indigo-600 text-white shadow-xs'
-                              : 'bg-blue-600 text-white shadow-xs'
-                          : t.tone === 'red'
-                            ? 'text-red-700 hover:bg-red-50'
-                            : t.tone === 'indigo'
-                              ? 'text-indigo-700 hover:bg-indigo-50'
-                              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                      onClick={() => setActiveTab('journey')}
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer ${
+                        activeTab === 'journey'
+                          ? 'bg-blue-600 text-white shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
-                      <Icon className="w-4 h-4" />
-                      <span>{t.label}</span>
-                      {t.badge && (
-                        <span
-                          className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-md ${
-                            active
-                              ? 'bg-white/20 text-white'
-                              : t.tone === 'red'
-                                ? 'bg-red-100 text-red-700'
-                                : 'bg-indigo-100 text-indigo-700'
-                          }`}
-                        >
-                          {t.badge}
-                        </span>
-                      )}
+                      <Map className="w-4 h-4" /> Misi 30 Hari
                     </button>
-                  );
-                })}
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('map')}
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer ${
+                        activeTab === 'map'
+                          ? 'bg-blue-600 text-white shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      <Grid3X3 className="w-4 h-4" /> Peta 10×10
+                    </button>
+                  </div>
+                )}
               </div>
 
-              <div className="flex items-center gap-3">
-                <div className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 flex items-center gap-2 text-xs font-bold text-slate-700">
+              <div className="flex items-center gap-2.5">
+                <div className="px-3.5 py-2 rounded-2xl liquid-glass flex items-center gap-1.5 text-xs font-bold text-slate-700">
                   <Flame className="w-4 h-4 text-amber-500" />
                   <span>{activeProfile.streakDays} hari beruntun</span>
                 </div>
-                <div className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 flex items-center gap-2 text-xs font-bold text-slate-700">
+                <div className="px-3.5 py-2 rounded-2xl liquid-glass flex items-center gap-1.5 text-xs font-bold text-slate-700">
                   <Trophy className="w-4 h-4 text-emerald-500" />
                   <span className="font-math">{stats.lancar}/100 lancar</span>
                 </div>
@@ -656,12 +878,23 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
               />
             )}
 
-            {/* TAB 5: PARENT & BONUS VAULT */}
-            {activeTab === 'bonus' && (
+            {/* MODUL 4: 1.000 LISTENING FLASHCARD FOKUS (DIRECT LAUNCH) */}
+            {activeTab === 'flashcard' && (
               <BonusVault
-                key={activeProfile.id}
+                key={`${activeProfile.id}-listening`}
                 profile={activeProfile}
                 parentName={store.parentName}
+                initialTab="listening"
+              />
+            )}
+
+            {/* RUANG ORANG TUA, RAPOR & SERTIFIKAT */}
+            {activeTab === 'bonus' && (
+              <BonusVault
+                key={`${activeProfile.id}-rapor`}
+                profile={activeProfile}
+                parentName={store.parentName}
+                initialTab="rapor"
               />
             )}
           </>

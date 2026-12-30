@@ -29,12 +29,13 @@ import { getGridStats, type ChildProfile } from '../lib/storage';
 import { speakFlashcard, stopFlashcardSpeech, type TtsStatus } from '../lib/tts';
 import { MultiplicationGrid } from './MultiplicationGrid';
 
+export type BonusTab = 'rapor' | 'panduan' | 'kartu' | 'cerita' | 'listening';
+
 interface BonusVaultProps {
   profile: ChildProfile;
   parentName?: string;
+  initialTab?: BonusTab;
 }
-
-type BonusTab = 'rapor' | 'panduan' | 'kartu' | 'cerita' | 'listening';
 
 const LISTENING_CATEGORIES: Array<'Semua' | ListeningCategory> = [
   'Semua',
@@ -45,8 +46,12 @@ const LISTENING_CATEGORIES: Array<'Semua' | ListeningCategory> = [
   'Logika & Perbandingan',
 ];
 
-export const BonusVault: React.FC<BonusVaultProps> = ({ profile, parentName }) => {
-  const [tab, setTab] = useState<BonusTab>('rapor');
+export const BonusVault: React.FC<BonusVaultProps> = ({
+  profile,
+  parentName,
+  initialTab = 'rapor',
+}) => {
+  const [tab, setTab] = useState<BonusTab>(initialTab);
   const [gradeFilter, setGradeFilter] = useState<number | 'all'>('all');
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
 
