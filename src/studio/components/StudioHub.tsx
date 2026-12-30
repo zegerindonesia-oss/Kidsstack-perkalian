@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Calculator, Languages, Layers, CheckCircle2, Sparkles, Swords } from 'lucide-react';
 import { ColumnMathLab } from './ColumnMathLab';
 import { EnglishKidsStudio } from './EnglishKidsStudio';
-import { DuelMathGame } from './DuelMathGame';
+import { MathGamesArcade } from './MathGamesArcade';
 import { MERDEKA_PHASES } from '../data/englishData';
 
 interface StudioHubProps {
@@ -25,7 +25,7 @@ export const StudioHub: React.FC<StudioHubProps> = ({ childName, childGrade, par
       <div className="no-print bg-white rounded-2xl border border-slate-200 p-2 shadow-2xs flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1 overflow-x-auto">
           {[
-            { id: 'duel' as const, label: 'Duel Berdua (Ibu vs Anak!)', icon: Swords },
+            { id: 'duel' as const, label: '8 Game Hitung (Duel & Hujan Angka)', icon: Swords },
             { id: 'column' as const, label: 'Hitung Bersusun & Worksheet A4', icon: Calculator },
             { id: 'english' as const, label: 'English Kids (12 Tema)', icon: Languages },
             { id: 'merdeka' as const, label: '24 Topik Merdeka (Fase A–C)', icon: Layers },
@@ -54,7 +54,7 @@ export const StudioHub: React.FC<StudioHubProps> = ({ childName, childGrade, par
         </span>
       </div>
 
-      {subTab === 'duel' && <DuelMathGame childName={childName} parentName={parentName} />}
+      {subTab === 'duel' && <MathGamesArcade childName={childName} parentName={parentName} />}
       {subTab === 'column' && <ColumnMathLab childName={childName} />}
       {subTab === 'english' && <EnglishKidsStudio childName={childName} />}
 
