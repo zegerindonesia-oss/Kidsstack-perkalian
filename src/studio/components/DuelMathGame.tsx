@@ -5,9 +5,11 @@ import {
   RotateCcw,
   Play,
   FlipVertical2,
-  Sparkles,
-  CheckCircle2,
-  XCircle,
+  Check,
+  X,
+  SlidersHorizontal,
+  LogOut,
+  Users,
 } from 'lucide-react';
 import { sound } from '../../lib/sound';
 
@@ -124,82 +126,87 @@ export const DuelMathGame: React.FC<DuelMathGameProps> = ({ childName, parentNam
           setP1Locked(false);
           setP2Locked(false);
           setQuestion(generateDuelQuestion(mode, diff));
-        }, 700);
+        }, 680);
       }
     } else {
       sound.wrong();
       if (player === 1) {
         setP1Locked(true);
-        window.setTimeout(() => setP1Locked(false), 950);
+        window.setTimeout(() => setP1Locked(false), 900);
       } else {
         setP2Locked(true);
-        window.setTimeout(() => setP2Locked(false), 950);
+        window.setTimeout(() => setP2Locked(false), 900);
       }
     }
   };
 
   if (phase === 'setup') {
     return (
-      <div className="liquid-glass rounded-[32px] p-5 sm:p-8 space-y-6">
+      <div className="game-stage rounded-[32px] p-6 sm:p-8 max-w-3xl mx-auto space-y-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-xs font-extrabold mb-2">
-              <Swords className="w-3.5 h-3.5" /> Game 2 Pemain · Ibu vs Anak / Kakak vs Adik
-            </span>
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-slate-500">
+              <Users className="w-3.5 h-3.5 text-slate-900" />
+              Tabletop Split-Screen · 2 Pemain
+            </div>
             <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              Duel Berdua di 1 Layar!
+              Duel Berdua
             </h3>
-            <p className="text-sm text-slate-600 mt-1 max-w-2xl">
-              Taruh HP atau tablet di tengah meja — hadap-hadapan bareng anak! Siapa paling cepat tap jawaban benar langsung dapat poin. Belajar jadi serasa main game bareng!
+            <p className="text-sm text-slate-500 max-w-xl leading-relaxed">
+              Letakkan HP atau tablet di tengah meja hadap-hadapan. Pemain tercepat yang menekan jawaban tepat langsung meraih poin.
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200">
-            <label className="block text-xs font-extrabold text-blue-800 mb-1.5">
-              Pemain 1 (Sisi Bawah)
+        {/* Player Names */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="game-well rounded-2xl p-4 space-y-2">
+            <label className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <span className="w-2.5 h-2.5 rounded-full bg-blue-600" />
+              Pemain 1 · Sisi Bawah
             </label>
             <input
               type="text"
               maxLength={18}
               value={p1Name}
               onChange={(e) => setP1Name(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-blue-200 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200/90 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all"
             />
           </div>
-          <div className="p-4 rounded-2xl bg-rose-50/70 border border-rose-200">
-            <label className="block text-xs font-extrabold text-rose-800 mb-1.5">
-              Pemain 2 (Sisi Atas)
+          <div className="game-well rounded-2xl p-4 space-y-2">
+            <label className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <span className="w-2.5 h-2.5 rounded-full bg-rose-600" />
+              Pemain 2 · Sisi Atas
             </label>
             <input
               type="text"
               maxLength={18}
               value={p2Name}
               onChange={(e) => setP2Name(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-rose-200 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200/90 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-600/20 focus:border-rose-600 transition-all"
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <div className="text-xs font-extrabold text-slate-700 mb-2">Jenis Soal</div>
-            <div className="grid grid-cols-2 gap-1.5">
+        {/* Segmented Settings */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div className="space-y-2">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Operasi</div>
+            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/60">
               {[
-                { id: 'mul' as const, label: 'Perkalian ×' },
+                { id: 'mul' as const, label: 'Kali ×' },
                 { id: 'add' as const, label: 'Tambah +' },
                 { id: 'sub' as const, label: 'Kurang −' },
-                { id: 'mix' as const, label: 'Campuran' },
+                { id: 'mix' as const, label: 'Campur' },
               ].map((m) => (
                 <button
                   key={m.id}
                   type="button"
                   onClick={() => setMode(m.id)}
-                  className={`py-2 px-2.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                  className={`py-2 px-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     mode === m.id
-                      ? 'bg-slate-900 text-white border-slate-900'
-                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-500 hover:text-slate-800'
                   }`}
                 >
                   {m.label}
@@ -208,18 +215,18 @@ export const DuelMathGame: React.FC<DuelMathGameProps> = ({ childName, parentNam
             </div>
           </div>
 
-          <div>
-            <div className="text-xs font-extrabold text-slate-700 mb-2">Tingkat Kesulitan</div>
-            <div className="grid grid-cols-3 gap-1.5">
+          <div className="space-y-2">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Level</div>
+            <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/60">
               {(['mudah', 'sedang', 'sulit'] as DuelDiff[]).map((d) => (
                 <button
                   key={d}
                   type="button"
                   onClick={() => setDiff(d)}
-                  className={`py-2 px-2 rounded-xl text-xs font-bold border capitalize cursor-pointer ${
+                  className={`py-2 px-1.5 rounded-xl text-xs font-bold capitalize transition-all cursor-pointer ${
                     diff === d
-                      ? 'bg-indigo-600 text-white border-indigo-600'
-                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-500 hover:text-slate-800'
                   }`}
                 >
                   {d}
@@ -228,47 +235,53 @@ export const DuelMathGame: React.FC<DuelMathGameProps> = ({ childName, parentNam
             </div>
           </div>
 
-          <div>
-            <div className="text-xs font-extrabold text-slate-700 mb-2">Target Menang</div>
-            <div className="grid grid-cols-3 gap-1.5">
+          <div className="space-y-2">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Target Poin</div>
+            <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/60">
               {[7, 10, 15].map((t) => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => setTargetScore(t)}
-                  className={`py-2 px-2 rounded-xl text-xs font-math font-extrabold border cursor-pointer ${
+                  className={`py-2 px-1.5 rounded-xl text-xs font-math font-bold transition-all cursor-pointer ${
                     targetScore === t
-                      ? 'bg-emerald-600 text-white border-emerald-600'
-                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-500 hover:text-slate-800'
                   }`}
                 >
-                  {t} Poin
+                  {t}
                 </button>
               ))}
             </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-slate-100">
+        {/* Footer Actions */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-5 border-t border-slate-200/70">
           <button
             type="button"
             onClick={() => setFlipTop((v) => !v)}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-bold cursor-pointer ${
-              flipTop
-                ? 'bg-amber-50 border-amber-300 text-amber-900'
-                : 'bg-slate-50 border-slate-200 text-slate-600'
-            }`}
+            className="inline-flex items-center justify-between sm:justify-start gap-3 px-4 py-2.5 rounded-2xl bg-slate-50 hover:bg-slate-100/80 border border-slate-200/80 text-xs font-bold text-slate-700 cursor-pointer transition-colors"
           >
-            <FlipVertical2 className="w-4 h-4" />
-            Putar Sisi Atas 180° (Hadap-hadapan di HP/Tablet): {flipTop ? 'AKTIF' : 'NONAKTIF'}
+            <span className="inline-flex items-center gap-2">
+              <FlipVertical2 className="w-4 h-4 text-slate-500" />
+              Putar Sisi Atas 180°
+            </span>
+            <span
+              className={`w-9 h-5 rounded-full p-0.5 transition-colors flex items-center ${
+                flipTop ? 'bg-slate-900 justify-end' : 'bg-slate-300 justify-start'
+              }`}
+            >
+              <span className="w-4 h-4 rounded-full bg-white shadow-xs" />
+            </span>
           </button>
 
           <button
             type="button"
             onClick={startNewGame}
-            className="tactile-btn w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-rose-600 hover:from-blue-700 hover:to-rose-700 text-white text-sm font-extrabold shadow-lg inline-flex items-center justify-center gap-2 cursor-pointer"
+            className="game-key-dark px-7 py-3.5 rounded-2xl text-white text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
           >
-            <Play className="w-4 h-4 fill-current" /> Mulai Duel Sekarang!
+            <Play className="w-4 h-4 fill-current" /> Mulai Pertandingan
           </button>
         </div>
       </div>
@@ -279,176 +292,200 @@ export const DuelMathGame: React.FC<DuelMathGameProps> = ({ childName, parentNam
     const winnerName = p1Score >= targetScore ? p1Name : p2Name;
     const isP1Winner = p1Score >= targetScore;
     return (
-      <div className="liquid-glass rounded-[32px] p-6 sm:p-10 text-center space-y-6 max-w-xl mx-auto">
-        <div className="w-20 h-20 rounded-3xl bg-amber-100 text-amber-500 flex items-center justify-center mx-auto shadow-md">
-          <Trophy className="w-10 h-10" />
+      <div className="game-stage rounded-[32px] p-7 sm:p-10 text-center space-y-6 max-w-lg mx-auto animate-game-pop">
+        <div className="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center mx-auto shadow-xs">
+          <Trophy className="w-8 h-8" />
         </div>
-        <div>
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold mb-2">
-            <Sparkles className="w-3.5 h-3.5" /> Duel Selesai · Ayo Tos! 🙌
-          </span>
+        <div className="space-y-1.5">
+          <div className="text-[11px] font-bold uppercase tracking-widest text-emerald-700">
+            Pertandingan Selesai
+          </div>
           <h3 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-            🎉 {winnerName} Menang!
+            {winnerName} Menang
           </h3>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-slate-500">
             {isP1Winner
-              ? `Hebat banget ${p1Name}! Cepat dan tepat!`
-              : `Seru banget! Ayo ajak ${p1Name} tanding ulang!`}
+              ? `Refleks berhitung ${p1Name} sangat cepat dan akurat.`
+              : `Pertandingan seru — ajak ${p1Name} tanding ulang ronde berikutnya.`}
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 max-w-sm mx-auto">
-          <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200">
-            <div className="text-xs font-bold text-blue-700">{p1Name}</div>
-            <div className="font-math text-4xl font-extrabold text-blue-900 mt-1">{p1Score}</div>
+        <div className="grid grid-cols-2 gap-3.5">
+          <div
+            className={`p-4 rounded-2xl border ${
+              isP1Winner
+                ? 'bg-blue-50/70 border-blue-200'
+                : 'bg-slate-50/80 border-slate-200/70'
+            }`}
+          >
+            <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-slate-600">
+              <span className="w-2 h-2 rounded-full bg-blue-600" />
+              {p1Name}
+            </div>
+            <div className="font-math text-4xl font-extrabold text-slate-900 mt-1">{p1Score}</div>
           </div>
-          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200">
-            <div className="text-xs font-bold text-rose-700">{p2Name}</div>
-            <div className="font-math text-4xl font-extrabold text-rose-900 mt-1">{p2Score}</div>
+          <div
+            className={`p-4 rounded-2xl border ${
+              !isP1Winner
+                ? 'bg-rose-50/70 border-rose-200'
+                : 'bg-slate-50/80 border-slate-200/70'
+            }`}
+          >
+            <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-slate-600">
+              <span className="w-2 h-2 rounded-full bg-rose-600" />
+              {p2Name}
+            </div>
+            <div className="font-math text-4xl font-extrabold text-slate-900 mt-1">{p2Score}</div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <div className="flex flex-col sm:flex-row gap-3 pt-2">
           <button
             type="button"
             onClick={startNewGame}
-            className="tactile-btn px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer shadow-md"
+            className="game-key-dark flex-1 py-3.5 rounded-2xl text-white font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
           >
-            <RotateCcw className="w-4 h-4" /> Main Lagi (Rematch!)
+            <RotateCcw className="w-4 h-4" /> Main Lagi
           </button>
           <button
             type="button"
             onClick={() => setPhase('setup')}
-            className="tactile-btn px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold cursor-pointer"
+            className="game-key px-5 py-3.5 rounded-2xl text-slate-700 font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
           >
-            Ubah Pengaturan
+            <SlidersHorizontal className="w-4 h-4" /> Pengaturan
           </button>
         </div>
       </div>
     );
   }
 
-  return (
-    <div className="max-w-xl mx-auto rounded-[36px] overflow-hidden liquid-glass p-2 sm:p-2.5 select-none">
-      <div className="rounded-[28px] overflow-hidden border border-white/80 shadow-inner">
-        {/* TOP HALF — PEMAIN 2 (BUNDA / KAKAK) — Translucent Rose-Amber Liquid Glass */}
-        <div
-          className={`p-5 sm:p-6 bg-gradient-to-br from-rose-400/30 via-pink-300/20 to-amber-200/30 backdrop-blur-2xl text-slate-900 transition-transform ${
-            flipTop ? 'rotate-180' : ''
-          }`}
-        >
-          <div className="flex items-center justify-between mb-3">
-            <span className="px-3.5 py-1.5 rounded-full bg-white/75 backdrop-blur-xl border border-white text-rose-700 text-xs font-extrabold shadow-2xs">
-              {p2Name}
-            </span>
-            <span className="px-3.5 py-1 rounded-full bg-white/75 backdrop-blur-xl border border-white font-math text-xl font-extrabold text-rose-700 shadow-2xs">
-              {p2Score} <span className="text-xs font-bold text-slate-400">/ {targetScore}</span>
-            </span>
+  const p1Pct = Math.min(100, Math.round((p1Score / targetScore) * 100));
+  const p2Pct = Math.min(100, Math.round((p2Score / targetScore) * 100));
+
+  const renderPlayerHalf = (player: 1 | 2) => {
+    const isP1 = player === 1;
+    const name = isP1 ? p1Name : p2Name;
+    const score = isP1 ? p1Score : p2Score;
+    const locked = isP1 ? p1Locked : p2Locked;
+    const wonRound = roundWinner === player;
+    const lostRound = roundWinner !== null && roundWinner !== player;
+
+    return (
+      <div
+        className={`relative p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors duration-200 ${
+          isP1
+            ? 'bg-gradient-to-b from-blue-50/45 to-white/75'
+            : 'bg-gradient-to-b from-rose-50/45 to-white/75'
+        } ${!isP1 && flipTop ? 'rotate-180' : ''} ${locked ? 'animate-game-shake' : ''}`}
+      >
+        {/* Top Player Header */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/90 border border-slate-200/80 shadow-2xs">
+            <span
+              className={`w-2.5 h-2.5 rounded-full ${isP1 ? 'bg-blue-600' : 'bg-rose-600'}`}
+            />
+            <span className="text-xs font-bold text-slate-900">{name}</span>
           </div>
 
-          <div className="text-center py-3">
-            <div className="inline-block px-6 py-2.5 rounded-2xl bg-white/70 backdrop-blur-xl border border-white/90 font-math text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 shadow-sm">
-              {question.text} = ?
+          <div className="flex items-center gap-2">
+            {wonRound && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold animate-game-pop">
+                <Check className="w-3.5 h-3.5 stroke-[2.5]" /> +1 Poin
+              </span>
+            )}
+            {locked && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold">
+                <X className="w-3.5 h-3.5 stroke-[2.5]" /> Tunggu
+              </span>
+            )}
+            <div className="px-3 py-1 rounded-full bg-slate-900 text-white font-math text-xs font-bold">
+              {score} <span className="text-slate-400">/ {targetScore}</span>
             </div>
-            <div className="h-6 mt-2 flex items-center justify-center text-xs font-extrabold">
-              {roundWinner === 2 && (
-                <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-emerald-500 text-white shadow-xs">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> +1 Poin untuk {p2Name}!
-                </span>
-              )}
-              {p2Locked && (
-                <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-rose-600/90 text-white shadow-xs">
-                  <XCircle className="w-3.5 h-3.5" /> Kurang tepat — tunggu sebentar!
-                </span>
-              )}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2.5 mt-2">
-            {question.options.map((opt) => (
-              <button
-                key={`p2-${opt}`}
-                type="button"
-                disabled={p2Locked || roundWinner !== null}
-                onClick={() => handleAnswer(2, opt)}
-                className={`tactile-btn min-h-[58px] rounded-2xl font-math text-2xl sm:text-3xl font-extrabold cursor-pointer transition-all border ${
-                  roundWinner !== null && opt === question.answer
-                    ? 'bg-emerald-500 border-emerald-400 text-white scale-[1.03] shadow-lg'
-                    : p2Locked
-                      ? 'bg-white/35 border-white/40 text-slate-400 cursor-not-allowed'
-                      : 'bg-white/80 hover:bg-white border-white/95 text-slate-900 shadow-[inset_0_1.5px_0_rgba(255,255,255,1),0_6px_16px_rgba(15,23,42,0.06)] active:scale-95'
-                }`}
-              >
-                {opt}
-              </button>
-            ))}
           </div>
         </div>
 
-        {/* CENTER LIQUID GLASS DIVIDER BAR */}
-        <div className="bg-white/85 backdrop-blur-2xl border-y border-white px-4 py-2.5 flex items-center justify-between text-slate-800 text-xs font-bold">
-          <span className="font-math text-slate-500">Ronde #{round}</span>
-          <span className="px-3 py-1 rounded-full bg-slate-900/5 border border-slate-200/80 text-slate-900 font-extrabold inline-flex items-center gap-1.5">
-            <Swords className="w-3.5 h-3.5 text-indigo-600" /> {p1Name} {p1Score} — {p2Score} {p2Name}
-          </span>
-          <button
-            type="button"
-            onClick={() => setPhase('setup')}
-            className="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer"
+        {/* Equation Stage */}
+        <div className="text-center py-2">
+          <div
+            className={`font-math text-4xl sm:text-5xl font-extrabold tracking-tight transition-opacity ${
+              lostRound ? 'text-slate-300' : 'text-slate-900'
+            }`}
           >
-            Keluar
-          </button>
+            {question.text} <span className="text-slate-400 font-normal">=</span>{' '}
+            <span className={isP1 ? 'text-blue-600' : 'text-rose-600'}>?</span>
+          </div>
         </div>
 
-        {/* BOTTOM HALF — PEMAIN 1 (ANAK) — Translucent Sapphire-Mint Liquid Glass */}
-        <div className="p-5 sm:p-6 bg-gradient-to-br from-blue-400/25 via-sky-300/20 to-emerald-300/25 backdrop-blur-2xl text-slate-900">
-          <div className="flex items-center justify-between mb-3">
-            <span className="px-3.5 py-1.5 rounded-full bg-white/75 backdrop-blur-xl border border-white text-blue-700 text-xs font-extrabold shadow-2xs">
-              {p1Name}
-            </span>
-            <span className="px-3.5 py-1 rounded-full bg-white/75 backdrop-blur-xl border border-white font-math text-xl font-extrabold text-blue-700 shadow-2xs">
-              {p1Score} <span className="text-xs font-bold text-slate-400">/ {targetScore}</span>
-            </span>
-          </div>
-
-          <div className="text-center py-3">
-            <div className="inline-block px-6 py-2.5 rounded-2xl bg-white/70 backdrop-blur-xl border border-white/90 font-math text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 shadow-sm">
-              {question.text} = ?
-            </div>
-            <div className="h-6 mt-2 flex items-center justify-center text-xs font-extrabold">
-              {roundWinner === 1 && (
-                <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-emerald-500 text-white shadow-xs">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> +1 Poin untuk {p1Name}!
-                </span>
-              )}
-              {p1Locked && (
-                <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-rose-600/90 text-white shadow-xs">
-                  <XCircle className="w-3.5 h-3.5" /> Kurang tepat — tunggu sebentar!
-                </span>
-              )}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2.5 mt-2">
-            {question.options.map((opt) => (
+        {/* Tactile 3D Keycap Answer Grid */}
+        <div className="grid grid-cols-2 gap-3">
+          {question.options.map((opt) => {
+            const isCorrectShown = roundWinner !== null && opt === question.answer;
+            return (
               <button
-                key={`p1-${opt}`}
+                key={opt}
                 type="button"
-                disabled={p1Locked || roundWinner !== null}
-                onClick={() => handleAnswer(1, opt)}
-                className={`tactile-btn min-h-[58px] rounded-2xl font-math text-2xl sm:text-3xl font-extrabold cursor-pointer transition-all border ${
-                  roundWinner !== null && opt === question.answer
-                    ? 'bg-emerald-500 border-emerald-400 text-white scale-[1.03] shadow-lg'
-                    : p1Locked
-                      ? 'bg-white/35 border-white/40 text-slate-400 cursor-not-allowed'
-                      : 'bg-white/80 hover:bg-white border-white/95 text-slate-900 shadow-[inset_0_1.5px_0_rgba(255,255,255,1),0_6px_16px_rgba(15,23,42,0.06)] active:scale-95'
+                disabled={locked || roundWinner !== null}
+                onClick={() => handleAnswer(player, opt)}
+                className={`min-h-[60px] sm:min-h-[66px] rounded-2xl font-math text-2xl sm:text-3xl font-extrabold cursor-pointer transition-all ${
+                  isCorrectShown
+                    ? 'bg-emerald-600 text-white border border-emerald-700 border-b-4 border-b-emerald-800 shadow-md'
+                    : locked
+                    ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
+                    : 'game-key text-slate-900'
                 }`}
               >
                 {opt}
               </button>
-            ))}
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="max-w-lg mx-auto">
+      <div className="game-stage rounded-[32px] overflow-hidden select-none">
+        {/* Player 2 (Top) */}
+        {renderPlayerHalf(2)}
+
+        {/* Center Architectural Rail + Live Score Progress */}
+        <div className="bg-white/95 border-y border-slate-200/80 px-4 py-2.5 space-y-2">
+          <div className="flex items-center justify-between text-[11px] font-bold text-slate-600">
+            <span className="font-math text-slate-500">Ronde {round}</span>
+            <div className="inline-flex items-center gap-2 text-slate-900">
+              <span className="text-blue-700 font-math">{p1Name} {p1Score}</span>
+              <Swords className="w-3.5 h-3.5 text-slate-400" />
+              <span className="text-rose-700 font-math">{p2Score} {p2Name}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPhase('setup')}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
+            >
+              <LogOut className="w-3 h-3" /> Keluar
+            </button>
+          </div>
+
+          {/* Dual Progress Track */}
+          <div className="grid grid-cols-2 gap-1.5 h-1.5">
+            <div className="rounded-full bg-slate-100 overflow-hidden flex justify-end">
+              <div
+                className="h-full bg-blue-600 rounded-full transition-all duration-300"
+                style={{ width: `${p1Pct}%` }}
+              />
+            </div>
+            <div className="rounded-full bg-slate-100 overflow-hidden">
+              <div
+                className="h-full bg-rose-600 rounded-full transition-all duration-300"
+                style={{ width: `${p2Pct}%` }}
+              />
+            </div>
           </div>
         </div>
+
+        {/* Player 1 (Bottom) */}
+        {renderPlayerHalf(1)}
       </div>
     </div>
   );
