@@ -29,6 +29,7 @@ import { MultiplicationGrid } from './MultiplicationGrid';
 import { InteractiveDemo } from './InteractiveDemo';
 import { ListeningFlashcardDemo } from './ListeningFlashcardDemo';
 import { trackLandingViewContent } from '../lib/metaPixel';
+import { InteractivePlacementDemo } from '../cambridge/components/InteractivePlacementDemo';
 
 interface LandingPageProps {
   isLoggedIn?: boolean;
@@ -84,8 +85,13 @@ const PAIN_POINTS = [
 const VALUE_STACK_ITEMS = [
   {
     icon: Rocket,
-    title: 'Program Utama: KidStack 30 Hari (6 Zona Misi + Peta 10×10 Cloud)',
+    title: 'Modul 1: KidStack Perkalian 30 Hari (6 Zona Misi + Peta 10×10 Cloud)',
     desc: 'Akses penuh di HP, tablet, atau komputer. Sistem otomatis memetakan kecepatan ≤ 3 detik.',
+  },
+  {
+    icon: GraduationCap,
+    title: 'Modul 2: Kurikulum Lengkap Cambridge Primary Math (Early Years – Stage 6)',
+    desc: '80+ modul terstruktur (Number, Geometry, Statistics), 6 Game Arena, Worksheet A4 & Ebook Panduan.',
   },
   {
     icon: Award,
@@ -122,7 +128,7 @@ const VALUE_STACK_ITEMS = [
 const FAQS = [
   {
     q: 'Cocok untuk anak kelas berapa?',
-    a: 'Utama untuk anak SD kelas 3–6 yang sudah mulai mendapat materi perkalian dan pembagian di sekolah. Untuk kelas 2 SD yang baru mengenal konsep perkalian dasar, tetap bisa dicoba dengan pendampingan langsung orang tua. Kelas 1 sebaiknya menguatkan tambah-kurang dulu.',
+    a: 'Sekarang KidStack sudah 2-in-1 untuk TK hingga Kelas 6 SD: Modul Kurikulum Cambridge mencakup Early Years (TK) sampai Stage 6 (Kelas 6 SD), Program Perkalian 30 Hari utama untuk kelas 3–6 SD (kelas 2 bisa dengan pendampingan), plus 1.000 Listening Flashcard untuk melatih fokus sejak dini.',
   },
   {
     q: 'Kenapa hanya 10 menit sehari? Apakah benar cukup?',
@@ -305,22 +311,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-blue-700 text-xs font-bold">
               <ShieldCheck className="w-4 h-4" />
-              Untuk Anak SD Kelas 3–6 · 0 Iklan · Sekali Bayar Selamanya
+              2-in-1: Perkalian 30 Hari + Kurikulum Cambridge (TK–Kelas 6 SD) · 0 Iklan
             </div>
 
             <h1 className="text-4xl sm:text-[50px] font-extrabold text-slate-900 tracking-tight leading-[1.08]">
-              Bantu Anak SD Kelas 3–6 Kuasai Perkalian 1–10{' '}
+              Bantu Anak Kuasai Perkalian &amp; Matematika Standar Cambridge{' '}
               <span className="text-blue-600">Tanpa Drama PR &amp; Tanpa Hitung Jari.</span>
             </h1>
 
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
-              Program latihan terstruktur 30 hari, cukup <strong className="text-slate-900">10 menit sehari</strong> di HP, tablet, atau komputer.
-              KidStack meringkas 100 hafalan menjadi{' '}
-              <strong className="text-slate-900">15 fakta inti</strong> yang mudah ditangkap anak, plus bonus{' '}
-              <strong className="text-slate-900">1.000 Listening Flashcard</strong> untuk melatih fokus.
-            </p>
-            <p className="text-sm text-slate-500 leading-relaxed max-w-xl">
-              Utama untuk <strong className="text-slate-700">anak SD kelas 3–6</strong>. Kelas 2 yang baru mengenal perkalian dasar tetap bisa dicoba dengan pendampingan orang tua.
+              Cukup <strong className="text-slate-900">10 menit sehari</strong> di HP, tablet, atau komputer. Satu akses lengkap berisi{' '}
+              <strong className="text-slate-900">Program Perkalian 30 Hari (15 Fakta Inti)</strong>,{' '}
+              <strong className="text-red-700">Kurikulum Cambridge Primary Math (EY–Stage 6)</strong>, plus{' '}
+              <strong className="text-slate-900">1.000 Listening Flashcard</strong> dengan Suara Bunda.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -343,15 +346,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <div className="grid grid-cols-3 gap-4 pt-5 border-t border-slate-200/80 max-w-md">
               <div>
                 <div className="font-math text-2xl font-extrabold text-slate-900">100 → 15</div>
-                <div className="text-xs text-slate-500">Fakta inti saja</div>
+                <div className="text-xs text-slate-500">Fakta inti perkalian</div>
+              </div>
+              <div>
+                <div className="font-math text-2xl font-extrabold text-red-700">80+ Modul</div>
+                <div className="text-xs text-slate-500">Cambridge EY–S6</div>
               </div>
               <div>
                 <div className="font-math text-2xl font-extrabold text-slate-900">1.000+</div>
                 <div className="text-xs text-slate-500">Kartu fokus lisan</div>
-              </div>
-              <div>
-                <div className="font-math text-2xl font-extrabold text-slate-900">3 Anak</div>
-                <div className="text-xs text-slate-500">Dalam 1 akun</div>
               </div>
             </div>
           </motion.div>
@@ -636,6 +639,31 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             variants={fadeUp}
           >
             <ListeningFlashcardDemo />
+          </motion.div>
+
+          {/* Interactive Cambridge Primary Math Placement Demo (Modul 2) */}
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.15 }}
+            variants={fadeUp}
+            className="pt-4"
+          >
+            <div className="max-w-2xl mb-6">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-red-700 border border-red-200 text-xs font-bold mb-2">
+                <GraduationCap className="w-3.5 h-3.5" /> Modul 2 Termasuk di Dalam KidStack!
+              </span>
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                Coba Tes Level <span className="text-red-700">Kurikulum Cambridge</span> (Early Years – Stage 6)
+              </h3>
+              <p className="text-sm sm:text-base text-slate-600 mt-1.5">
+                Selain Perkalian 30 Hari, dalam 1 akun KidStack anak juga mendapat <strong>80+ Modul Matematika Standar Cambridge</strong>, <strong>6 Game Arena</strong>, dan <strong>Worksheet A4 Siap Cetak</strong>. Coba tes penempatan gratisnya di bawah!
+              </p>
+            </div>
+            <InteractivePlacementDemo
+              onOpenFullApp={() => onOpenFullApp()}
+              onOpenCheckout={onOpenCheckout}
+            />
           </motion.div>
         </div>
       </section>

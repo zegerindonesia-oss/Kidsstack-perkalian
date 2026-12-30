@@ -17,10 +17,12 @@ import {
   LogOut,
   Pencil,
   Trash2,
+  GraduationCap,
 } from 'lucide-react';
 import { ISLAND_MODULES, CORE_15_FACTS, getFactKey, type IslandModule } from '../data/curriculum';
 import {
   createDefaultProfile,
+  getCambridgeProfile,
   getGridStats,
   todayISO,
   type ChildProfile,
@@ -30,6 +32,7 @@ import {
 import { MultiplicationGrid } from './MultiplicationGrid';
 import { DailySessionPlayer } from './DailySessionPlayer';
 import { BonusVault } from './BonusVault';
+import { CambridgeModuleHub } from '../cambridge/components/CambridgeModuleHub';
 import { sound } from '../lib/sound';
 
 interface KidStackAppProps {
@@ -40,7 +43,7 @@ interface KidStackAppProps {
   onBackToLanding: () => void;
 }
 
-type AppTab = 'journey' | 'map' | 'bonus';
+type AppTab = 'journey' | 'map' | 'cambridge' | 'bonus';
 
 const AVATAR_COLORS = ['#2563EB', '#10B981', '#F59E0B'];
 
@@ -225,7 +228,7 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
                   </span>
                 </div>
                 <div className="text-[11px] text-slate-500 hidden sm:block">
-                  {store.parentName ? `Halo, ${store.parentName} · ` : ''}Program Otomatisasi Perkalian 30 Hari
+                  {store.parentName ? `Halo, ${store.parentName} · ` : ''}Perkalian 30 Hari &amp; Kurikulum Cambridge
                 </div>
               </div>
             </div>
@@ -355,27 +358,42 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
           <>
             {/* Navigation Tabs + Quick Stats */}
             <div className="no-print flex flex-wrap items-center justify-between gap-4 mb-6">
-              <div className="inline-flex bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs">
+              <div className="inline-flex flex-wrap bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs gap-1">
                 {[
-                  { id: 'journey' as const, label: 'Peta 30 Hari', icon: Map },
-                  { id: 'map' as const, label: 'Peta 10×10', icon: Grid3X3 },
-                  { id: 'bonus' as const, label: 'Ruang Ortu & Bonus', icon: BookOpen },
+                  { id: 'journey' as const, label: 'Peta Perkalian 30 Hari', icon: Map, badge: '' },
+                  { id: 'map' as const, label: 'Peta 10×10', icon: Grid3X3, badge: '' },
+                  { id: 'cambridge' as const, label: 'Kurikulum Cambridge', icon: GraduationCap, badge: 'EY–S6' },
+                  { id: 'bonus' as const, label: 'Ruang Ortu & Bonus', icon: BookOpen, badge: '' },
                 ].map((t) => {
                   const Icon = t.icon;
                   const active = activeTab === t.id;
+                  const isCambridge = t.id === 'cambridge';
                   return (
                     <button
                       key={t.id}
                       type="button"
                       onClick={() => setActiveTab(t.id)}
-                      className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                      className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                         active
-                          ? 'bg-blue-600 text-white shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? isCambridge
+                            ? 'bg-red-700 text-white shadow-xs'
+                            : 'bg-blue-600 text-white shadow-xs'
+                          : isCambridge
+                            ? 'text-red-700 hover:bg-red-50'
+                            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
-                      {t.label}
+                      <span>{t.label}</span>
+                      {t.badge && (
+                        <span
+                          className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-md ${
+                            active ? 'bg-white/20 text-white' : 'bg-red-100 text-red-700'
+                          }`}
+                        >
+                          {t.badge}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -404,7 +422,7 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-blue-200 text-xs font-bold">
                           <ShieldCheck className="w-3.5 h-3.5" />
-                          0 Iklan · Tanpa Gacha · 10 Menit/Hari
+                          0 Iklan · Bebas Distraksi · 10 Menit/Hari
                         </span>
                         <span className="font-math text-xs font-bold text-slate-300">
                           {activeProfile.name} · Kelas {activeProfile.grade}
@@ -599,7 +617,27 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
               </div>
             )}
 
-            {/* TAB 3: PARENT & BONUS VAULT */}
+            {/* TAB 3: KURIKULUM CAMBRIDGE PRIMARY MATH (EY - STAGE 6) */}
+            {activeTab === 'cambridge' && (
+              <CambridgeModuleHub
+                key={activeProfile.id}
+                profile={getCambridgeProfile(activeProfile)}
+                parentName={store.parentName ?? ''}
+                onUpdateProfile={(updater) => {
+                  const updatedProfiles = store.profiles.map((p) => {
+                    if (p.id !== activeProfile.id) return p;
+                    const currentCam = getCambridgeProfile(p);
+                    return {
+                      ...p,
+                      cambridge: updater(currentCam),
+                    };
+                  });
+                  onUpdateStore({ ...store, profiles: updatedProfiles });
+                }}
+              />
+            )}
+
+            {/* TAB 4: PARENT & BONUS VAULT */}
             {activeTab === 'bonus' && (
               <BonusVault
                 key={activeProfile.id}

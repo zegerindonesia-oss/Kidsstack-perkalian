@@ -1,4 +1,6 @@
 import { type FactStatus, getFactKey } from '../data/curriculum';
+import type { ChildProfile as CambridgeChildProfile } from '../cambridge/lib/storage';
+import type { StageId } from '../cambridge/data/curriculum';
 
 export interface CellRecord {
   status: FactStatus;
@@ -25,6 +27,49 @@ export interface ChildProfile {
   currentGrid: MasteryGrid;
   tamedMonsters: string[];
   bonusRoundsCompleted: number;
+  cambridge?: CambridgeChildProfile;
+}
+
+export function gradeToCambridgeStage(grade: number, age?: number): StageId {
+  if (typeof age === 'number' && age <= 5) return 'EY';
+  if (grade <= 1) return 'S1';
+  if (grade === 2) return 'S2';
+  if (grade === 3) return 'S3';
+  if (grade === 4) return 'S4';
+  if (grade === 5) return 'S5';
+  return 'S6';
+}
+
+export function getCambridgeProfile(profile: ChildProfile): CambridgeChildProfile {
+  const stage = profile.cambridge?.stage ?? gradeToCambridgeStage(profile.grade, profile.age);
+  const age = profile.age ?? Math.max(6, profile.grade + 6);
+  if (profile.cambridge) {
+    return {
+      ...profile.cambridge,
+      id: profile.id,
+      name: profile.name,
+      age,
+      avatarColor: profile.avatarColor,
+    };
+  }
+  return {
+    id: profile.id,
+    name: profile.name,
+    age,
+    stage,
+    avatarEmoji: '🦊',
+    avatarColor: profile.avatarColor,
+    goal: profile.goal || 'Kuasai konsep matematika standar Cambridge tanpa drama',
+    streakDays: 0,
+    lastActiveDate: null,
+    totalCorrect: 0,
+    totalAnswered: 0,
+    moduleProgress: {},
+    dailyActivity: [],
+    gameHighScores: {},
+    ttsSpeed: 'normal',
+    createdAt: profile.createdAt,
+  };
 }
 
 export interface KidStackStore {

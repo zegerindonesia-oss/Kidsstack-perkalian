@@ -30,6 +30,10 @@
     0 20px 40px -12px rgba(15, 23, 42, 0.09);
 }
 
+.shadow-crimson {
+  box-shadow: 0 12px 28px -6px rgba(185, 28, 28, 0.35);
+}
+
 .tactile-btn {
   transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, box-shadow 150ms ease;
 }
