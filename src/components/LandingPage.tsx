@@ -261,9 +261,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <a href="#" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white font-math font-extrabold text-sm flex items-center justify-center shadow-xs">
-              KS
-            </div>
+            <img src="/favicon.svg" alt="KidStack Logo" className="w-9 h-9 rounded-xl shadow-xs shrink-0" />
             <div className="flex items-center gap-2">
               <span className="font-extrabold text-slate-900 tracking-tight text-lg">KidStack</span>
               <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200/80">
