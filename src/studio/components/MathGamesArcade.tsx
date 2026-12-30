@@ -150,18 +150,18 @@ const HujanAngkaGame: React.FC<{ diff: Diff; onAddCoins: (n: number) => void }> 
 
   return (
     <div className="max-w-lg mx-auto space-y-4">
-      <div className="flex items-center justify-between bg-slate-900 text-white px-5 py-3.5 rounded-2xl">
-        <div className="font-math text-2xl sm:text-3xl font-extrabold text-amber-300">{eq.q} = ?</div>
-        <div className="flex items-center gap-3 text-xs font-extrabold">
-          <span>{'❤️'.repeat(Math.max(0, lives))}</span>
-          <span className="px-2.5 py-1 rounded-lg bg-emerald-500/25 text-emerald-300">Skor {score}</span>
+      <div className="flex items-center justify-between liquid-glass px-5 py-3.5 rounded-3xl">
+        <div className="font-math text-2xl sm:text-3xl font-extrabold text-slate-900">{eq.q} = ?</div>
+        <div className="flex items-center gap-2.5 text-xs font-extrabold">
+          <span className="px-2.5 py-1 rounded-full bg-white/75 border border-white">{'❤️'.repeat(Math.max(0, lives))}</span>
+          <span className="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-700 font-math">Skor {score}</span>
         </div>
       </div>
 
-      <div className="relative h-[380px] rounded-3xl overflow-hidden bg-gradient-to-b from-sky-500 via-blue-600 to-indigo-800 border-4 border-slate-900 shadow-xl select-none">
+      <div className="relative h-[390px] rounded-[34px] overflow-hidden bg-gradient-to-b from-sky-200/65 via-blue-100/55 to-indigo-200/65 backdrop-blur-2xl border-2 border-white/90 shadow-[inset_0_2px_0_rgba(255,255,255,0.95),0_20px_48px_-12px_rgba(37,99,235,0.18)] select-none">
         {over ? (
-          <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center text-white p-6 text-center gap-4">
-            <Trophy className="w-12 h-12 text-amber-400" />
+          <div className="absolute inset-0 bg-white/75 backdrop-blur-xl flex flex-col items-center justify-center text-slate-900 p-6 text-center gap-4">
+            <Trophy className="w-12 h-12 text-amber-500" />
             <div className="text-2xl font-extrabold">Hujan Selesai! Skor: {score}</div>
             <button
               type="button"
@@ -173,7 +173,7 @@ const HujanAngkaGame: React.FC<{ diff: Diff; onAddCoins: (n: number) => void }> 
                 setOver(false);
                 spawnRound(next);
               }}
-              className="tactile-btn px-6 py-3 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-sm inline-flex items-center gap-2 cursor-pointer"
+              className="tactile-btn px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm inline-flex items-center gap-2 cursor-pointer shadow-md"
             >
               <RotateCcw className="w-4 h-4" /> Main Lagi
             </button>
@@ -185,14 +185,16 @@ const HujanAngkaGame: React.FC<{ diff: Diff; onAddCoins: (n: number) => void }> 
               type="button"
               onClick={() => handleCatch(b.val)}
               style={{ left: `${b.x}%`, top: `${b.y}%`, transform: 'translate(-50%, -50%)' }}
-              className="absolute w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-white/95 hover:bg-amber-100 border-4 border-sky-200 shadow-lg font-math text-2xl font-extrabold text-slate-900 flex items-center justify-center cursor-pointer active:scale-90 transition-transform"
+              className="absolute w-[72px] h-[72px] rounded-full bg-gradient-to-b from-white/95 to-white/65 backdrop-blur-xl hover:from-white hover:to-sky-50 border-2 border-white shadow-[inset_0_3px_6px_rgba(255,255,255,1),0_10px_24px_rgba(37,99,235,0.18)] font-math text-2xl font-extrabold text-slate-900 flex items-center justify-center cursor-pointer active:scale-90 transition-transform"
             >
               {b.val}
             </button>
           ))
         )}
-        <div className="absolute bottom-2 inset-x-0 text-center text-[11px] font-bold text-white/75 pointer-events-none">
-          Tangkap gelembung jawaban benar sebelum jatuh ke bawah!
+        <div className="absolute bottom-3 inset-x-4 text-center pointer-events-none">
+          <span className="inline-block px-3.5 py-1 rounded-full bg-white/70 backdrop-blur-md border border-white text-[11px] font-bold text-slate-600">
+            Tangkap gelembung kaca jawaban benar sebelum jatuh!
+          </span>
         </div>
       </div>
     </div>
@@ -230,7 +232,7 @@ const KilatHitungGame: React.FC<{ diff: Diff; onAddCoins: (n: number) => void }>
   };
 
   return (
-    <div className="max-w-md mx-auto bg-white rounded-3xl border border-slate-200 p-6 text-center space-y-5 shadow-card">
+    <div className="max-w-md mx-auto liquid-glass rounded-[32px] p-6 text-center space-y-5">
       <div className="flex items-center justify-between text-xs font-extrabold">
         <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-math">⏱️ {timeLeft} detik</span>
         <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-math">Skor: {score}</span>
@@ -324,7 +326,7 @@ const PasanganSetaraGame: React.FC<{ diff: Diff; onAddCoins: (n: number) => void
   const allDone = matched.length >= 4;
 
   return (
-    <div className="max-w-lg mx-auto bg-white rounded-3xl border border-slate-200 p-6 space-y-5 shadow-card">
+    <div className="max-w-lg mx-auto liquid-glass rounded-[32px] p-6 space-y-5">
       <div className="flex items-center justify-between text-xs font-extrabold">
         <span className="text-slate-600">Cocokkan soal dengan hasilnya!</span>
         <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">{matched.length}/4 Pasang</span>
@@ -388,7 +390,7 @@ const KotakMisteriGame: React.FC<{ diff: Diff; onAddCoins: (n: number) => void }
   const opts = useMemo(() => make4Opts(item.ans), [item]);
 
   return (
-    <div className="max-w-md mx-auto bg-white rounded-3xl border border-slate-200 p-6 text-center space-y-5 shadow-card">
+    <div className="max-w-md mx-auto liquid-glass rounded-[32px] p-6 text-center space-y-5">
       <div className="flex items-center justify-between text-xs font-extrabold">
         <span className="text-indigo-700">Tebak angka di dalam kotak misteri!</span>
         <span className="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800">Skor: {score}</span>
@@ -454,7 +456,7 @@ const UrutkanGame: React.FC<{ diff: Diff; onAddCoins: (n: number) => void }> = (
   };
 
   return (
-    <div className="max-w-lg mx-auto bg-white rounded-3xl border border-slate-200 p-6 text-center space-y-5 shadow-card">
+    <div className="max-w-lg mx-auto liquid-glass rounded-[32px] p-6 text-center space-y-5">
       <div className="text-sm font-extrabold text-slate-700">
         Tap angka dari yang <span className="text-blue-600">PALING KECIL</span> ke{' '}
         <span className="text-emerald-600">PALING BESAR</span>!
@@ -543,7 +545,7 @@ const CariJumlahGame: React.FC<{ diff: Diff; onAddCoins: (n: number) => void }> 
   };
 
   return (
-    <div className="max-w-md mx-auto bg-white rounded-3xl border border-slate-200 p-6 text-center space-y-5 shadow-card">
+    <div className="max-w-md mx-auto liquid-glass rounded-[32px] p-6 text-center space-y-5">
       <div className="flex items-center justify-between text-xs font-extrabold">
         <span className="text-slate-600">Pilih 2 angka yang jumlahnya pas!</span>
         <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">Skor: {score}</span>
@@ -600,7 +602,7 @@ const BenarSalahGame: React.FC<{ diff: Diff; onAddCoins: (n: number) => void }> 
   };
 
   return (
-    <div className="max-w-md mx-auto bg-white rounded-3xl border border-slate-200 p-6 text-center space-y-5 shadow-card">
+    <div className="max-w-md mx-auto liquid-glass rounded-[32px] p-6 text-center space-y-5">
       <div className="flex items-center justify-between text-xs font-extrabold">
         <span className="text-slate-600">Cepat! Benar atau Salah?</span>
         <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">Skor: {score}</span>
@@ -763,7 +765,7 @@ export const MathGamesArcade: React.FC<MathGamesArcadeProps> = ({ childName, par
   }
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200 shadow-card p-5 sm:p-8 space-y-6">
+    <div className="liquid-glass rounded-[32px] p-5 sm:p-8 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="text-xs font-extrabold uppercase tracking-wider text-indigo-600">
@@ -790,7 +792,7 @@ export const MathGamesArcade: React.FC<MathGamesArcadeProps> = ({ childName, par
               key={g.id}
               type="button"
               onClick={() => setActiveGame(g.id)}
-              className="tactile-btn group p-5 rounded-3xl border border-slate-200 bg-slate-50/60 hover:bg-white hover:border-indigo-300 hover:shadow-elevated text-left flex flex-col justify-between gap-4 cursor-pointer transition-all"
+              className="liquid-glass-card group p-5 rounded-3xl text-left flex flex-col justify-between gap-4 cursor-pointer"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">

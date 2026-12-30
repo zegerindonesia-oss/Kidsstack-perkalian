@@ -156,7 +156,7 @@ export const ColumnMathLab: React.FC<ColumnMathLabProps> = ({ demoMode = false, 
   }, [showWorksheet, op, diff]);
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200/90 shadow-elevated p-5 sm:p-8 space-y-6">
+    <div className="liquid-glass rounded-[32px] p-5 sm:p-8 space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold mb-2">

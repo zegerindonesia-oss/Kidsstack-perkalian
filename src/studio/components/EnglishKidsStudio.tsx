@@ -56,7 +56,7 @@ export const EnglishKidsStudio: React.FC<{ childName?: string }> = ({ childName 
   };
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200 shadow-card p-5 sm:p-8 space-y-6">
+    <div className="liquid-glass rounded-[32px] p-5 sm:p-8 space-y-6">
       <div className="no-print flex flex-wrap items-start justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold mb-2">

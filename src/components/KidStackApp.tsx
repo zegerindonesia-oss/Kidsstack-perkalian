@@ -424,49 +424,50 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
               </div>
             </div>
 
-            {/* 4 Cinema-Poster Apple Liquid Glass Module Cards */}
+            {/* 4 Cinema-Poster Transparent Apple Liquid Glass Module Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
               {/* MODUL 1: CHALLENGE PERKALIAN 30 HARI */}
               <button
                 type="button"
                 onClick={() => setActiveTab('journey')}
-                className="group relative rounded-[28px] sm:rounded-[32px] overflow-hidden text-left min-h-[380px] sm:min-h-[430px] flex flex-col justify-between border-2 border-white/85 shadow-elevated cursor-pointer transition-all duration-300 hover:-translate-y-1.5 active:scale-[0.99]"
+                className="group relative rounded-[30px] sm:rounded-[34px] overflow-hidden text-left min-h-[420px] sm:min-h-[460px] flex flex-col justify-between border-2 border-white/90 shadow-elevated cursor-pointer transition-all duration-300 hover:-translate-y-1.5 active:scale-[0.99]"
               >
                 <img
                   src="/images/hero-mom-child.jpg"
                   alt="Ibu dan anak belajar perkalian bersama"
                   className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-blue-950/60 to-slate-950/20" />
+                {/* Soft bottom-only cinema gradient — TOP 55% stays 100% bright & clear so faces shine! */}
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 via-45% to-transparent" />
 
-                {/* Top Liquid Glass Badges */}
+                {/* Top Floating Liquid Glass Badges */}
                 <div className="relative z-10 p-4 sm:p-5 flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-xl border border-white/35 text-white text-[11px] font-extrabold tracking-wide shadow-sm">
-                    <Map className="w-3.5 h-3.5 text-sky-300" /> MODUL 1 · PERKALIAN
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/30 backdrop-blur-xl border border-white/50 text-white text-[11px] font-extrabold tracking-wide shadow-sm">
+                    <Map className="w-3.5 h-3.5 text-sky-200" /> MODUL 1 · PERKALIAN
                   </span>
-                  <span className="px-3 py-1.5 rounded-full bg-slate-950/45 backdrop-blur-xl border border-white/25 text-white font-math text-[11px] font-extrabold">
+                  <span className="px-3 py-1.5 rounded-full bg-slate-950/35 backdrop-blur-xl border border-white/35 text-white font-math text-[11px] font-extrabold">
                     Hari {activeProfile.currentDay} · {stats.lancar}/100
                   </span>
                 </div>
 
-                {/* Bottom Cinema-Poster Liquid Glass Dock */}
+                {/* Bottom Ultra-Transparent Liquid Glass Strip */}
                 <div className="relative z-10 p-4 sm:p-5">
-                  <div className="rounded-3xl bg-slate-950/50 backdrop-blur-2xl border border-white/25 p-4 sm:p-5 space-y-3 shadow-xl">
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-500/30 border border-blue-300/40 text-blue-100 text-[11px] font-extrabold">
-                      <Target className="w-3.5 h-3.5 shrink-0 text-amber-300" />
+                  <div className="rounded-3xl bg-white/14 backdrop-blur-md border border-white/35 p-4 space-y-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/35 backdrop-blur-md border border-white/30 text-white text-[11px] font-extrabold">
+                      <Target className="w-3 h-3 shrink-0 text-amber-300" />
                       Goal: Refleks 0–100 di bawah 3 detik
                     </div>
-                    <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-snug">
+                    <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-tight drop-shadow-sm">
                       Challenge Perkalian 30 Hari
                     </h2>
-                    <p className="text-xs sm:text-sm text-slate-200 leading-relaxed line-clamp-2">
-                      100 tabel diringkas jadi 15 Fakta Inti, 6 Zona Misi (10 menit/hari), Peta 10×10 otomatis &amp; Bos Angka.
+                    <p className="text-xs text-white/90 leading-relaxed line-clamp-2 drop-shadow-xs">
+                      100 tabel diringkas jadi 15 Fakta Inti, 6 Zona Misi (10 menit/hari) &amp; Peta 10×10 otomatis.
                     </p>
-                    <div className="pt-1 flex items-center justify-between gap-3">
-                      <span className="text-[11px] font-bold text-blue-200">
+                    <div className="pt-1 flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-sky-100">
                         10 Menit/Hari · 15 Fakta Inti
                       </span>
-                      <span className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl bg-white text-slate-900 group-hover:bg-blue-50 text-xs font-extrabold shadow-md transition-colors">
+                      <span className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[40px] rounded-xl bg-white/90 hover:bg-white text-slate-900 text-xs font-extrabold shadow-md transition-colors">
                         Mulai Belajar <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                       </span>
                     </div>
@@ -478,41 +479,41 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('cambridge')}
-                className="group relative rounded-[28px] sm:rounded-[32px] overflow-hidden text-left min-h-[380px] sm:min-h-[430px] flex flex-col justify-between border-2 border-white/85 shadow-elevated cursor-pointer transition-all duration-300 hover:-translate-y-1.5 active:scale-[0.99]"
+                className="group relative rounded-[30px] sm:rounded-[34px] overflow-hidden text-left min-h-[420px] sm:min-h-[460px] flex flex-col justify-between border-2 border-white/90 shadow-elevated cursor-pointer transition-all duration-300 hover:-translate-y-1.5 active:scale-[0.99]"
               >
                 <img
                   src="/images/module-cambridge.jpg"
                   alt="Ibu dan anak belajar kurikulum Cambridge"
                   className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-rose-950/60 to-slate-950/20" />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 via-45% to-transparent" />
 
                 <div className="relative z-10 p-4 sm:p-5 flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-xl border border-white/35 text-white text-[11px] font-extrabold tracking-wide shadow-sm">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/30 backdrop-blur-xl border border-white/50 text-white text-[11px] font-extrabold tracking-wide shadow-sm">
                     <GraduationCap className="w-3.5 h-3.5 text-rose-200" /> MODUL 2 · CAMBRIDGE
                   </span>
-                  <span className="px-3 py-1.5 rounded-full bg-slate-950/45 backdrop-blur-xl border border-white/25 text-white font-math text-[11px] font-extrabold">
+                  <span className="px-3 py-1.5 rounded-full bg-slate-950/35 backdrop-blur-xl border border-white/35 text-white font-math text-[11px] font-extrabold">
                     Stage {cambridgeProfile.stage} · ⭐ {cambridgeStars}
                   </span>
                 </div>
 
                 <div className="relative z-10 p-4 sm:p-5">
-                  <div className="rounded-3xl bg-slate-950/50 backdrop-blur-2xl border border-white/25 p-4 sm:p-5 space-y-3 shadow-xl">
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/30 border border-rose-300/40 text-rose-100 text-[11px] font-extrabold">
-                      <Target className="w-3.5 h-3.5 shrink-0 text-amber-300" />
+                  <div className="rounded-3xl bg-white/14 backdrop-blur-md border border-white/35 p-4 space-y-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/35 backdrop-blur-md border border-white/30 text-white text-[11px] font-extrabold">
+                      <Target className="w-3 h-3 shrink-0 text-amber-300" />
                       Goal: Kuasai Number, Geometry &amp; Statistics
                     </div>
-                    <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-snug">
+                    <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-tight drop-shadow-sm">
                       Kurikulum Cambridge Primary (EY–S6)
                     </h2>
-                    <p className="text-xs sm:text-sm text-slate-200 leading-relaxed line-clamp-2">
-                      80+ modul standar internasional (TK–Kelas 6 SD), 6 Game Arena, Worksheet A4 &amp; Sertifikat Cambridge.
+                    <p className="text-xs text-white/90 leading-relaxed line-clamp-2 drop-shadow-xs">
+                      80+ modul standar internasional (TK–Kelas 6 SD), 6 Game Arena, Worksheet A4 &amp; Sertifikat.
                     </p>
-                    <div className="pt-1 flex items-center justify-between gap-3">
-                      <span className="text-[11px] font-bold text-rose-200">
+                    <div className="pt-1 flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-rose-100">
                         {cambridgeDone} Modul Tuntas · 6 Game
                       </span>
-                      <span className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl bg-white text-slate-900 group-hover:bg-rose-50 text-xs font-extrabold shadow-md transition-colors">
+                      <span className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[40px] rounded-xl bg-white/90 hover:bg-white text-slate-900 text-xs font-extrabold shadow-md transition-colors">
                         Buka Cambridge <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                       </span>
                     </div>
@@ -524,41 +525,41 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('studio')}
-                className="group relative rounded-[28px] sm:rounded-[32px] overflow-hidden text-left min-h-[380px] sm:min-h-[430px] flex flex-col justify-between border-2 border-white/85 shadow-elevated cursor-pointer transition-all duration-300 hover:-translate-y-1.5 active:scale-[0.99]"
+                className="group relative rounded-[30px] sm:rounded-[34px] overflow-hidden text-left min-h-[420px] sm:min-h-[460px] flex flex-col justify-between border-2 border-white/90 shadow-elevated cursor-pointer transition-all duration-300 hover:-translate-y-1.5 active:scale-[0.99]"
               >
                 <img
                   src="/images/module-merdeka.jpg"
                   alt="Ibu dan anak belajar hitung bersusun dan bahasa Inggris"
                   className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-indigo-950/60 to-slate-950/20" />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 via-45% to-transparent" />
 
                 <div className="relative z-10 p-4 sm:p-5 flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-xl border border-white/35 text-white text-[11px] font-extrabold tracking-wide shadow-sm">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/30 backdrop-blur-xl border border-white/50 text-white text-[11px] font-extrabold tracking-wide shadow-sm">
                     <Calculator className="w-3.5 h-3.5 text-indigo-200" /> MODUL 3 · MERDEKA &amp; ENGLISH
                   </span>
-                  <span className="px-3 py-1.5 rounded-full bg-slate-950/45 backdrop-blur-xl border border-white/25 text-white font-math text-[11px] font-extrabold">
-                    24 Topik · 12 Tema
+                  <span className="px-3 py-1.5 rounded-full bg-slate-950/35 backdrop-blur-xl border border-white/35 text-white font-math text-[11px] font-extrabold">
+                    8 Game · 24 Topik
                   </span>
                 </div>
 
                 <div className="relative z-10 p-4 sm:p-5">
-                  <div className="rounded-3xl bg-slate-950/50 backdrop-blur-2xl border border-white/25 p-4 sm:p-5 space-y-3 shadow-xl">
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-500/30 border border-indigo-300/40 text-indigo-100 text-[11px] font-extrabold">
-                      <Target className="w-3.5 h-3.5 shrink-0 text-amber-300" />
-                      Goal: Lancar Hitung Bersusun &amp; English Anak
+                  <div className="rounded-3xl bg-white/14 backdrop-blur-md border border-white/35 p-4 space-y-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-500/35 backdrop-blur-md border border-white/30 text-white text-[11px] font-extrabold">
+                      <Target className="w-3 h-3 shrink-0 text-amber-300" />
+                      Goal: Lancar Hitung Bersusun, Game &amp; English
                     </div>
-                    <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-snug">
+                    <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-tight drop-shadow-sm">
                       Kurikulum Merdeka, Bersusun &amp; English
                     </h2>
-                    <p className="text-xs sm:text-sm text-slate-200 leading-relaxed line-clamp-2">
-                      Game <strong>Duel Berdua (Ibu vs Anak)</strong>, Lab Hitung Bersusun, 24 Topik Merdeka &amp; 12 Tema English Kids.
+                    <p className="text-xs text-white/90 leading-relaxed line-clamp-2 drop-shadow-xs">
+                      8 Game Hitung (Duel Berdua &amp; Hujan Angka), Lab Hitung Bersusun, 24 Topik Merdeka &amp; 12 Tema English.
                     </p>
-                    <div className="pt-1 flex items-center justify-between gap-3">
-                      <span className="text-[11px] font-bold text-indigo-200">
-                        ⚔️ Duel Berdua · ∞ Soal · Cetak A4
+                    <div className="pt-1 flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-indigo-100">
+                        ⚔️ Duel Berdua · 🌧️ Hujan Angka
                       </span>
-                      <span className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl bg-white text-slate-900 group-hover:bg-indigo-50 text-xs font-extrabold shadow-md transition-colors">
+                      <span className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[40px] rounded-xl bg-white/90 hover:bg-white text-slate-900 text-xs font-extrabold shadow-md transition-colors">
                         Buka Studio <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                       </span>
                     </div>
@@ -570,41 +571,41 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('flashcard')}
-                className="group relative rounded-[28px] sm:rounded-[32px] overflow-hidden text-left min-h-[380px] sm:min-h-[430px] flex flex-col justify-between border-2 border-white/85 shadow-elevated cursor-pointer transition-all duration-300 hover:-translate-y-1.5 active:scale-[0.99]"
+                className="group relative rounded-[30px] sm:rounded-[34px] overflow-hidden text-left min-h-[420px] sm:min-h-[460px] flex flex-col justify-between border-2 border-white/90 shadow-elevated cursor-pointer transition-all duration-300 hover:-translate-y-1.5 active:scale-[0.99]"
               >
                 <img
                   src="/images/module-flashcard.jpg"
                   alt="Ibu dan anak berpelukan hangat bermain Listening Flashcard"
-                  className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                  className="absolute inset-0 w-full h-full object-cover object-[center_42%] transition-transform duration-700 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-emerald-950/55 to-slate-950/15" />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 via-45% to-transparent" />
 
                 <div className="relative z-10 p-4 sm:p-5 flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-xl border border-white/35 text-white text-[11px] font-extrabold tracking-wide shadow-sm">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/30 backdrop-blur-xl border border-white/50 text-white text-[11px] font-extrabold tracking-wide shadow-sm">
                     <Headphones className="w-3.5 h-3.5 text-emerald-200" /> MODUL 4 · FOKUS ANAK
                   </span>
-                  <span className="px-3 py-1.5 rounded-full bg-slate-950/45 backdrop-blur-xl border border-white/25 text-white font-math text-[11px] font-extrabold">
+                  <span className="px-3 py-1.5 rounded-full bg-slate-950/35 backdrop-blur-xl border border-white/35 text-white font-math text-[11px] font-extrabold">
                     1.000 Kartu · 🔊 Suara Bunda
                   </span>
                 </div>
 
                 <div className="relative z-10 p-4 sm:p-5">
-                  <div className="rounded-3xl bg-slate-950/50 backdrop-blur-2xl border border-white/25 p-4 sm:p-5 space-y-3 shadow-xl">
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/30 border border-emerald-300/40 text-emerald-100 text-[11px] font-extrabold">
-                      <Target className="w-3.5 h-3.5 shrink-0 text-amber-300" />
+                  <div className="rounded-3xl bg-white/14 backdrop-blur-md border border-white/35 p-4 space-y-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/35 backdrop-blur-md border border-white/30 text-white text-[11px] font-extrabold">
+                      <Target className="w-3 h-3 shrink-0 text-amber-300" />
                       Goal: Latih Fokus, Daya Simak &amp; Kedekatan Ibu–Anak
                     </div>
-                    <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-snug">
+                    <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-tight drop-shadow-sm">
                       1.000 Listening Flashcard Suara Bunda
                     </h2>
-                    <p className="text-xs sm:text-sm text-slate-200 leading-relaxed line-clamp-2">
-                      1.000 kartu tanya-jawab lisan (5 kategori fokus, Level 1–3) dengan suara Bunda natural &amp; mode cetak A4.
+                    <p className="text-xs text-white/90 leading-relaxed line-clamp-2 drop-shadow-xs">
+                      1.000 kartu tanya-jawab lisan (5 kategori fokus, Level 1–3) dengan suara Bunda natural &amp; cetak A4.
                     </p>
-                    <div className="pt-1 flex items-center justify-between gap-3">
-                      <span className="text-[11px] font-bold text-emerald-200">
+                    <div className="pt-1 flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-emerald-100">
                         5 Kategori · Level 1–3 · Cetak A4
                       </span>
-                      <span className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl bg-white text-slate-900 group-hover:bg-emerald-50 text-xs font-extrabold shadow-md transition-colors">
+                      <span className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[40px] rounded-xl bg-white/90 hover:bg-white text-slate-900 text-xs font-extrabold shadow-md transition-colors">
                         Buka Flashcard <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                       </span>
                     </div>
@@ -622,9 +623,9 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
               <img
                 src="/images/module-parent.jpg"
                 alt="Ibu dan anak tos bahagia"
-                className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                className="absolute inset-0 w-full h-full object-cover object-[center_42%] transition-transform duration-700 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-slate-900/40" />
+              <div className="absolute inset-0 bg-gradient-to-r from-slate-950/75 via-slate-900/45 to-slate-900/15" />
               <div className="relative z-10 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start sm:items-center gap-3.5">
                   <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-xl border border-white/30 text-white flex items-center justify-center shrink-0">

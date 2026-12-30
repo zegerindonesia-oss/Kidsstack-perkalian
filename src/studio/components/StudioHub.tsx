@@ -21,8 +21,8 @@ export const StudioHub: React.FC<StudioHubProps> = ({ childName, childGrade, par
 
   return (
     <div className="space-y-6">
-      {/* Sub-Navigation */}
-      <div className="no-print bg-white rounded-2xl border border-slate-200 p-2 shadow-2xs flex flex-wrap items-center justify-between gap-2">
+      {/* Sub-Navigation (Apple Liquid Glass) */}
+      <div className="no-print liquid-glass rounded-3xl p-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1 overflow-x-auto">
           {[
             { id: 'duel' as const, label: '8 Game Hitung (Duel & Hujan Angka)', icon: Swords },

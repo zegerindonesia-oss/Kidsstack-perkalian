@@ -140,7 +140,7 @@ export const DuelMathGame: React.FC<DuelMathGameProps> = ({ childName, parentNam
 
   if (phase === 'setup') {
     return (
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-elevated p-5 sm:p-8 space-y-6">
+      <div className="liquid-glass rounded-[32px] p-5 sm:p-8 space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-xs font-extrabold mb-2">
@@ -279,7 +279,7 @@ export const DuelMathGame: React.FC<DuelMathGameProps> = ({ childName, parentNam
     const winnerName = p1Score >= targetScore ? p1Name : p2Name;
     const isP1Winner = p1Score >= targetScore;
     return (
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-elevated p-6 sm:p-10 text-center space-y-6 max-w-xl mx-auto">
+      <div className="liquid-glass rounded-[32px] p-6 sm:p-10 text-center space-y-6 max-w-xl mx-auto">
         <div className="w-20 h-20 rounded-3xl bg-amber-100 text-amber-500 flex items-center justify-center mx-auto shadow-md">
           <Trophy className="w-10 h-10" />
         </div>
@@ -329,123 +329,125 @@ export const DuelMathGame: React.FC<DuelMathGameProps> = ({ childName, parentNam
   }
 
   return (
-    <div className="max-w-xl mx-auto rounded-[32px] overflow-hidden border-4 border-slate-900 shadow-2xl bg-slate-900 select-none">
-      {/* TOP HALF — PEMAIN 2 (BUNDA / KAKAK) */}
-      <div
-        className={`p-5 sm:p-6 bg-gradient-to-br from-rose-500 via-rose-600 to-orange-500 text-white transition-transform ${
-          flipTop ? 'rotate-180' : ''
-        }`}
-      >
-        <div className="flex items-center justify-between mb-3">
-          <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-extrabold">
-            {p2Name}
-          </span>
-          <span className="font-math text-2xl font-extrabold">
-            {p2Score} <span className="text-sm font-semibold opacity-80">/ {targetScore}</span>
-          </span>
-        </div>
-
-        <div className="text-center py-3">
-          <div className="font-math text-4xl sm:text-5xl font-extrabold tracking-tight drop-shadow-sm">
-            {question.text} = ?
-          </div>
-          <div className="h-6 mt-1 flex items-center justify-center text-xs font-extrabold">
-            {roundWinner === 2 && (
-              <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-emerald-400 text-slate-950">
-                <CheckCircle2 className="w-3.5 h-3.5" /> +1 Poin untuk {p2Name}!
-              </span>
-            )}
-            {p2Locked && (
-              <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-slate-950/60 text-amber-200">
-                <XCircle className="w-3.5 h-3.5" /> Kurang tepat — tunggu sebentar!
-              </span>
-            )}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2.5 mt-2">
-          {question.options.map((opt) => (
-            <button
-              key={`p2-${opt}`}
-              type="button"
-              disabled={p2Locked || roundWinner !== null}
-              onClick={() => handleAnswer(2, opt)}
-              className={`tactile-btn min-h-[58px] rounded-2xl font-math text-2xl sm:text-3xl font-extrabold shadow-md cursor-pointer transition-all ${
-                roundWinner !== null && opt === question.answer
-                  ? 'bg-emerald-400 text-slate-950 scale-[1.03]'
-                  : p2Locked
-                    ? 'bg-white/30 text-white/60 cursor-not-allowed'
-                    : 'bg-white text-slate-900 hover:bg-rose-50 active:scale-95'
-              }`}
-            >
-              {opt}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* CENTER DIVIDER BAR */}
-      <div className="bg-slate-950 px-4 py-2.5 flex items-center justify-between text-white text-xs font-bold">
-        <span className="font-math text-slate-400">Ronde #{round}</span>
-        <span className="text-amber-300 font-extrabold inline-flex items-center gap-1.5">
-          <Swords className="w-3.5 h-3.5" /> {p1Name} {p1Score} — {p2Score} {p2Name}
-        </span>
-        <button
-          type="button"
-          onClick={() => setPhase('setup')}
-          className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold cursor-pointer"
+    <div className="max-w-xl mx-auto rounded-[36px] overflow-hidden liquid-glass p-2 sm:p-2.5 select-none">
+      <div className="rounded-[28px] overflow-hidden border border-white/80 shadow-inner">
+        {/* TOP HALF — PEMAIN 2 (BUNDA / KAKAK) — Translucent Rose-Amber Liquid Glass */}
+        <div
+          className={`p-5 sm:p-6 bg-gradient-to-br from-rose-400/30 via-pink-300/20 to-amber-200/30 backdrop-blur-2xl text-slate-900 transition-transform ${
+            flipTop ? 'rotate-180' : ''
+          }`}
         >
-          Keluar
-        </button>
-      </div>
+          <div className="flex items-center justify-between mb-3">
+            <span className="px-3.5 py-1.5 rounded-full bg-white/75 backdrop-blur-xl border border-white text-rose-700 text-xs font-extrabold shadow-2xs">
+              {p2Name}
+            </span>
+            <span className="px-3.5 py-1 rounded-full bg-white/75 backdrop-blur-xl border border-white font-math text-xl font-extrabold text-rose-700 shadow-2xs">
+              {p2Score} <span className="text-xs font-bold text-slate-400">/ {targetScore}</span>
+            </span>
+          </div>
 
-      {/* BOTTOM HALF — PEMAIN 1 (ANAK) */}
-      <div className="p-5 sm:p-6 bg-gradient-to-br from-blue-600 via-blue-600 to-emerald-500 text-white">
-        <div className="flex items-center justify-between mb-3">
-          <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-extrabold">
-            {p1Name}
-          </span>
-          <span className="font-math text-2xl font-extrabold">
-            {p1Score} <span className="text-sm font-semibold opacity-80">/ {targetScore}</span>
-          </span>
+          <div className="text-center py-3">
+            <div className="inline-block px-6 py-2.5 rounded-2xl bg-white/70 backdrop-blur-xl border border-white/90 font-math text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 shadow-sm">
+              {question.text} = ?
+            </div>
+            <div className="h-6 mt-2 flex items-center justify-center text-xs font-extrabold">
+              {roundWinner === 2 && (
+                <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-emerald-500 text-white shadow-xs">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> +1 Poin untuk {p2Name}!
+                </span>
+              )}
+              {p2Locked && (
+                <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-rose-600/90 text-white shadow-xs">
+                  <XCircle className="w-3.5 h-3.5" /> Kurang tepat — tunggu sebentar!
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 mt-2">
+            {question.options.map((opt) => (
+              <button
+                key={`p2-${opt}`}
+                type="button"
+                disabled={p2Locked || roundWinner !== null}
+                onClick={() => handleAnswer(2, opt)}
+                className={`tactile-btn min-h-[58px] rounded-2xl font-math text-2xl sm:text-3xl font-extrabold cursor-pointer transition-all border ${
+                  roundWinner !== null && opt === question.answer
+                    ? 'bg-emerald-500 border-emerald-400 text-white scale-[1.03] shadow-lg'
+                    : p2Locked
+                      ? 'bg-white/35 border-white/40 text-slate-400 cursor-not-allowed'
+                      : 'bg-white/80 hover:bg-white border-white/95 text-slate-900 shadow-[inset_0_1.5px_0_rgba(255,255,255,1),0_6px_16px_rgba(15,23,42,0.06)] active:scale-95'
+                }`}
+              >
+                {opt}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="text-center py-3">
-          <div className="font-math text-4xl sm:text-5xl font-extrabold tracking-tight drop-shadow-sm">
-            {question.text} = ?
-          </div>
-          <div className="h-6 mt-1 flex items-center justify-center text-xs font-extrabold">
-            {roundWinner === 1 && (
-              <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-emerald-300 text-slate-950">
-                <CheckCircle2 className="w-3.5 h-3.5" /> +1 Poin untuk {p1Name}!
-              </span>
-            )}
-            {p1Locked && (
-              <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-slate-950/60 text-amber-200">
-                <XCircle className="w-3.5 h-3.5" /> Kurang tepat — tunggu sebentar!
-              </span>
-            )}
-          </div>
+        {/* CENTER LIQUID GLASS DIVIDER BAR */}
+        <div className="bg-white/85 backdrop-blur-2xl border-y border-white px-4 py-2.5 flex items-center justify-between text-slate-800 text-xs font-bold">
+          <span className="font-math text-slate-500">Ronde #{round}</span>
+          <span className="px-3 py-1 rounded-full bg-slate-900/5 border border-slate-200/80 text-slate-900 font-extrabold inline-flex items-center gap-1.5">
+            <Swords className="w-3.5 h-3.5 text-indigo-600" /> {p1Name} {p1Score} — {p2Score} {p2Name}
+          </span>
+          <button
+            type="button"
+            onClick={() => setPhase('setup')}
+            className="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer"
+          >
+            Keluar
+          </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 mt-2">
-          {question.options.map((opt) => (
-            <button
-              key={`p1-${opt}`}
-              type="button"
-              disabled={p1Locked || roundWinner !== null}
-              onClick={() => handleAnswer(1, opt)}
-              className={`tactile-btn min-h-[58px] rounded-2xl font-math text-2xl sm:text-3xl font-extrabold shadow-md cursor-pointer transition-all ${
-                roundWinner !== null && opt === question.answer
-                  ? 'bg-emerald-300 text-slate-950 scale-[1.03]'
-                  : p1Locked
-                    ? 'bg-white/30 text-white/60 cursor-not-allowed'
-                    : 'bg-white text-slate-900 hover:bg-blue-50 active:scale-95'
-              }`}
-            >
-              {opt}
-            </button>
-          ))}
+        {/* BOTTOM HALF — PEMAIN 1 (ANAK) — Translucent Sapphire-Mint Liquid Glass */}
+        <div className="p-5 sm:p-6 bg-gradient-to-br from-blue-400/25 via-sky-300/20 to-emerald-300/25 backdrop-blur-2xl text-slate-900">
+          <div className="flex items-center justify-between mb-3">
+            <span className="px-3.5 py-1.5 rounded-full bg-white/75 backdrop-blur-xl border border-white text-blue-700 text-xs font-extrabold shadow-2xs">
+              {p1Name}
+            </span>
+            <span className="px-3.5 py-1 rounded-full bg-white/75 backdrop-blur-xl border border-white font-math text-xl font-extrabold text-blue-700 shadow-2xs">
+              {p1Score} <span className="text-xs font-bold text-slate-400">/ {targetScore}</span>
+            </span>
+          </div>
+
+          <div className="text-center py-3">
+            <div className="inline-block px-6 py-2.5 rounded-2xl bg-white/70 backdrop-blur-xl border border-white/90 font-math text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 shadow-sm">
+              {question.text} = ?
+            </div>
+            <div className="h-6 mt-2 flex items-center justify-center text-xs font-extrabold">
+              {roundWinner === 1 && (
+                <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-emerald-500 text-white shadow-xs">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> +1 Poin untuk {p1Name}!
+                </span>
+              )}
+              {p1Locked && (
+                <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-rose-600/90 text-white shadow-xs">
+                  <XCircle className="w-3.5 h-3.5" /> Kurang tepat — tunggu sebentar!
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 mt-2">
+            {question.options.map((opt) => (
+              <button
+                key={`p1-${opt}`}
+                type="button"
+                disabled={p1Locked || roundWinner !== null}
+                onClick={() => handleAnswer(1, opt)}
+                className={`tactile-btn min-h-[58px] rounded-2xl font-math text-2xl sm:text-3xl font-extrabold cursor-pointer transition-all border ${
+                  roundWinner !== null && opt === question.answer
+                    ? 'bg-emerald-500 border-emerald-400 text-white scale-[1.03] shadow-lg'
+                    : p1Locked
+                      ? 'bg-white/35 border-white/40 text-slate-400 cursor-not-allowed'
+                      : 'bg-white/80 hover:bg-white border-white/95 text-slate-900 shadow-[inset_0_1.5px_0_rgba(255,255,255,1),0_6px_16px_rgba(15,23,42,0.06)] active:scale-95'
+                }`}
+              >
+                {opt}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </div>
