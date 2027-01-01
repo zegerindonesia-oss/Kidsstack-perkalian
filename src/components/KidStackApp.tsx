@@ -23,6 +23,7 @@ import {
   ArrowRight,
   Target,
   LayoutGrid,
+  Lock,
 } from 'lucide-react';
 import { ISLAND_MODULES, CORE_15_FACTS, getFactKey, type IslandModule } from '../data/curriculum';
 import {
@@ -40,16 +41,21 @@ import { BonusVault } from './BonusVault';
 import { CambridgeModuleHub } from '../cambridge/components/CambridgeModuleHub';
 import { StudioHub } from '../studio/components/StudioHub';
 import { sound } from '../lib/sound';
+import { hasModule, type ModuleKey } from '../lib/modules';
+import type { OfferKey } from '../lib/offers';
+import { DuelMathGame } from '../studio/components/DuelMathGame';
 
 interface KidStackAppProps {
   store: KidStackStore;
   onUpdateStore: (next: KidStackStore) => void;
   userEmail?: string | null;
+  unlockedModules?: ModuleKey[];
+  onOpenCheckout?: (offer: OfferKey) => void;
   onSignOut?: () => void;
   onBackToLanding: () => void;
 }
 
-type AppTab = 'home' | 'journey' | 'map' | 'cambridge' | 'studio' | 'flashcard' | 'bonus';
+type AppTab = 'home' | 'journey' | 'map' | 'duel' | 'cambridge' | 'studio' | 'flashcard' | 'bonus';
 
 const AVATAR_COLORS = ['#2563EB', '#10B981', '#F59E0B'];
 
@@ -57,9 +63,21 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
   store,
   onUpdateStore,
   userEmail,
+  unlockedModules = [],
+  onOpenCheckout,
   onSignOut,
   onBackToLanding,
 }) => {
+  const canPerkalian = hasModule(unlockedModules, 'perkalian');
+  const canBersusun = hasModule(unlockedModules, 'hitung_bersusun');
+  const canCambridge = hasModule(unlockedModules, 'cambridge');
+  const canEnglish = hasModule(unlockedModules, 'english') || hasModule(unlockedModules, 'merdeka');
+  const canFlashcard = hasModule(unlockedModules, 'flashcard');
+  const canBonus = hasModule(unlockedModules, 'bonus');
+
+  const openLocked = (offer: OfferKey) => {
+    onOpenCheckout?.(offer);
+  };
   const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [muted, setMuted] = useState<boolean>(sound.isMuted());
   const [activeSession, setActiveSession] = useState<{
@@ -245,7 +263,7 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
                   </span>
                 </div>
                 <div className="text-[11px] text-slate-500 hidden sm:block truncate">
-                  {store.parentName ? `Halo, ${store.parentName} · ` : ''}All-in-One: Perkalian · Cambridge · Merdeka &amp; English
+                  {store.parentName ? `Halo, ${store.parentName} · ` : ''}Perkalian · Duel Ibu vs Anak
                 </div>
               </div>
             </div>
@@ -404,7 +422,7 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/85 border border-white text-blue-700 text-xs font-extrabold shadow-2xs mb-2">
-                  <Sparkles className="w-3.5 h-3.5" /> Ruang Belajar All-in-One · Pilih Modul
+                  <Sparkles className="w-3.5 h-3.5" /> Pilih modul yang sudah terbuka
                 </span>
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
                   Mau belajar modul apa hari ini, {activeProfile.name}?
@@ -429,14 +447,20 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
               {/* MODUL 1: CHALLENGE PERKALIAN 30 HARI */}
               <button
                 type="button"
-                onClick={() => setActiveTab('journey')}
+                onClick={() => (canPerkalian ? setActiveTab('journey') : openLocked('front'))}
                 className="group relative rounded-[30px] sm:rounded-[34px] overflow-hidden text-left min-h-[420px] sm:min-h-[460px] flex flex-col justify-between border-2 border-white/90 shadow-elevated cursor-pointer transition-all duration-300 hover:-translate-y-1.5 active:scale-[0.99]"
               >
                 <img
-                  src="/images/hero-mom-child.jpg"
+                  src="/images/hero-mom-child.webp"
                   alt="Ibu dan anak belajar perkalian bersama"
+                  loading="lazy"
                   className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
                 />
+                {!canPerkalian && (
+                  <div className="absolute top-4 right-4 z-20 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-slate-950/70 text-white text-[11px] font-extrabold">
+                    <Lock className="w-3.5 h-3.5" /> Terkunci
+                  </div>
+                )}
                 {/* Soft bottom-only cinema gradient — TOP 55% stays 100% bright & clear so faces shine! */}
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 via-45% to-transparent" />
 
@@ -468,24 +492,56 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
                         10 Menit/Hari · 15 Fakta Inti
                       </span>
                       <span className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[40px] rounded-xl bg-white/90 hover:bg-white text-slate-900 text-xs font-extrabold shadow-md transition-colors">
-                        Mulai Belajar <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                        {canPerkalian ? 'Mulai Belajar' : 'Buka'} <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                       </span>
                     </div>
                   </div>
                 </div>
               </button>
 
+              <button
+                type="button"
+                onClick={() => (canPerkalian ? setActiveTab('duel') : openLocked('front'))}
+                className="group relative rounded-[30px] sm:rounded-[34px] overflow-hidden text-left min-h-[220px] flex flex-col justify-between border-2 border-white/90 shadow-elevated cursor-pointer bg-slate-900 text-white p-5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 text-[11px] font-extrabold">
+                    DUEL IBU VS ANAK
+                  </span>
+                  {!canPerkalian && (
+                    <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-slate-950/70 text-[11px] font-extrabold">
+                      <Lock className="w-3.5 h-3.5" /> Terkunci
+                    </span>
+                  )}
+                </div>
+                <div>
+                  <h2 className="text-xl font-extrabold">Main bareng di satu layar</h2>
+                  <p className="text-xs text-slate-300 mt-1">
+                    HP di tengah meja, Bunda di satu sisi, anak di sisi lain, adu cepat jawab perkalian.
+                  </p>
+                  <span className="inline-flex items-center gap-1.5 mt-4 px-4 py-2 rounded-xl bg-white text-slate-900 text-xs font-extrabold">
+                    {canPerkalian ? 'Main Duel' : 'Buka'} <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </button>
+
               {/* MODUL 2: KURIKULUM CAMBRIDGE PRIMARY MATH */}
               <button
                 type="button"
-                onClick={() => setActiveTab('cambridge')}
+                onClick={() => (canCambridge ? setActiveTab('cambridge') : openLocked('upsell'))}
                 className="group relative rounded-[30px] sm:rounded-[34px] overflow-hidden text-left min-h-[420px] sm:min-h-[460px] flex flex-col justify-between border-2 border-white/90 shadow-elevated cursor-pointer transition-all duration-300 hover:-translate-y-1.5 active:scale-[0.99]"
               >
                 <img
-                  src="/images/module-cambridge.jpg"
+                  src="/images/module-cambridge.webp"
                   alt="Ibu dan anak belajar kurikulum Cambridge"
+                  loading="lazy"
                   className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
                 />
+                {!canCambridge && (
+                  <div className="absolute top-4 right-4 z-20 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-slate-950/70 text-white text-[11px] font-extrabold">
+                    <Lock className="w-3.5 h-3.5" /> Terkunci
+                  </div>
+                )}
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 via-45% to-transparent" />
 
                 <div className="relative z-10 p-4 sm:p-5 flex items-center justify-between gap-2">
@@ -514,7 +570,7 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
                         {cambridgeDone} Modul Tuntas · 6 Game
                       </span>
                       <span className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[40px] rounded-xl bg-white/90 hover:bg-white text-slate-900 text-xs font-extrabold shadow-md transition-colors">
-                        Buka Cambridge <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                        {canCambridge ? 'Buka Cambridge' : 'Buka'} <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                       </span>
                     </div>
                   </div>
@@ -524,14 +580,22 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
               {/* MODUL 3: KURIKULUM MERDEKA, HITUNG BERSUSUN & ENGLISH KIDS */}
               <button
                 type="button"
-                onClick={() => setActiveTab('studio')}
+                onClick={() =>
+                  canBersusun || canEnglish ? setActiveTab('studio') : openLocked(canPerkalian ? 'bump' : 'upsell')
+                }
                 className="group relative rounded-[30px] sm:rounded-[34px] overflow-hidden text-left min-h-[420px] sm:min-h-[460px] flex flex-col justify-between border-2 border-white/90 shadow-elevated cursor-pointer transition-all duration-300 hover:-translate-y-1.5 active:scale-[0.99]"
               >
                 <img
-                  src="/images/module-merdeka.jpg"
+                  src="/images/module-merdeka.webp"
                   alt="Ibu dan anak belajar hitung bersusun dan bahasa Inggris"
+                  loading="lazy"
                   className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
                 />
+                {!(canBersusun || canEnglish) && (
+                  <div className="absolute top-4 right-4 z-20 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-slate-950/70 text-white text-[11px] font-extrabold">
+                    <Lock className="w-3.5 h-3.5" /> Terkunci
+                  </div>
+                )}
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 via-45% to-transparent" />
 
                 <div className="relative z-10 p-4 sm:p-5 flex items-center justify-between gap-2">
@@ -550,17 +614,17 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
                       Goal: Lancar Hitung Bersusun, Game &amp; English
                     </div>
                     <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-tight drop-shadow-sm">
-                      Kurikulum Merdeka, Bersusun &amp; English
+                      Hitung Bersusun, Merdeka &amp; English
                     </h2>
                     <p className="text-xs text-white/90 leading-relaxed line-clamp-2 drop-shadow-xs">
-                      8 Game Hitung (Duel Berdua &amp; Hujan Angka), Lab Hitung Bersusun, 24 Topik Merdeka &amp; 12 Tema English.
+                      Lab Hitung Bersusun, 24 Topik Merdeka &amp; 12 Tema English. Duel Ibu vs Anak ada di modul Perkalian.
                     </p>
                     <div className="pt-1 flex items-center justify-between gap-2">
                       <span className="text-[11px] font-bold text-indigo-100">
                         ⚔️ Duel Berdua · 🌧️ Hujan Angka
                       </span>
                       <span className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[40px] rounded-xl bg-white/90 hover:bg-white text-slate-900 text-xs font-extrabold shadow-md transition-colors">
-                        Buka Studio <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                        {canBersusun || canEnglish ? 'Buka Studio' : 'Buka'} <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                       </span>
                     </div>
                   </div>
@@ -570,14 +634,20 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
               {/* MODUL 4: 1.000 LISTENING FLASHCARD FOKUS ANAK */}
               <button
                 type="button"
-                onClick={() => setActiveTab('flashcard')}
+                onClick={() => (canFlashcard ? setActiveTab('flashcard') : openLocked('upsell'))}
                 className="group relative rounded-[30px] sm:rounded-[34px] overflow-hidden text-left min-h-[420px] sm:min-h-[460px] flex flex-col justify-between border-2 border-white/90 shadow-elevated cursor-pointer transition-all duration-300 hover:-translate-y-1.5 active:scale-[0.99]"
               >
                 <img
-                  src="/images/module-flashcard.jpg"
+                  src="/images/module-flashcard.webp"
                   alt="Ibu dan anak berpelukan hangat bermain Listening Flashcard"
+                  loading="lazy"
                   className="absolute inset-0 w-full h-full object-cover object-[center_42%] transition-transform duration-700 group-hover:scale-105"
                 />
+                {!canFlashcard && (
+                  <div className="absolute top-4 right-4 z-20 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-slate-950/70 text-white text-[11px] font-extrabold">
+                    <Lock className="w-3.5 h-3.5" /> Terkunci
+                  </div>
+                )}
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 via-45% to-transparent" />
 
                 <div className="relative z-10 p-4 sm:p-5 flex items-center justify-between gap-2">
@@ -606,7 +676,7 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
                         5 Kategori · Level 1–3 · Cetak A4
                       </span>
                       <span className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[40px] rounded-xl bg-white/90 hover:bg-white text-slate-900 text-xs font-extrabold shadow-md transition-colors">
-                        Buka Flashcard <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                        {canFlashcard ? 'Buka Flashcard' : 'Buka'} <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                       </span>
                     </div>
                   </div>
@@ -617,14 +687,20 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
             {/* Cinema-Poster Banner: Ruang Orang Tua, Rapor & Sertifikat */}
             <button
               type="button"
-              onClick={() => setActiveTab('bonus')}
+              onClick={() => (canBonus ? setActiveTab('bonus') : openLocked('upsell'))}
               className="group relative w-full rounded-[28px] overflow-hidden text-left border-2 border-white/85 shadow-elevated cursor-pointer transition-all duration-300 hover:-translate-y-1 active:scale-[0.99]"
             >
               <img
-                src="/images/module-parent.jpg"
+                src="/images/module-parent.webp"
                 alt="Ibu dan anak tos bahagia"
+                loading="lazy"
                 className="absolute inset-0 w-full h-full object-cover object-[center_42%] transition-transform duration-700 group-hover:scale-105"
               />
+              {!canBonus && (
+                <div className="absolute top-4 right-4 z-20 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-slate-950/70 text-white text-[11px] font-extrabold">
+                  <Lock className="w-3.5 h-3.5" /> Terkunci
+                </div>
+              )}
               <div className="absolute inset-0 bg-gradient-to-r from-slate-950/75 via-slate-900/45 to-slate-900/15" />
               <div className="relative z-10 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start sm:items-center gap-3.5">
@@ -644,7 +720,7 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
                   </div>
                 </div>
                 <span className="inline-flex items-center justify-center gap-1.5 px-5 py-3 min-h-[44px] rounded-xl bg-white text-slate-900 group-hover:bg-amber-50 text-xs font-extrabold shadow-md shrink-0">
-                  Buka Ruang Ortu <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  {canBonus ? 'Buka Ruang Ortu' : 'Buka'} <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                 </span>
               </div>
             </button>
@@ -704,7 +780,7 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
             </div>
 
             {/* TAB 1: 30-DAY ISLAND JOURNEY */}
-            {activeTab === 'journey' && (
+            {activeTab === 'journey' && canPerkalian && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Left: Today's Hero Session + Island List */}
                 <div className="lg:col-span-7 space-y-5">
@@ -878,7 +954,7 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
             )}
 
             {/* TAB 2: FULL 10x10 MAP & DIAGNOSTICS */}
-            {activeTab === 'map' && (
+            {activeTab === 'map' && canPerkalian && (
               <div className="bg-white rounded-3xl border border-slate-200 shadow-card p-6 sm:p-8">
                 <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
                   <div>
@@ -909,8 +985,12 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
               </div>
             )}
 
+            {activeTab === 'duel' && canPerkalian && (
+              <DuelMathGame childName={activeProfile.name} parentName={store.parentName} />
+            )}
+
             {/* TAB 3: KURIKULUM CAMBRIDGE PRIMARY MATH (EY - STAGE 6) */}
-            {activeTab === 'cambridge' && (
+            {activeTab === 'cambridge' && canCambridge && (
               <CambridgeModuleHub
                 key={activeProfile.id}
                 profile={getCambridgeProfile(activeProfile)}
@@ -930,17 +1010,19 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
             )}
 
             {/* TAB 4: STUDIO HITUNG BERSUSUN, MERDEKA 24 TOPIK & ENGLISH KIDS */}
-            {activeTab === 'studio' && (
+            {activeTab === 'studio' && (canBersusun || canEnglish) && (
               <StudioHub
                 key={activeProfile.id}
                 childName={activeProfile.name}
                 childGrade={activeProfile.grade}
                 parentName={store.parentName}
+                unlockedModules={unlockedModules}
+                onOpenCheckout={onOpenCheckout}
               />
             )}
 
             {/* MODUL 4: 1.000 LISTENING FLASHCARD FOKUS (DIRECT LAUNCH) */}
-            {activeTab === 'flashcard' && (
+            {activeTab === 'flashcard' && canFlashcard && (
               <BonusVault
                 key={`${activeProfile.id}-listening`}
                 profile={activeProfile}
@@ -950,7 +1032,7 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
             )}
 
             {/* RUANG ORANG TUA, RAPOR & SERTIFIKAT */}
-            {activeTab === 'bonus' && (
+            {activeTab === 'bonus' && canBonus && (
               <BonusVault
                 key={`${activeProfile.id}-rapor`}
                 profile={activeProfile}

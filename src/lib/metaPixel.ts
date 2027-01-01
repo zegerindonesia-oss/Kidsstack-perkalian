@@ -178,11 +178,14 @@ export function trackMemberAppOpen(): boolean {
   });
 }
 
-export function trackInitiateCheckout(eventID?: string): boolean {
+export function trackInitiateCheckout(
+  eventID?: string,
+  params?: MetaEventParams
+): boolean {
   const id = eventID || newEventId('ic');
   return trackMetaEvent(
     'InitiateCheckout',
-    { ...KIDSTACK_CHECKOUT_EVENT, num_items: 1 },
+    { ...KIDSTACK_CHECKOUT_EVENT, num_items: 1, ...params },
     { eventID: id }
   );
 }

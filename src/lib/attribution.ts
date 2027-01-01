@@ -95,7 +95,10 @@ export function loadAttribution(): AttributionSnapshot {
  * Best-effort persist of click IDs when the visitor opens checkout.
  * Never throws; a missing API or table must not block Mayar.
  */
-export async function postCheckoutIntent(email?: string | null): Promise<void> {
+export async function postCheckoutIntent(
+  email?: string | null,
+  offerKey?: string | null
+): Promise<void> {
   const attribution = captureAttribution();
   try {
     await fetch('/api/checkout-intent', {
@@ -105,6 +108,7 @@ export async function postCheckoutIntent(email?: string | null): Promise<void> {
       body: JSON.stringify({
         ...attribution,
         email: email?.trim() || undefined,
+        offer_key: offerKey || undefined,
       }),
     });
   } catch {

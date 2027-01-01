@@ -1,29 +1,55 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { lazy, Suspense, useState, useEffect, useCallback, useRef } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { LandingPage } from './components/LandingPage';
-import { KidStackApp } from './components/KidStackApp';
-import { LoginPage } from './components/LoginPage';
 import { CheckoutModal } from './components/CheckoutModal';
-import { OnboardingScreen } from './components/OnboardingScreen';
+import { UpsellModal } from './components/UpsellModal';
 import { loadStore, saveStore, type KidStackStore, type MasteryGrid } from './lib/storage';
 import {
   supabase,
   checkKidStackAccess,
   loadCloudKidStackState,
+  loadModuleEntitlements,
   saveCloudKidStackState,
-  getMayarCheckoutUrl,
 } from './lib/supabase';
 import { newEventId, trackInitiateCheckout, trackMemberAppOpen } from './lib/metaPixel';
 import { captureAttribution, postCheckoutIntent } from './lib/attribution';
+import { ALL_MODULES, hasAllModules, type ModuleKey } from './lib/modules';
+import {
+  getCheckoutUrlForOffer,
+  getOfferLabel,
+  getOfferPrice,
+  isUpsellOfferEnabled,
+  type OfferKey,
+} from './lib/offers';
+
+const KidStackApp = lazy(() =>
+  import('./components/KidStackApp').then((m) => ({ default: m.KidStackApp }))
+);
+const LoginPage = lazy(() =>
+  import('./components/LoginPage').then((m) => ({ default: m.LoginPage }))
+);
+const OnboardingScreen = lazy(() =>
+  import('./components/OnboardingScreen').then((m) => ({ default: m.OnboardingScreen }))
+);
+
+function ViewFallback() {
+  return (
+    <div className="min-h-screen flex items-center justify-center text-sm text-slate-500">
+      Memuat KidStack...
+    </div>
+  );
+}
 
 export function App() {
   const [view, setView] = useState<'landing' | 'login' | 'app'>('landing');
   const [store, setStore] = useState<KidStackStore>(() => loadStore());
   const [showCheckout, setShowCheckout] = useState<boolean>(false);
+  const [checkoutOffer, setCheckoutOffer] = useState<OfferKey>('front');
+  const [showUpsell, setShowUpsell] = useState<boolean>(false);
 
-  // Strict SaaS Auth & Entitlement state
   const [user, setUser] = useState<User | null>(null);
   const [hasAccess, setHasAccess] = useState<boolean>(false);
+  const [modules, setModules] = useState<ModuleKey[]>([]);
   const [checkingAccess, setCheckingAccess] = useState<boolean>(false);
   const [cloudHydrated, setCloudHydrated] = useState<boolean>(false);
   const hydratedUserIdRef = useRef<string | null>(null);
@@ -32,6 +58,7 @@ export function App() {
   const verifyEntitlementAndSync = useCallback(async (currentUser: User | null, forceHydrate = false) => {
     if (!currentUser) {
       setHasAccess(false);
+      setModules([]);
       setCloudHydrated(false);
       hydratedUserIdRef.current = null;
       return false;
@@ -40,9 +67,10 @@ export function App() {
     setCheckingAccess(true);
     const identifier = currentUser.email || currentUser.phone || '';
     const allowed = await checkKidStackAccess(identifier);
+    const unlocked = allowed ? await loadModuleEntitlements(identifier) : [];
     setHasAccess(allowed);
+    setModules(unlocked.length > 0 ? unlocked : allowed ? [...ALL_MODULES] : []);
 
-    // Only hydrate from cloud once per user session (never overwrite active edits on TOKEN_REFRESHED)
     if (allowed && (forceHydrate || hydratedUserIdRef.current !== currentUser.id)) {
       const cloud = await loadCloudKidStackState(currentUser.id);
       if (cloud) {
@@ -77,6 +105,7 @@ export function App() {
       setUser(u);
       if (event === 'SIGNED_OUT' || !u) {
         setHasAccess(false);
+        setModules([]);
         setCloudHydrated(false);
         hydratedUserIdRef.current = null;
         if (event === 'SIGNED_OUT') setView('login');
@@ -96,7 +125,6 @@ export function App() {
     };
   }, [verifyEntitlementAndSync]);
 
-  // Persist locally & sync to Supabase cloud whenever store changes
   useEffect(() => {
     saveStore(store);
     if (user && hasAccess && cloudHydrated) {
@@ -104,11 +132,17 @@ export function App() {
     }
   }, [store, user, hasAccess, cloudHydrated]);
 
-  const handleOpenCheckout = () => {
-    if (getMayarCheckoutUrl()) {
-      trackInitiateCheckout(newEventId('ic'));
-      void postCheckoutIntent(user?.email ?? null);
+  const handleOpenCheckout = (offer: OfferKey = 'front') => {
+    const url = getCheckoutUrlForOffer(offer);
+    if (url) {
+      trackInitiateCheckout(newEventId('ic'), {
+        value: getOfferPrice(offer),
+        content_name: getOfferLabel(offer),
+        content_ids: [offer],
+      });
+      void postCheckoutIntent(user?.email ?? null, offer);
     }
+    setCheckoutOffer(offer);
     setShowCheckout(true);
   };
 
@@ -160,6 +194,7 @@ export function App() {
     }
     setUser(null);
     setHasAccess(false);
+    setModules([]);
     setCloudHydrated(false);
     hydratedUserIdRef.current = null;
     viewedMemberAppRef.current = false;
@@ -167,51 +202,95 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const afterPayment = async () => {
+    if (user) {
+      const allowed = await verifyEntitlementAndSync(user, true);
+      if (allowed) {
+        setView('app');
+        const unlocked = await loadModuleEntitlements(user.email || user.phone || '');
+        if (isUpsellOfferEnabled() && !hasAllModules(unlocked)) {
+          setShowUpsell(true);
+        }
+        return;
+      }
+    }
+    setView('login');
+  };
+
+  const checkoutUi = (
+    <>
+      <CheckoutModal
+        open={showCheckout}
+        offer={checkoutOffer}
+        prefillEmail={user?.email ?? null}
+        onClose={() => setShowCheckout(false)}
+        onAfterPayment={() => {
+          void afterPayment();
+        }}
+      />
+      <UpsellModal
+        open={showUpsell}
+        onSkip={() => setShowUpsell(false)}
+        onAccept={() => {
+          setShowUpsell(false);
+          handleOpenCheckout('upsell');
+        }}
+      />
+    </>
+  );
+
   if (view === 'app' && user && hasAccess) {
     if (!store.onboardingCompleted) {
       const firstProfile = store.profiles[0];
       return (
-        <OnboardingScreen
-          initialParentName={store.parentName}
-          initialChildName={firstProfile?.name}
-          initialGrade={firstProfile?.grade}
-          userEmail={user.email ?? null}
-          onComplete={({ parentName, childName, grade, age, goal, avatarColor }) => {
-            setStore((prev) => {
-              const updatedProfiles = prev.profiles.map((p, idx) =>
-                idx === 0
-                  ? { ...p, name: childName, grade, age, goal, avatarColor }
-                  : p
-              );
-              return {
-                ...prev,
-                parentName,
-                onboardingCompleted: true,
-                profiles: updatedProfiles,
-              };
-            });
-          }}
-        />
+        <Suspense fallback={<ViewFallback />}>
+          <OnboardingScreen
+            initialParentName={store.parentName}
+            initialChildName={firstProfile?.name}
+            initialGrade={firstProfile?.grade}
+            userEmail={user.email ?? null}
+            onComplete={({ parentName, childName, grade, age, goal, avatarColor }) => {
+              setStore((prev) => {
+                const updatedProfiles = prev.profiles.map((p, idx) =>
+                  idx === 0
+                    ? { ...p, name: childName, grade, age, goal, avatarColor }
+                    : p
+                );
+                return {
+                  ...prev,
+                  parentName,
+                  onboardingCompleted: true,
+                  profiles: updatedProfiles,
+                };
+              });
+            }}
+          />
+        </Suspense>
       );
     }
 
     return (
-      <KidStackApp
-        store={store}
-        onUpdateStore={setStore}
-        userEmail={user.email ?? user.phone ?? null}
-        onSignOut={handleSignOut}
-        onBackToLanding={() => {
-          setView('landing');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-      />
+      <Suspense fallback={<ViewFallback />}>
+        <KidStackApp
+          store={store}
+          onUpdateStore={setStore}
+          userEmail={user.email ?? user.phone ?? null}
+          unlockedModules={modules}
+          onOpenCheckout={handleOpenCheckout}
+          onSignOut={handleSignOut}
+          onBackToLanding={() => {
+            setView('landing');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        />
+        {checkoutUi}
+      </Suspense>
     );
   }
 
   if (view === 'login') {
     return (
-      <>
+      <Suspense fallback={<ViewFallback />}>
         <LoginPage
           userEmail={user?.email ?? null}
           userPhone={user?.phone ?? null}
@@ -221,7 +300,7 @@ export function App() {
             setView('landing');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          onOpenCheckout={handleOpenCheckout}
+          onOpenCheckout={() => handleOpenCheckout('front')}
           onRecheckAccess={async () => {
             const allowed = await verifyEntitlementAndSync(user, true);
             if (allowed) {
@@ -230,20 +309,8 @@ export function App() {
           }}
           onSignOut={handleSignOut}
         />
-        <CheckoutModal
-          open={showCheckout}
-          prefillEmail={user?.email ?? null}
-          onClose={() => setShowCheckout(false)}
-          onAfterPayment={async () => {
-            if (user) {
-              const allowed = await verifyEntitlementAndSync(user, true);
-              if (allowed) setView('app');
-            } else {
-              setView('login');
-            }
-          }}
-        />
-      </>
+        {checkoutUi}
+      </Suspense>
     );
   }
 
@@ -252,24 +319,10 @@ export function App() {
       <LandingPage
         isLoggedIn={Boolean(user && hasAccess)}
         onOpenLogin={handleOpenLogin}
-        onOpenCheckout={handleOpenCheckout}
+        onOpenCheckout={() => handleOpenCheckout('front')}
         onOpenFullApp={handleOpenFullApp}
       />
-      <CheckoutModal
-        open={showCheckout}
-        prefillEmail={user?.email ?? null}
-        onClose={() => setShowCheckout(false)}
-        onAfterPayment={async () => {
-          if (user) {
-            const allowed = await verifyEntitlementAndSync(user, true);
-            if (allowed) {
-              setView('app');
-              return;
-            }
-          }
-          setView('login');
-        }}
-      />
+      {checkoutUi}
     </>
   );
 }

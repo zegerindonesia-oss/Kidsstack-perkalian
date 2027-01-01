@@ -1,6 +1,14 @@
 import crypto from 'node:crypto';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { sendMetaPurchase } from './_lib/metaCapi.js';
+import {
+  modulesForOffer,
+  parseAmount,
+  productPriceForOffer,
+  resolveOffer,
+  type ModuleKey,
+  type OfferKey,
+} from './_lib/products.js';
 import { getHeader, type VercelRequest, type VercelResponse } from './_lib/request.js';
 
 function verifyMayarToken(req: VercelRequest, expectedToken: string): boolean {
@@ -18,7 +26,6 @@ function verifyMayarToken(req: VercelRequest, expectedToken: string): boolean {
     return true;
   }
 
-  // Also support HMAC-SHA256 signature header if Mayar signs the payload
   const sig =
     getHeader(req.headers, 'x-mayar-signature') ||
     getHeader(req.headers, 'x-webhook-signature');
@@ -65,6 +72,13 @@ interface CheckoutIntentMatch {
   id?: string;
   fbp?: string | null;
   fbc?: string | null;
+  fbclid?: string | null;
+  utm_source?: string | null;
+  utm_medium?: string | null;
+  utm_campaign?: string | null;
+  utm_content?: string | null;
+  utm_term?: string | null;
+  landing_url?: string | null;
   client_ip_address?: string | null;
   client_user_agent?: string | null;
 }
@@ -75,10 +89,12 @@ async function matchCheckoutIntent(
 ): Promise<CheckoutIntentMatch | null> {
   try {
     const since = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
+    const columns =
+      'id, fbp, fbc, fbclid, utm_source, utm_medium, utm_campaign, utm_content, utm_term, landing_url, client_ip_address, client_user_agent';
 
     const { data: byEmail, error: emailErr } = await supabase
       .from('checkout_intents')
-      .select('id, fbp, fbc, client_ip_address, client_user_agent')
+      .select(columns)
       .eq('email', email)
       .is('matched_order_id', null)
       .gte('created_at', since)
@@ -88,10 +104,9 @@ async function matchCheckoutIntent(
 
     if (!emailErr && byEmail) return byEmail as CheckoutIntentMatch;
 
-    // Time-window fallback only when exactly one unmatched intent exists.
     const { data: recent, error: recentErr } = await supabase
       .from('checkout_intents')
-      .select('id, fbp, fbc, client_ip_address, client_user_agent')
+      .select(columns)
       .is('matched_order_id', null)
       .gte('created_at', since)
       .order('created_at', { ascending: false })
@@ -116,6 +131,13 @@ async function persistOrderAttribution(
       .update({
         fbp: intent.fbp ?? null,
         fbc: intent.fbc ?? null,
+        fbclid: intent.fbclid ?? null,
+        utm_source: intent.utm_source ?? null,
+        utm_medium: intent.utm_medium ?? null,
+        utm_campaign: intent.utm_campaign ?? null,
+        utm_content: intent.utm_content ?? null,
+        utm_term: intent.utm_term ?? null,
+        landing_url: intent.landing_url ?? null,
       })
       .eq('id', orderId);
   } catch {
@@ -130,6 +152,57 @@ async function persistOrderAttribution(
       .eq('id', intent.id);
   } catch {
     // Matching is best-effort.
+  }
+}
+
+async function grantModules(
+  supabase: SupabaseClient,
+  email: string,
+  modules: ModuleKey[],
+  orderId: string | null
+): Promise<void> {
+  const now = new Date().toISOString();
+  const rows = modules.map((module_key) => ({
+    email,
+    module_key,
+    status: 'active',
+    source_order_id: orderId,
+    updated_at: now,
+  }));
+  const { error } = await supabase.from('user_module_entitlements').upsert(rows, {
+    onConflict: 'email,module_key',
+  });
+  if (error) {
+    throw new Error(error.message);
+  }
+}
+
+async function persistCapiResult(
+  supabase: SupabaseClient,
+  orderId: string | null | undefined,
+  transactionId: string,
+  result: {
+    sent: boolean;
+    skipped?: string;
+    status?: number;
+    eventsReceived?: number;
+    fbtraceId?: string;
+    errorSanitized?: string;
+  }
+): Promise<void> {
+  try {
+    await supabase.from('capi_events').insert({
+      order_id: orderId ?? null,
+      event_name: 'Purchase',
+      event_id: `purchase_${transactionId}`,
+      status: result.sent ? 'sent' : result.skipped ? 'skipped' : 'failed',
+      http_status: result.status ?? null,
+      events_received: result.eventsReceived ?? null,
+      fbtrace_id: result.fbtraceId ?? null,
+      error_sanitized: result.errorSanitized ?? result.skipped ?? null,
+    });
+  } catch (err) {
+    console.error('Failed to persist CAPI result', err);
   }
 }
 
@@ -162,7 +235,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const event = String(payload?.event || payload?.type || 'payment.received');
   const data = (payload?.data as Record<string, unknown>) || payload || {};
 
-  // Only grant access on successful payment events
   const statusStr = String(data?.status || '').toLowerCase();
   const isPaidEvent =
     event.includes('payment.received') ||
@@ -191,25 +263,38 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(400).json({ error: 'Customer email missing in webhook payload' });
   }
 
-  const amount = Number(data?.amount || data?.total || 99000);
+  const paidTotal = parseAmount(data?.amount || data?.total) ?? 0;
+  const paymentLinkAmount = parseAmount(data?.paymentLinkAmount);
+  const productId = firstString(data?.productId, data?.product_id);
+  const productName = firstString(data?.productName, data?.product_name);
+  const paymentLink = firstString(data?.paymentLink, data?.paymentUrl, data?.url);
+  const offer: OfferKey = resolveOffer({
+    productId,
+    productName,
+    paymentLink,
+    paymentLinkAmount,
+  });
+  const productPrice = productPriceForOffer(offer, paymentLinkAmount);
   const transactionId = String(
     data?.transactionId || data?.id || data?.orderId || `mayar_${Date.now()}`
   );
-  const productSlug = String(data?.productSlug || 'kidstack').toLowerCase();
+  const productSlug = 'kidstack';
   const phone = extractPhone(data, customer, payload);
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
-  // 1. Record order (idempotent via provider_transaction_id)
   const { data: orderRow, error: orderErr } = await supabase
     .from('orders')
     .upsert(
       {
         email: rawEmail,
         product_slug: productSlug,
-        amount: Number.isFinite(amount) ? Math.round(amount) : 99000,
+        amount: paidTotal || productPrice,
+        product_price: productPrice,
+        offer_key: offer,
+        mayar_product_id: productId || null,
         provider: 'mayar',
         provider_transaction_id: transactionId,
         status: 'paid',
@@ -224,7 +309,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(500).json({ error: 'Failed to save order', details: orderErr.message });
   }
 
-  // 2. Grant FlowStack product entitlement
   const { error: entErr } = await supabase.from('user_entitlements').upsert(
     {
       email: rawEmail,
@@ -240,7 +324,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(500).json({ error: 'Failed to grant entitlement', details: entErr.message });
   }
 
-  // 3. Best-effort: trigger Magic Link login email so buyer can enter immediately
+  try {
+    await grantModules(supabase, rawEmail, modulesForOffer(offer), orderRow?.id ?? null);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'module grant failed';
+    return res.status(500).json({ error: 'Failed to grant module access', details: message });
+  }
+
   try {
     const siteUrl =
       process.env.SITE_URL ||
@@ -255,31 +345,38 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Non-fatal: buyer can also request Magic Link anytime on the login modal
   }
 
-  // 4. Best-effort Meta CAPI Purchase. Never fail the webhook if this errors.
   try {
     const intent = await matchCheckoutIntent(supabase, rawEmail);
     await persistOrderAttribution(supabase, orderRow?.id, intent);
     const capi = await sendMetaPurchase({
       email: rawEmail,
       phone: phone || undefined,
-      amount: Number.isFinite(amount) ? Math.round(amount) : 99000,
+      amount: productPrice,
       transactionId,
+      contentName: productName || 'KidStack Perkalian',
+      contentIds: [offer],
       fbp: intent?.fbp || undefined,
       fbc: intent?.fbc || undefined,
       ip: intent?.client_ip_address || undefined,
       userAgent: intent?.client_user_agent || undefined,
     });
+    await persistCapiResult(supabase, orderRow?.id, transactionId, capi);
     if (!capi.sent && capi.skipped !== 'META_CAPI_ACCESS_TOKEN unset') {
-      console.error('Meta CAPI Purchase failed', capi.status, capi.body);
+      console.error('Meta CAPI Purchase failed', capi.status, capi.errorSanitized);
     }
   } catch (err) {
     console.error('Meta CAPI Purchase error', err);
+    await persistCapiResult(supabase, orderRow?.id, transactionId, {
+      sent: false,
+      errorSanitized: err instanceof Error ? err.message.slice(0, 300) : 'capi_error',
+    });
   }
 
   return res.status(200).json({
     ok: true,
     email: rawEmail,
     product_slug: productSlug,
+    offer_key: offer,
     order_id: orderRow?.id ?? null,
   });
 }

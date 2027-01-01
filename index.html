@@ -6,17 +6,26 @@
     <meta name="theme-color" content="#2563EB" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
-    <title>KidStack by FlowStack — Super-App Belajar All-in-One Anak TK–SD</title>
+    <title>KidStack — Latihan perkalian, main bareng di satu layar</title>
     <meta
       name="description"
-      content="3-in-1 Super-App Belajar Anak: Challenge Perkalian 30 Hari (15 Fakta Inti), Kurikulum Cambridge Primary Math (EY–Stage 6), Hitung Bersusun, Kurikulum Merdeka, English Kids & 1.000 Listening Flashcard."
+      content="Belajar perkalian nggak harus kayak setoran hafalan. Ajak anak main bareng di satu layar. Rp49.000 sekali bayar untuk 3 anak. 0 iklan."
     />
+    <link rel="preload" as="image" href="/images/hero-mom-child.webp" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
     <!-- Meta Pixel Code -->
     <script>
       !function(f,b,e,v,n,t,s)
@@ -31,9 +40,14 @@
       fbq('track', 'PageView');
     </script>
     <!-- End Meta Pixel Code -->
+    <style>
+      body { margin: 0; background: #FAFAF9; color: #0F172A; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+      .boot { max-width: 72rem; margin: 0 auto; padding: 5.5rem 1rem 2rem; }
+      .boot h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 1rem; }
+      .boot p { color: #475569; line-height: 1.6; }
+    </style>
   </head>
   <body class="bg-[#F8FAFC] text-[#0F172A] antialiased selection:bg-blue-600 selection:text-white">
-    <!-- Meta Pixel noscript fallback -->
     <noscript>
       <img
         height="1"
@@ -43,8 +57,13 @@
         alt=""
       />
     </noscript>
-    <!-- End Meta Pixel noscript fallback -->
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot">
+        <p>Latihan perkalian buat anak SD · 0 iklan</p>
+        <h1>Belajar perkalian nggak harus kayak setoran hafalan. Ajak anak main bareng di satu layar.</h1>
+        <p>Taruh HP atau tablet di tengah meja, Bunda di satu sisi, anak di sisi lain, terus adu cepat jawab.</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
