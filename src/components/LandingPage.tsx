@@ -7,15 +7,14 @@ import {
   ChevronDown,
   LogIn,
   GraduationCap,
-  AlertCircle,
   Brain,
   MessageCircle,
   Lock,
 } from 'lucide-react';
-import { ISLAND_MODULES, RESEARCH_CITATIONS, getFactKey } from '../data/curriculum';
+import { getFactKey } from '../data/curriculum';
 import { createEmptyGrid, type MasteryGrid } from '../lib/storage';
 import { MultiplicationGrid } from './MultiplicationGrid';
-import { DuelHeroPreview } from './DuelHeroPreview';
+import { DuelPlayPreview } from './DuelPlayPreview';
 import { trackLandingViewContent } from '../lib/metaPixel';
 import {
   FRONT_PRICE,
@@ -71,49 +70,79 @@ function buildIllustrationGrids() {
   return { day0, day30 };
 }
 
-const PAIN_POINTS = [
+const GRADE_PAINS = [
   {
-    title: 'Masih hitung jari di kelas 4–5 SD',
-    desc: 'Bertemu 7 × 8 atau 6 × 7 langsung diam lama, menghitung di balik meja, atau menebak asal.',
+    grade: 'Kelas 3–4',
+    title: 'Masih ngitung pakai jari',
+    desc: 'Ditanya 7 × 8 atau 6 × 7, anak diam dulu. PR jadi lama, dan Bunda ikut tegang.',
   },
   {
-    title: 'Hafal hari ini, besok lupa lagi',
-    desc: 'Sudah disuruh menghafal tabel 1–10 semalaman, tapi saat ulangan atau PR minggu depan hilang lagi.',
+    grade: 'Kelas 5',
+    title: 'Pecahan, KPK, FPB jadi berat',
+    desc: 'Materi baru berdiri di atas perkalian. Kalau fakta dasarnya masih tersendat, anak cepat lelah.',
   },
   {
-    title: 'Hafalan kaku vs main bareng',
-    desc: 'Setoran hafalan terasa seperti ulangan. Main di satu layar membuat anak mau mencoba lagi.',
+    grade: 'Kelas 6',
+    title: 'Ujian terasa lebih lama',
+    desc: 'Soal campuran butuh hitungan yang tidak macet di perkalian dasar. Latihan rutin membantu anak lebih tenang.',
+  },
+];
+
+const RESEARCH = [
+  {
+    title: 'Pola dulu, baru latihan cepat',
+    citation: 'Woodward (2006), Learning Disability Quarterly, 29(4)',
+    href: 'https://journals.sagepub.com/doi/10.2307/30035554',
+    summary:
+      'Pada 58 siswa kelas 4, kelompok yang diajari strategi perkalian plus latihan berwaktu umumnya lebih baik pada soal lanjutan dibanding kelompok yang hanya di-drill. KidStack memakai urutan yang sama: kenalkan pola, baru latih menjawab.',
   },
   {
-    title: 'Drama malam hari & takut iklan HP',
-    desc: 'Menemani PR sering bikin Bunda terpancing emosi, sementara game belajar biasa penuh iklan.',
+    title: 'Sedikit fakta baru, disisipkan pelan-pelan',
+    citation: 'Burns, Zaslofsky, Maki & Kwong (2016), Assessment for Effective Intervention, 41(3)',
+    href: 'https://journals.sagepub.com/doi/10.1177/1534508415593529',
+    summary:
+      'Studi pada 55 siswa kelas 3–4 untuk perkalian 6, 7, dan 8 menemukan rata-rata anak menyerap sekitar 4 fakta baru dalam satu sesi. Karena itu sesi KidStack hanya menyelipkan sedikit fakta baru di antara yang sudah dikenali.',
+  },
+  {
+    title: 'Anak menjawab sendiri, bukan cuma melihat',
+    citation: 'Zaslofsky, Scholin, Burns & Varma (2016), Journal of School Psychology, 55',
+    href: 'https://doi.org/10.1016/j.jsp.2016.01.001',
+    summary:
+      'Pada 103 siswa kelas 4–5, meminta anak menghasilkan jawaban sendiri memberi efek besar pada daya ingat kombinasi perkalian. Di KidStack, anak mengetik atau memilih jawabannya, bukan hanya membaca tabel.',
+  },
+  {
+    title: 'Kelancaran perkalian terkait pecahan',
+    citation: 'Resnick et al. (2016), Developmental Psychology, 52(5)',
+    href: 'https://doi.org/10.1037/dev0000102',
+    summary:
+      'Dalam studi longitudinal kelas 4–6, kelancaran perkalian di awal studi ikut memprediksi perkembangan pemahaman pecahan. Ini alasan perkalian dilatih sebagai fondasi, bukan janji nilai ujian.',
   },
 ];
 
 const FAQS = [
   {
     q: 'Cocok untuk anak kelas berapa?',
-    a: 'Paket utama KidStack adalah latihan perkalian untuk anak SD, terutama kelas 3–6. Kelas 2 bisa dengan pendampingan Bunda. Satu akses untuk maksimal 3 anak.',
+    a: 'Paling pas untuk kelas 3–6 SD. Kelas 2 bisa mencoba dengan pendampingan Bunda. Kelas 1 sebaiknya menguatkan penjumlahan dan pengurangan dulu. Satu akses untuk maksimal 3 anak.',
   },
   {
-    q: 'Anak saya sudah les, tapi perkaliannya masih belum nempel. KidStack bedanya apa?',
-    a: 'KidStack dipakai sebentar tiap hari, sekitar 10 menit, dengan pola dan pengulangan. Bisa jadi latihan tambahan di rumah, bukan pengganti sekolah atau les.',
+    q: 'KidStack untuk siapa, dan bukan untuk siapa?',
+    a: 'Untuk Bunda yang ingin latihan perkalian 10 menit di rumah, tanpa iklan. Bukan pengganti sekolah atau les, dan bukan untuk yang mencari hasil instan dalam semalam.',
   },
   {
-    q: 'Anak saya gampang bosan kalau disuruh belajar.',
-    a: 'Latihannya berbentuk misi dan game, dan ada mode main berdua bareng Bunda di satu layar. Bunda bisa coba dulu di demo 1 menit.',
+    q: 'Anak saya sudah les, tapi perkaliannya masih belum nempel.',
+    a: 'KidStack bisa jadi latihan tambahan di rumah: pola dulu, lalu jawab cepat. Kecepatan tiap anak berbeda.',
   },
   {
-    q: 'Cara ngajarin perkalian di sekolah sekarang beda dengan waktu saya sekolah dulu.',
-    a: 'KidStack mengajarkan pola dulu (15 fakta inti), lalu melatih anak menjawab cepat. Bunda nggak perlu jago matematika untuk mendampingi.',
+    q: 'Kenapa hanya sekitar 10 menit sehari?',
+    a: 'Satu sesi berisi pemanasan, jurus, dan latihan inti. Sesi pendek lebih mudah dijalani rutin daripada maraton yang bikin anak bosan.',
   },
   {
-    q: 'Kenapa hanya 10 menit sehari? Apakah benar cukup?',
-    a: 'Latihan singkat tapi konsisten setiap hari lebih mudah dijaga daripada maraton 1–2 jam yang bikin anak bosan.',
+    q: 'Aman untuk anak?',
+    a: 'Tanpa iklan, tanpa kotak hadiah acak. Nama dan kelas anak dipakai untuk peta progres di akun orang tua. Bunda login sendiri setelah pembayaran.',
   },
   {
     q: 'Bisa dibuka di HP saja?',
-    a: 'Bisa dibuka di HP, tablet, maupun komputer. 0 iklan dan sekali bayar.',
+    a: 'Bisa di HP, tablet, atau komputer. Tidak perlu install. 0 iklan dan sekali bayar.',
   },
   {
     q: 'Bagaimana cara login setelah pembayaran?',
@@ -121,7 +150,7 @@ const FAQS = [
   },
   {
     q: 'Bagaimana kalau saya kesulitan membuka akses setelah bayar?',
-    a: 'Chat WhatsApp KidStack. Tim siap mendampingi sampai aplikasi berjalan lancar di HP Bunda.',
+    a: 'Chat WhatsApp KidStack. Tim siap mendampingi sampai aplikasi berjalan di HP Bunda.',
   },
 ];
 
@@ -222,11 +251,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </a>
 
           <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
-            <a href="#duel" className="hover:text-blue-600 transition-colors">
-              Main Bareng
+            <a href="#peta" className="hover:text-blue-600 transition-colors">
+              Peta Progres
+            </a>
+            <a href="#modul" className="hover:text-blue-600 transition-colors">
+              Modul lainnya
             </a>
             <a href="#demo" className="hover:text-blue-600 transition-colors">
-              Demo Gratis
+              Demo
             </a>
             <a href="#harga" className="hover:text-blue-600 transition-colors">
               Harga
@@ -254,25 +286,33 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
       <section
         ref={heroRef}
-        className="relative pt-10 pb-16 sm:pt-16 sm:pb-24 px-4 sm:px-6 bg-gradient-to-b from-white via-[#F8FAFC] to-[#FAFAF9]"
+        className="relative pt-10 pb-14 sm:pt-16 sm:pb-20 px-4 sm:px-6 bg-gradient-to-b from-white via-[#F8FAFC] to-[#FAFAF9]"
       >
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          <div className="lg:col-span-6 space-y-6">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          <div className="lg:col-span-6 space-y-5">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-blue-700 text-xs font-bold">
               <ShieldCheck className="w-4 h-4" />
-              Latihan perkalian buat anak SD · 0 iklan
+              Untuk Bunda anak SD · 0 iklan
             </div>
 
-            <h1 className="text-4xl sm:text-[44px] font-extrabold text-slate-900 tracking-tight leading-[1.12]">
-              Belajar perkalian nggak harus kayak setoran hafalan.{' '}
-              <span className="text-blue-600">Ajak anak main bareng di satu layar.</span>
+            <h1 className="text-[2rem] sm:text-[42px] font-extrabold text-slate-900 tracking-tight leading-[1.15]">
+              Bunda tanya 7 × 8, kok anak diam dulu lalu mulai ngitung jari?
             </h1>
 
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
-              Taruh HP atau tablet di tengah meja, Bunda di satu sisi, anak di sisi lain, terus adu
-              cepat jawab. Anak ngerasa lagi main, dan Bunda bisa lihat perkalian mana yang sudah
-              lancar.
+              PR jadi lama. Suasana malam ikut tegang. Pelan-pelan anak bisa merasa, “aku memang
+              susah matematika.”
             </p>
+
+            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+              <p className="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
+                Anak Bunda bukan tidak mampu. Seringnya dia disuruh menghafal 100 kotak sekaligus.
+              </p>
+              <p className="text-sm text-slate-700 mt-2 leading-relaxed">
+                Yang perlu dikenali dulu jauh lebih sedikit: pola, lalu 15 fakta inti. Program
+                intinya <strong>30 Hari Kuasai Perkalian</strong>, sekitar 10 menit sehari.
+              </p>
+            </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <a
@@ -295,11 +335,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <p className="text-xs font-bold text-emerald-700">0 iklan · sekali bayar {priceLabel}</p>
           </div>
 
-          <div className="lg:col-span-6 relative space-y-4">
+          <div className="lg:col-span-6">
             <div className="relative rounded-[28px] overflow-hidden border border-slate-200/90 shadow-elevated bg-slate-100 aspect-[4/3]">
               <img
-                src="/images/hero-mom-child.webp"
-                alt="Ibu dan anak main perkalian bareng di satu layar"
+                src="/images/pain-homework.webp"
+                alt="Anak SD diam lama saat ditanya perkalian, jarinya mulai menghitung"
                 width={800}
                 height={533}
                 fetchPriority="high"
@@ -307,171 +347,103 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 className="w-full h-full object-cover"
               />
             </div>
-            <DuelHeroPreview />
+            <p className="mt-3 text-xs text-slate-500 leading-relaxed">
+              Momen yang sering Bunda lihat: soal sudah dibaca, tapi jawaban belum keluar. Anak
+              masih menghitung dulu.
+            </p>
           </div>
         </div>
       </section>
 
-      <section id="duel" className="py-12 px-4 sm:px-6 bg-white border-y border-slate-200/70 scroll-mt-16">
-        <div className="max-w-3xl mx-auto text-center space-y-3">
-          <p className="text-xs font-bold uppercase tracking-wider text-blue-600">Duel Ibu vs Anak</p>
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Main bareng, bukan disuruh hafalan.
-          </h2>
-          <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-            Ibu dan anak adu cepat jawab perkalian di satu layar. Setiap selesai main, peta 10×10
-            langsung menunjukkan mana yang sudah lancar dan mana yang masih perlu diulang.
-          </p>
-        </div>
-      </section>
-
-      <section id="masalah" className="py-16 sm:py-24 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          <div className="lg:col-span-5 relative">
-            <div className="rounded-[28px] overflow-hidden border border-slate-200 shadow-elevated bg-slate-100 aspect-[4/4.2]">
-              <img
-                src="/images/pain-homework.webp"
-                alt="Anak SD sedang bingung menghitung jari saat mengerjakan PR perkalian"
-                width={800}
-                height={533}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="absolute bottom-4 left-4 right-4 bg-white/95 border border-slate-200 rounded-2xl p-3.5 shadow-card flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-                <AlertCircle className="w-5 h-5" />
-              </div>
-              <div className="text-xs leading-snug">
-                <span className="font-extrabold text-slate-900 block">
-                  "7 × 8 berapa ya… kemarin kan baru dihafal?"
-                </span>
-                <span className="text-slate-500">Situasi yang sering muncul saat menemani PR perkalian.</span>
-              </div>
-            </div>
+      <section className="py-12 px-4 sm:px-6 bg-white border-y border-slate-200/70">
+        <div className="max-w-6xl mx-auto space-y-6">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-wider text-rose-600 mb-2">
+              Perkalian adalah fondasi
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              Yang macet di kelas atas sering berawal dari fakta dasar yang belum lancar.
+            </h2>
           </div>
-
-          <div className="lg:col-span-7 space-y-6">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-rose-600 mb-2">
-                Yang sering Bunda alami
-              </p>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                Pernahkah malam-malam menemani PR perkalian, ujung-ujungnya ikut emosi?
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {PAIN_POINTS.map((p, i) => (
-                <div
-                  key={p.title}
-                  className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80"
-                >
-                  <span className="font-math text-xs font-extrabold text-rose-500">0{i + 1}</span>
-                  <h3 className="font-extrabold text-slate-900 text-sm mt-1 mb-1">{p.title}</h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">{p.desc}</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {GRADE_PAINS.map((item) => (
+              <div key={item.grade} className="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 mb-2">
+                  <GraduationCap className="w-3.5 h-3.5" /> {item.grade}
                 </div>
-              ))}
-            </div>
-
-            <div className="p-5 rounded-2xl bg-slate-900 text-white flex items-start gap-3.5">
-              <Brain className="w-6 h-6 text-blue-400 shrink-0 mt-0.5" />
-              <div className="text-sm leading-relaxed text-slate-200">
-                <strong className="text-white block mb-0.5">
-                  Masalahnya sering di caranya, bukan karena anak kurang pintar.
-                </strong>
-                Anak disuruh menghafal 100 angka sekaligus tanpa pola. KidStack meringkas 100 tabel
-                menjadi 15 fakta inti dan melatihnya 10 menit sehari.
+                <h3 className="font-extrabold text-slate-900 mb-1">{item.title}</h3>
+                <p className="text-sm text-slate-600 leading-relaxed">{item.desc}</p>
               </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      <section className="py-16 sm:py-24 px-4 sm:px-6 bg-white border-y border-slate-200/70">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-5 space-y-5">
-              <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
-                Terukur, bukan cuma perasaan
-              </p>
-              <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                Standar latihan KidStack: benar ≤ 3 detik, di 3 hari berbeda.
-              </h2>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Bunda tidak perlu menebak perkalian mana yang masih lemah. Setiap sesi memperbarui
-                Peta Kemajuan 10×10.
-              </p>
-              <div className="grid grid-cols-2 gap-3 pt-2">
-                {[
-                  { g: 'Kelas 3 SD', d: 'Fondasi sebelum materi menumpuk.' },
-                  { g: 'Kelas 4 SD', d: 'Pembagian dan faktor jadi lebih ringan.' },
-                  { g: 'Kelas 5 SD', d: 'Membantu pecahan, KPK, dan FPB.' },
-                  { g: 'Kelas 6 SD', d: 'Latihan rutin menjelang ujian.' },
-                ].map((c) => (
-                  <div key={c.g} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                    <div className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 mb-1">
-                      <GraduationCap className="w-3.5 h-3.5" /> {c.g}
-                    </div>
-                    <p className="text-xs text-slate-600 leading-snug">{c.d}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="lg:col-span-7">
-              <div className="bg-white rounded-3xl border border-slate-200/90 shadow-elevated p-5 sm:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                  <div>
-                    <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                      Simulasi peta 30 hari
-                    </div>
-                    <div className="text-sm font-extrabold text-slate-900">
-                      {heroView === 'day0'
-                        ? 'Hari ke-0: terlihat angka mana yang masih tersendat'
-                        : 'Hari ke-30: ilustrasi target program'}
-                    </div>
-                  </div>
-                  <div className="inline-flex bg-slate-100 p-1 rounded-xl">
-                    <button
-                      type="button"
-                      onClick={() => setHeroView('day0')}
-                      className={`px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
-                        heroView === 'day0' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'
-                      }`}
-                    >
-                      Hari ke-0
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setHeroView('day30')}
-                      className={`px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
-                        heroView === 'day30' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-500'
-                      }`}
-                    >
-                      Hari ke-30
-                    </button>
-                  </div>
+      <section id="peta" className="py-16 sm:py-20 px-4 sm:px-6 scroll-mt-16">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-5 space-y-4">
+            <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
+              Yang Bunda pegang
+            </p>
+            <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              Peta 10×10: hari ke-0 dibanding hari ke-30.
+            </h2>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Bunda tidak perlu menebak perkalian mana yang masih lemah. Setiap sesi memperbarui
+              peta. Ini ilustrasi, bukan hasil anak tertentu. Peta asli dibuat dari latihan anak
+              Bunda sendiri.
+            </p>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              Di KidStack, satu fakta dianggap lancar jika dijawab benar dalam 3 detik atau kurang,
+              pada 3 hari yang berbeda. Jadi bukan “hafal hari ini, lupa besok.”
+            </p>
+          </div>
+          <div className="lg:col-span-7">
+            <div className="bg-white rounded-3xl border border-slate-200/90 shadow-elevated p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div className="text-sm font-extrabold text-slate-900">
+                  {heroView === 'day0'
+                    ? 'Hari ke-0: terlihat angka mana yang masih tersendat'
+                    : 'Hari ke-30: ilustrasi peta setelah latihan rutin'}
                 </div>
-                <MultiplicationGrid mode="mastery" grid={heroView === 'day0' ? day0 : day30} compact />
+                <div className="inline-flex bg-slate-100 p-1 rounded-xl">
+                  <button
+                    type="button"
+                    onClick={() => setHeroView('day0')}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                      heroView === 'day0' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'
+                    }`}
+                  >
+                    Hari ke-0
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setHeroView('day30')}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                      heroView === 'day30' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-500'
+                    }`}
+                  >
+                    Hari ke-30
+                  </button>
+                </div>
               </div>
+              <MultiplicationGrid mode="mastery" grid={heroView === 'day0' ? day0 : day30} compact />
             </div>
           </div>
         </div>
       </section>
 
-      <section id="demo" className="py-16 sm:py-24 px-4 sm:px-6 scroll-mt-16">
+      <section id="demo" className="py-16 sm:py-20 px-4 sm:px-6 scroll-mt-16">
         <div className="max-w-6xl mx-auto space-y-8">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">
               Coba dulu sebelum beli
             </p>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-              Demo 1 menit tanpa daftar
+              Mainkan cuplikan hari pertama. Sekitar 1 menit.
             </h2>
             <p className="text-sm sm:text-base text-slate-600 mt-2">
-              Bunda bisa lihat sendiri cara anak menjawab, dan peta perkaliannya.
+              Tanpa daftar. Bunda bisa lihat cara anak menjawab, lalu peta perkaliannya.
             </p>
           </div>
           <Suspense fallback={<DemoFallback />}>
@@ -505,27 +477,40 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      <section id="rencana" className="py-16 sm:py-24 px-4 sm:px-6 bg-white border-y border-slate-200/70">
+      <section id="rencana" className="py-16 px-4 sm:px-6 bg-white border-y border-slate-200/70">
         <div className="max-w-6xl mx-auto space-y-8">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">
-              Program 30 hari
+              Sesi harian
             </p>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-              Pola 2 + 3 + 5 menit, sekitar 10 menit sehari
+              Sekitar 10 menit, urutannya sama setiap hari
             </h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {ISLAND_MODULES.map((mod) => (
-              <div key={mod.id} className="p-5 rounded-2xl bg-slate-50 border border-slate-200">
-                <span
-                  className="px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white"
-                  style={{ backgroundColor: mod.accentColor }}
-                >
-                  {mod.daysLabel}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[
+              {
+                min: '2 menit',
+                title: 'Pemanasan',
+                desc: 'Mengulang singkat fakta yang kemarin sudah dikenali, sebelum anak mulai lupa.',
+              },
+              {
+                min: '3 menit',
+                title: 'Jurus',
+                desc: 'Mengenalkan pola visual dulu, misalnya ×2, ×5, ×9, supaya anak paham sebelum dilatih cepat.',
+              },
+              {
+                min: '5 menit',
+                title: 'Latihan inti',
+                desc: 'Menyelipkan sedikit fakta baru di antara yang sudah lancar, lalu menutup dengan tantangan singkat.',
+              },
+            ].map((phase) => (
+              <div key={phase.title} className="p-6 rounded-2xl bg-slate-50 border border-slate-200">
+                <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 mb-3">
+                  {phase.min}
                 </span>
-                <h4 className="text-base font-extrabold text-slate-900 mt-2 mb-1">{mod.name}</h4>
-                <p className="text-xs text-slate-600 leading-relaxed">{mod.subtitle}</p>
+                <h3 className="text-lg font-extrabold text-slate-900 mb-1.5">{phase.title}</h3>
+                <p className="text-sm text-slate-600 leading-relaxed">{phase.desc}</p>
               </div>
             ))}
           </div>
@@ -533,16 +518,132 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       <section id="riset" className="py-16 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight mb-8">
-            Setiap fitur di KidStack punya dasar riset pendidikan
-          </h2>
+        <div className="max-w-6xl mx-auto space-y-6">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">
+              Kenapa cara ini masuk akal
+            </p>
+            <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">
+              KidStack merangkum prinsip riset belajar ke dalam latihan harian.
+            </h2>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {RESEARCH_CITATIONS.map((r) => (
+            {RESEARCH.map((r) => (
               <div key={r.title} className="p-6 rounded-2xl bg-white border border-slate-200/80">
-                <div className="text-xs font-bold text-blue-600 mb-1">{r.citation}</div>
+                <a
+                  href={r.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-bold text-blue-600 mb-1 inline-block hover:underline"
+                >
+                  {r.citation}
+                </a>
                 <h3 className="text-lg font-extrabold text-slate-900 mb-2">{r.title}</h3>
                 <p className="text-sm text-slate-600 leading-relaxed">{r.summary}</p>
+              </div>
+            ))}
+          </div>
+          <div className="p-5 rounded-2xl bg-slate-900 text-white flex items-start gap-3.5">
+            <Brain className="w-6 h-6 text-blue-400 shrink-0 mt-0.5" />
+            <p className="text-sm leading-relaxed text-slate-200">
+              Catatan jujur: kecepatan tiap anak berbeda. KidStack tidak menjanjikan anak pasti
+              hafal dalam jumlah hari tertentu. Peta 10×10 yang menunjukkan progres apa adanya.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-12 px-4 sm:px-6 bg-white border-y border-slate-200/70">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <h3 className="font-extrabold text-slate-900 mb-2">Cocok untuk</h3>
+            <ul className="text-sm text-slate-700 space-y-2">
+              <li>Bunda anak kelas 3–6 yang PR perkaliannya sering jadi lama</li>
+              <li>Yang ingin latihan sekitar 10 menit, tanpa iklan</li>
+              <li>Yang mau melihat peta mana yang sudah lancar</li>
+            </ul>
+          </div>
+          <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200">
+            <h3 className="font-extrabold text-slate-900 mb-2">Kurang cocok untuk</h3>
+            <ul className="text-sm text-slate-700 space-y-2">
+              <li>Kelas 1 yang masih perlu fondasi tambah-kurang</li>
+              <li>Yang mencari pengganti sekolah atau les</li>
+              <li>Yang mengharapkan hasil instan dalam semalam</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="modul" className="py-16 px-4 sm:px-6 scroll-mt-16">
+        <div className="max-w-6xl mx-auto space-y-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">
+              Modul &amp; fitur lainnya
+            </p>
+            <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">
+              Selain program inti perkalian, aplikasi KidStack punya modul lain.
+            </h2>
+            <p className="text-sm text-slate-600 mt-2 leading-relaxed">
+              Bagian ini bukan pembuka halaman. Inti yang dijual di atas tetap latihan perkalian.
+              Modul di bawah ada di aplikasi; sebagian terbuka sesuai paket yang dibeli.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-5 space-y-3">
+              <div className="relative rounded-[28px] overflow-hidden border border-slate-200 aspect-[4/3]">
+                <img
+                  src="/images/hero-mom-child.webp"
+                  alt="Ibu dan anak belajar bersama di meja"
+                  width={800}
+                  height={533}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <h3 className="text-xl font-extrabold text-slate-900">Duel Ibu vs Anak</h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Game kecepatan: Bunda dan anak cepet-cepetan menjawab, target di bawah 3 detik.
+                HP di tengah meja, satu layar. Anak jadi lebih betah dan senang belajar bareng
+                ibunya.
+              </p>
+            </div>
+            <div className="lg:col-span-7">
+              <DuelPlayPreview />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[
+              {
+                title: 'Hitung Bersusun',
+                desc: 'Lab penjumlahan, pengurangan, dan perkalian bersusun, plus worksheet A4.',
+              },
+              {
+                title: 'Cambridge Primary Math',
+                desc: 'Modul matematika bergaya Cambridge dari Early Years sampai Stage 6, plus game arena.',
+              },
+              {
+                title: 'English Kids',
+                desc: '12 tema kosakata bahasa Inggris dan latihan pengucapan.',
+              },
+              {
+                title: 'Kurikulum Merdeka',
+                desc: '24 topik matematika SD Fase A–C sebagai peta materi sekolah.',
+              },
+              {
+                title: 'Listening Flashcard',
+                desc: 'Kartu simak 1.000 soal lisan untuk fokus dan daya ingat kerja.',
+              },
+              {
+                title: 'Rapor, sertifikat & panduan orang tua',
+                desc: 'Rapor progres, sertifikat siap cetak, kartu trik, dan bank soal cerita.',
+              },
+            ].map((mod) => (
+              <div key={mod.title} className="p-5 rounded-2xl bg-white border border-slate-200">
+                <h3 className="font-extrabold text-slate-900 mb-1">{mod.title}</h3>
+                <p className="text-sm text-slate-600 leading-relaxed">{mod.desc}</p>
               </div>
             ))}
           </div>
@@ -575,8 +676,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
             <ul className="space-y-2.5 text-sm text-slate-700">
               {[
-                'Perkalian 30 Hari + Peta 10×10',
-                'Duel Ibu vs Anak di satu layar',
+                '30 Hari Kuasai Perkalian + Peta 10×10',
+                'Sesi sekitar 10 menit sehari',
                 '0 iklan · sekali bayar · 1 akun untuk 3 anak',
                 'Login 1 klik Google/Email',
               ].map((item) => (
@@ -628,7 +729,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      {/* Hidden slot: isi hanya dengan testimoni asli. Jangan tampilkan kartu karangan. */}
       <div id="testimoni" hidden aria-hidden="true" />
 
       <section className="py-16 sm:py-20 px-4 sm:px-6">
@@ -671,10 +771,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             {priceLabel} sekali bayar untuk 3 anak · 0 iklan
           </div>
           <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight max-w-2xl mx-auto">
-            Siap ajak anak main perkalian bareng di satu layar?
+            Coba dulu. Kalau cocok, mulai latihan perkalian 10 menit malam ini.
           </h2>
           <p className="text-sm sm:text-base text-blue-100 max-w-xl mx-auto">
-            Coba demo 1 menit dulu. Kalau cocok, akses {priceLabel} sekali bayar.
+            Demo 1 menit tanpa daftar. Akses {priceLabel} sekali bayar untuk 3 anak.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <CheckoutCTA className="tactile-btn px-7 py-4 rounded-2xl bg-white hover:bg-blue-50 text-blue-700 font-extrabold text-sm shadow-md inline-flex items-center gap-2">
