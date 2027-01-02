@@ -15,6 +15,16 @@ create table if not exists public.orders (
   raw_payload jsonb,
   fbp text,
   fbc text,
+  product_price integer,
+  offer_key text,
+  mayar_product_id text,
+  utm_source text,
+  utm_medium text,
+  utm_campaign text,
+  utm_content text,
+  utm_term text,
+  landing_url text,
+  fbclid text,
   created_at timestamptz not null default now()
 );
 
@@ -111,3 +121,5 @@ create policy "Users can update own kidstack state"
   to authenticated
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+-- Per-module entitlements, CAPI log: see supabase/migrations/20270101_module_entitlements.sql

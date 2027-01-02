@@ -1,18 +1,31 @@
 import React, { useState } from 'react';
-import { Calculator, Languages, Layers, CheckCircle2, Sparkles, Swords } from 'lucide-react';
+import { Calculator, Languages, Layers, CheckCircle2, Sparkles, Lock } from 'lucide-react';
 import { ColumnMathLab } from './ColumnMathLab';
 import { EnglishKidsStudio } from './EnglishKidsStudio';
-import { MathGamesArcade } from './MathGamesArcade';
 import { MERDEKA_PHASES } from '../data/englishData';
+import { hasModule, type ModuleKey } from '../../lib/modules';
+import type { OfferKey } from '../../lib/offers';
 
 interface StudioHubProps {
   childName: string;
   childGrade: number;
   parentName?: string;
+  unlockedModules?: ModuleKey[];
+  onOpenCheckout?: (offer: OfferKey) => void;
 }
 
-export const StudioHub: React.FC<StudioHubProps> = ({ childName, childGrade, parentName }) => {
-  const [subTab, setSubTab] = useState<'duel' | 'column' | 'english' | 'merdeka'>('duel');
+export const StudioHub: React.FC<StudioHubProps> = ({
+  childName,
+  childGrade,
+  unlockedModules = [],
+  onOpenCheckout,
+}) => {
+  const canBersusun = hasModule(unlockedModules, 'hitung_bersusun');
+  const canEnglish = hasModule(unlockedModules, 'english');
+  const canMerdeka = hasModule(unlockedModules, 'merdeka');
+  const [subTab, setSubTab] = useState<'duel' | 'column' | 'english' | 'merdeka'>(
+    canBersusun ? 'column' : canEnglish ? 'english' : 'merdeka'
+  );
   const [phaseId, setPhaseId] = useState<string>(
     childGrade <= 2 ? 'fase-a' : childGrade <= 4 ? 'fase-b' : 'fase-c'
   );
@@ -25,10 +38,9 @@ export const StudioHub: React.FC<StudioHubProps> = ({ childName, childGrade, par
       <div className="no-print liquid-glass rounded-3xl p-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1 overflow-x-auto">
           {[
-            { id: 'duel' as const, label: '8 Game Hitung (Duel & Hujan Angka)', icon: Swords },
-            { id: 'column' as const, label: 'Hitung Bersusun & Worksheet A4', icon: Calculator },
-            { id: 'english' as const, label: 'English Kids (12 Tema)', icon: Languages },
-            { id: 'merdeka' as const, label: '24 Topik Merdeka (Fase A–C)', icon: Layers },
+            { id: 'column' as const, label: 'Hitung Bersusun & Worksheet A4', icon: Calculator, locked: !canBersusun, offer: 'upsell' as const },
+            { id: 'english' as const, label: 'English Kids (12 Tema)', icon: Languages, locked: !canEnglish, offer: 'upsell' as const },
+            { id: 'merdeka' as const, label: '24 Topik Merdeka (Fase A–C)', icon: Layers, locked: !canMerdeka, offer: 'upsell' as const },
           ].map((t) => {
             const Icon = t.icon;
             const active = subTab === t.id;
@@ -36,7 +48,7 @@ export const StudioHub: React.FC<StudioHubProps> = ({ childName, childGrade, par
               <button
                 key={t.id}
                 type="button"
-                onClick={() => setSubTab(t.id)}
+                onClick={() => (t.locked ? onOpenCheckout?.(t.offer) : setSubTab(t.id))}
                 className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer transition-colors ${
                   active
                     ? 'bg-indigo-600 text-white shadow-xs'
@@ -44,6 +56,7 @@ export const StudioHub: React.FC<StudioHubProps> = ({ childName, childGrade, par
                 }`}
               >
                 <Icon className="w-4 h-4" /> {t.label}
+                {t.locked && <Lock className="w-3.5 h-3.5" />}
               </button>
             );
           })}
@@ -54,11 +67,10 @@ export const StudioHub: React.FC<StudioHubProps> = ({ childName, childGrade, par
         </span>
       </div>
 
-      {subTab === 'duel' && <MathGamesArcade childName={childName} parentName={parentName} />}
-      {subTab === 'column' && <ColumnMathLab childName={childName} />}
-      {subTab === 'english' && <EnglishKidsStudio childName={childName} />}
+      {subTab === 'column' && canBersusun && <ColumnMathLab childName={childName} />}
+      {subTab === 'english' && canEnglish && <EnglishKidsStudio childName={childName} />}
 
-      {subTab === 'merdeka' && (
+      {subTab === 'merdeka' && canMerdeka && (
         <div className="bg-white rounded-3xl border border-slate-200 shadow-card p-6 sm:p-8 space-y-6">
           <div>
             <span className="text-xs font-extrabold uppercase tracking-wider text-indigo-600">
@@ -109,7 +121,7 @@ export const StudioHub: React.FC<StudioHubProps> = ({ childName, childGrade, par
                 </div>
                 <button
                   type="button"
-                  onClick={() => setSubTab('column')}
+                  onClick={() => (canBersusun ? setSubTab('column') : onOpenCheckout?.('upsell'))}
                   className="text-xs font-extrabold text-indigo-600 hover:text-indigo-700 text-left cursor-pointer"
                 >
                   Latihan Hitung Bersusun →

@@ -30,11 +30,21 @@ export function hashPhone(phone: string): string | undefined {
   return sha256(normalized);
 }
 
+export function sanitizeCapiError(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  return value
+    .replace(/access_token=[^&\s"]+/gi, 'access_token=REDACTED')
+    .replace(/EAAB[A-Za-z0-9]+/g, 'REDACTED')
+    .slice(0, 500);
+}
+
 export interface MetaPurchaseInput {
   email: string;
   phone?: string;
   amount: number;
   transactionId: string;
+  contentName?: string;
+  contentIds?: string[];
   fbp?: string;
   fbc?: string;
   ip?: string;
@@ -47,6 +57,9 @@ export interface MetaCapiResult {
   skipped?: string;
   status?: number;
   body?: string;
+  eventsReceived?: number;
+  fbtraceId?: string;
+  errorSanitized?: string;
 }
 
 export async function sendMetaPurchase(input: MetaPurchaseInput): Promise<MetaCapiResult> {
@@ -69,6 +82,8 @@ export async function sendMetaPurchase(input: MetaPurchaseInput): Promise<MetaCa
   if (input.ip) userData.client_ip_address = input.ip;
   if (input.userAgent) userData.client_user_agent = input.userAgent;
 
+  const value = Number.isFinite(input.amount) && input.amount > 0 ? input.amount : 49000;
+
   const payload: Record<string, unknown> = {
     data: [
       {
@@ -79,10 +94,10 @@ export async function sendMetaPurchase(input: MetaPurchaseInput): Promise<MetaCa
         event_source_url: KIDSTACK_EVENT_SOURCE_URL,
         user_data: userData,
         custom_data: {
-          value: Number.isFinite(input.amount) && input.amount > 0 ? input.amount : 99000,
+          value,
           currency: 'IDR',
-          content_name: 'KidStack Perkalian',
-          content_ids: ['kidstack'],
+          content_name: input.contentName || 'KidStack Perkalian',
+          content_ids: input.contentIds || ['kidstack'],
           content_type: 'product',
           order_id: input.transactionId,
         },
@@ -100,8 +115,29 @@ export async function sendMetaPurchase(input: MetaPurchaseInput): Promise<MetaCa
     body: JSON.stringify(payload),
   });
   const body = await response.text();
-  if (!response.ok) {
-    return { sent: false, status: response.status, body };
+  let eventsReceived: number | undefined;
+  let fbtraceId: string | undefined;
+  try {
+    const parsed = JSON.parse(body) as {
+      events_received?: number;
+      fbtrace_id?: string;
+      error?: { message?: string; fbtrace_id?: string };
+    };
+    if (typeof parsed.events_received === 'number') eventsReceived = parsed.events_received;
+    fbtraceId = parsed.fbtrace_id || parsed.error?.fbtrace_id;
+  } catch {
+    // Body may be plain text on network/proxy failures.
   }
-  return { sent: true, status: response.status, body };
+
+  if (!response.ok) {
+    return {
+      sent: false,
+      status: response.status,
+      body,
+      eventsReceived,
+      fbtraceId,
+      errorSanitized: sanitizeCapiError(body),
+    };
+  }
+  return { sent: true, status: response.status, body, eventsReceived, fbtraceId };
 }

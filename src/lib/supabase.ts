@@ -1,5 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { KidStackStore } from './storage';
+import { ALL_MODULES, isModuleKey, type ModuleKey } from './modules';
+import { getFrontCheckoutUrl } from './offers';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -16,7 +18,7 @@ export function isSupabaseConfigured(): boolean {
 }
 
 export function getMayarCheckoutUrl(): string {
-  return (import.meta.env.VITE_MAYAR_CHECKOUT_URL as string | undefined) || '';
+  return getFrontCheckoutUrl();
 }
 
 export async function checkKidStackAccess(email: string): Promise<boolean> {
@@ -30,10 +32,37 @@ export async function checkKidStackAccess(email: string): Promise<boolean> {
     .ilike('email', email.trim())
     .maybeSingle();
 
-  if (error) {
-    return false;
+  if (!error && data) return true;
+
+  const { data: modules } = await supabase
+    .from('user_module_entitlements')
+    .select('module_key')
+    .eq('status', 'active')
+    .ilike('email', email.trim())
+    .limit(1);
+
+  return Boolean(modules && modules.length > 0);
+}
+
+export async function loadModuleEntitlements(email: string): Promise<ModuleKey[]> {
+  if (!supabase || !email) return [];
+
+  const { data, error } = await supabase
+    .from('user_module_entitlements')
+    .select('module_key, status')
+    .eq('status', 'active')
+    .ilike('email', email.trim());
+
+  if (!error && data && data.length > 0) {
+    return data
+      .map((row) => String(row.module_key))
+      .filter(isModuleKey);
   }
-  return Boolean(data);
+
+  // Legacy fallback: old buyers with kidstack entitlement keep every module
+  // until the module table is backfilled.
+  const allowed = await checkKidStackAccess(email);
+  return allowed ? [...ALL_MODULES] : [];
 }
 
 export async function loadCloudKidStackState(userId: string): Promise<KidStackStore | null> {

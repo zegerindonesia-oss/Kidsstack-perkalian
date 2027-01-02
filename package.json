@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test api/_lib/metaCapi.test.ts"
+    "test": "node --experimental-strip-types --test api/_lib/metaCapi.test.ts api/_lib/products.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",

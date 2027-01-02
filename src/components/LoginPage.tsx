@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured, getMayarCheckoutUrl } from '../lib/supabase';
+import { FRONT_PRICE, formatRupiah } from '../lib/offers';
 
 interface LoginPageProps {
   userEmail: string | null;
@@ -184,7 +185,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
         <div className="pt-8 border-t border-white/10 text-xs text-slate-400 flex items-center justify-between">
           <span>KidStack by FlowStack</span>
-          <span>Akses Lifetime · Rp49.000</span>
+          <span>Akses Lifetime · {formatRupiah(FRONT_PRICE)}</span>
         </div>
       </div>
 
@@ -238,7 +239,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       onClick={onOpenCheckout}
                       className="tactile-btn w-full py-3.5 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-600/20 cursor-pointer"
                     >
-                      Beli Akses Lifetime · Rp49.000 <ExternalLink className="w-4 h-4" />
+                      Beli Akses Lifetime · {formatRupiah(FRONT_PRICE)} <ExternalLink className="w-4 h-4" />
                     </button>
                   ) : (
                     <button
@@ -246,7 +247,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       onClick={onBackToLanding}
                       className="tactile-btn w-full py-3.5 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm cursor-pointer"
                     >
-                      Lihat Paket KidStack · Rp49.000
+                      Lihat Paket KidStack · {formatRupiah(FRONT_PRICE)}
                     </button>
                   )}
 
@@ -407,7 +408,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       onClick={onOpenCheckout}
                       className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer"
                     >
-                      Beli Akses Lifetime · Rp49.000 <ExternalLink className="w-3.5 h-3.5" />
+                      Beli Akses Lifetime · {formatRupiah(FRONT_PRICE)} <ExternalLink className="w-3.5 h-3.5" />
                     </button>
                   ) : (
                     <button
@@ -415,7 +416,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       onClick={onBackToLanding}
                       className="text-xs font-bold text-blue-600 hover:underline cursor-pointer"
                     >
-                      Lihat Paket & 6 Bonus · Rp49.000
+                      Lihat Paket KidStack · {formatRupiah(FRONT_PRICE)}
                     </button>
                   )}
                 </div>

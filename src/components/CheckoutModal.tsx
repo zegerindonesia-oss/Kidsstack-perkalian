@@ -1,9 +1,17 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { X, ShieldCheck, ExternalLink, Lock, CheckCircle2, Loader2 } from 'lucide-react';
-import { getMayarCheckoutUrl } from '../lib/supabase';
+import {
+  formatRupiah,
+  getCheckoutUrlForOffer,
+  getOfferLabel,
+  getOfferPrice,
+  isBumpOfferEnabled,
+  type OfferKey,
+} from '../lib/offers';
 
 interface CheckoutModalProps {
   open: boolean;
+  offer?: OfferKey;
   prefillEmail?: string | null;
   onClose: () => void;
   onAfterPayment: () => void;
@@ -11,16 +19,27 @@ interface CheckoutModalProps {
 
 export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   open,
+  offer = 'front',
   prefillEmail,
   onClose,
   onAfterPayment,
 }) => {
   const [iframeLoaded, setIframeLoaded] = useState<boolean>(false);
-  const rawUrl = getMayarCheckoutUrl();
+  const [includeBump, setIncludeBump] = useState<boolean>(false);
+
+  const effectiveOffer: OfferKey = useMemo(() => {
+    if (offer === 'front' && includeBump && isBumpOfferEnabled()) {
+      return getCheckoutUrlForOffer('front_bump') ? 'front_bump' : 'front';
+    }
+    return offer;
+  }, [offer, includeBump]);
+
+  const rawUrl = getCheckoutUrlForOffer(effectiveOffer);
+  const price = getOfferPrice(effectiveOffer);
+  const label = getOfferLabel(effectiveOffer);
 
   if (!open) return null;
 
-  // Append email query hint if user is already logged in
   const checkoutUrl = (() => {
     if (!rawUrl) return '';
     if (!prefillEmail) return rawUrl;
@@ -38,7 +57,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
       <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-2xl h-[92vh] sm:h-[88vh] flex flex-col overflow-hidden">
-        {/* Top Security Header */}
         <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-xl bg-blue-600 text-white font-math font-extrabold text-xs flex items-center justify-center shrink-0">
@@ -47,10 +65,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="font-extrabold text-slate-900 text-sm truncate">
-                  Pembayaran KidStack Lifetime
+                  Pembayaran {label}
                 </span>
                 <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-math text-[11px] font-bold shrink-0">
-                  Rp49.000
+                  {formatRupiah(price)}
                 </span>
               </div>
               <div className="text-[11px] text-slate-500 flex items-center gap-1 truncate">
@@ -70,7 +88,26 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           </button>
         </div>
 
-        {/* Embedded Mayar Checkout Body */}
+        {offer === 'front' && isBumpOfferEnabled() && (
+          <label className="px-5 py-3 border-b border-slate-200 bg-amber-50 flex items-start gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={includeBump}
+              onChange={(e) => {
+                setIncludeBump(e.target.checked);
+                setIframeLoaded(false);
+              }}
+              className="mt-1"
+            />
+            <span className="text-xs text-slate-700 leading-relaxed">
+              <strong className="text-slate-900">Tambah Hitung Bersusun</strong>
+              {' · '}
+              {formatRupiah(getOfferPrice('bump'))}
+              . Modul ini membantu anak yang mulai masuk penjumlahan dan pengurangan bersusun.
+            </span>
+          </label>
+        )}
+
         <div className="relative flex-1 bg-slate-50 overflow-hidden">
           {checkoutUrl ? (
             <>
@@ -97,13 +134,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 Link Checkout Mayar Belum Diatur
               </h4>
               <p className="text-xs text-slate-600 max-w-sm">
-                Pastikan variabel <code className="font-mono bg-slate-200 px-1.5 py-0.5 rounded">VITE_MAYAR_CHECKOUT_URL</code> sudah diisi di Vercel Environment Variables lalu lakukan Redeploy.
+                Isi URL pembayaran Mayar di Environment Variables Vercel, lalu redeploy preview.
               </p>
             </div>
           )}
         </div>
 
-        {/* Bottom Action & Fallback Bar */}
         <div className="px-5 py-3 border-t border-slate-200 bg-white flex flex-wrap items-center justify-between gap-3 shrink-0">
           {checkoutUrl ? (
             <a
