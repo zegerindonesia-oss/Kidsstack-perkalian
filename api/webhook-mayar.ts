@@ -147,13 +147,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(401).json({ error: 'Invalid webhook token' });
   }
 
-  const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-  if (!supabaseUrl || !serviceRoleKey) {
-    return res.status(500).json({ error: 'Supabase server credentials not configured' });
-  }
-
   const payload = (typeof req.body === 'string' ? JSON.parse(req.body) : req.body) as Record<
     string,
     unknown
@@ -161,6 +154,58 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const event = String(payload?.event || payload?.type || 'payment.received');
   const data = (payload?.data as Record<string, unknown>) || payload || {};
+  const productId = String(data?.productId || payload?.productId || '').trim();
+  const LITE_MAYAR_PRODUCT_ID = 'f98b8efc-63df-446d-901b-48620b298e76';
+
+  // Flow F&B Lite payments share this Mayar account webhook. Forward and stop so
+  // KidStack entitlements stay unchanged.
+  if (productId === LITE_MAYAR_PRODUCT_ID) {
+    const liteWebhookUrl =
+      process.env.MAYAR_LITE_WEBHOOK_URL ||
+      'https://kfdnckvfcrxsarnjirhs.supabase.co/functions/v1/mayar-lite-webhook';
+    const liteWebhookToken = (process.env.MAYAR_LITE_WEBHOOK_TOKEN || '').trim();
+    if (!liteWebhookToken) {
+      return res.status(500).json({ error: 'MAYAR_LITE_WEBHOOK_TOKEN not configured' });
+    }
+
+    const forwardUrl = new URL(liteWebhookUrl);
+    if (!forwardUrl.searchParams.get('token')) {
+      forwardUrl.searchParams.set('token', liteWebhookToken);
+    }
+
+    try {
+      const forwarded = await fetch(forwardUrl.toString(), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-mayar-lite-token': liteWebhookToken,
+        },
+        body: JSON.stringify(payload),
+      });
+      const text = await forwarded.text();
+      let body: unknown = text;
+      try {
+        body = text ? JSON.parse(text) : {};
+      } catch {
+        body = { ok: forwarded.ok, raw: text };
+      }
+      return res.status(forwarded.status).json({
+        ok: forwarded.ok,
+        forwarded: 'mayar-lite-webhook',
+        result: body,
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      return res.status(502).json({ error: 'Failed to forward Lite Mayar webhook', details: message });
+    }
+  }
+
+  const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!supabaseUrl || !serviceRoleKey) {
+    return res.status(500).json({ error: 'Supabase server credentials not configured' });
+  }
 
   // Only grant access on successful payment events
   const statusStr = String(data?.status || '').toLowerCase();
