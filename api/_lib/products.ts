@@ -9,15 +9,31 @@ export const MODULE_KEYS = [
 ] as const;
 
 export type ModuleKey = (typeof MODULE_KEYS)[number];
-export type OfferKey = 'front' | 'bump' | 'upsell' | 'front_bump';
+export type OfferKey = 'front' | 'bump' | 'upsell' | 'front_bump' | 'lengkap';
 
 export const ALL_MODULES: ModuleKey[] = [...MODULE_KEYS];
+
+export const LITE_MAYAR_PRODUCT_ID = 'f98b8efc-63df-446d-901b-48620b298e76';
+
+const FRONT_PRODUCT_ID = '95274600-4409-4f88-9357-cbbe1d33d861';
+const LENGKAP_PRODUCT_ID = 'f9f4c109-0c10-4526-bc14-3279129949f2';
+const UPGRADE_PRODUCT_ID = 'bb6b1302-5f6f-4bb2-ac33-32a4e547aaaf';
+
+const REMAINING_MODULES: ModuleKey[] = [
+  'hitung_bersusun',
+  'cambridge',
+  'english',
+  'merdeka',
+  'flashcard',
+  'bonus',
+];
 
 const OFFER_MODULES: Record<OfferKey, ModuleKey[]> = {
   front: ['perkalian'],
   bump: ['hitung_bersusun'],
-  upsell: ['cambridge', 'english', 'merdeka', 'flashcard', 'bonus'],
+  upsell: REMAINING_MODULES,
   front_bump: ['perkalian', 'hitung_bersusun'],
+  lengkap: ALL_MODULES,
 };
 
 function splitList(value: string | undefined): string[] {
@@ -36,7 +52,8 @@ export function getConfiguredPrices() {
   return {
     front: envPrice('PRICE_FRONT', envPrice('VITE_PRICE_FRONT', 49000)),
     bump: envPrice('PRICE_BUMP', envPrice('VITE_PRICE_BUMP', 29000)),
-    upsell: envPrice('PRICE_UPSELL', envPrice('VITE_PRICE_UPSELL', 99000)),
+    upsell: envPrice('PRICE_UPSELL', envPrice('VITE_PRICE_UPSELL', 29000)),
+    lengkap: envPrice('PRICE_LENGKAP', envPrice('VITE_PRICE_LENGKAP', 69000)),
   };
 }
 
@@ -45,6 +62,10 @@ export interface MayarProductHint {
   productName?: string;
   paymentLink?: string;
   paymentLinkAmount?: number;
+}
+
+export function isLiteMayarProduct(productId: string | undefined): boolean {
+  return (productId || '').trim().toLowerCase() === LITE_MAYAR_PRODUCT_ID;
 }
 
 function includesHint(list: string[], hint: MayarProductHint): boolean {
@@ -56,17 +77,22 @@ function includesHint(list: string[], hint: MayarProductHint): boolean {
 
 export function resolveOffer(hint: MayarProductHint): OfferKey {
   const bumpIds = splitList(process.env.MAYAR_PRODUCT_BUMP_IDS);
-  const upsellIds = splitList(process.env.MAYAR_PRODUCT_UPSELL_IDS);
+  const upsellIds = splitList(process.env.MAYAR_PRODUCT_UPSELL_IDS || UPGRADE_PRODUCT_ID);
+  const lengkapIds = splitList(process.env.MAYAR_PRODUCT_LENGKAP_IDS || LENGKAP_PRODUCT_ID);
   const frontBumpIds = splitList(process.env.MAYAR_PRODUCT_FRONT_BUMP_IDS);
-  const frontIds = splitList(
-    process.env.MAYAR_PRODUCT_FRONT_IDS || '95274600-4409-4f88-9357-cbbe1d33d861'
-  );
+  const frontIds = splitList(process.env.MAYAR_PRODUCT_FRONT_IDS || FRONT_PRODUCT_ID);
   const bumpNames = splitList(process.env.MAYAR_PRODUCT_BUMP_NAMES);
-  const upsellNames = splitList(process.env.MAYAR_PRODUCT_UPSELL_NAMES);
+  const upsellNames = splitList(
+    process.env.MAYAR_PRODUCT_UPSELL_NAMES || 'kidstack upgrade ke paket lengkap'
+  );
+  const lengkapNames = splitList(
+    process.env.MAYAR_PRODUCT_LENGKAP_NAMES || 'kidstack paket lengkap semua modul'
+  );
   const frontNames = splitList(
     process.env.MAYAR_PRODUCT_FRONT_NAMES || 'kids math - 30 hari kuasai perkalian'
   );
 
+  if (includesHint(lengkapIds, hint) || includesHint(lengkapNames, hint)) return 'lengkap';
   if (includesHint(frontBumpIds, hint)) return 'front_bump';
   if (includesHint(bumpIds, hint) || includesHint(bumpNames, hint)) return 'bump';
   if (includesHint(upsellIds, hint) || includesHint(upsellNames, hint)) return 'upsell';
@@ -74,9 +100,11 @@ export function resolveOffer(hint: MayarProductHint): OfferKey {
 
   const prices = getConfiguredPrices();
   const amount = hint.paymentLinkAmount;
-  if (amount === prices.bump) return 'bump';
+  const bumpConfigured = bumpIds.length > 0 || bumpNames.length > 0;
+  if (bumpConfigured && amount === prices.bump) return 'bump';
+  if (amount === prices.lengkap) return 'lengkap';
   if (amount === prices.upsell) return 'upsell';
-  if (amount === prices.front + prices.bump) return 'front_bump';
+  if (bumpConfigured && amount === prices.front + prices.bump) return 'front_bump';
   return 'front';
 }
 
@@ -91,6 +119,7 @@ export function productPriceForOffer(offer: OfferKey, paymentLinkAmount?: number
   const prices = getConfiguredPrices();
   if (offer === 'bump') return prices.bump;
   if (offer === 'upsell') return prices.upsell;
+  if (offer === 'lengkap') return prices.lengkap;
   if (offer === 'front_bump') return prices.front + prices.bump;
   return prices.front;
 }

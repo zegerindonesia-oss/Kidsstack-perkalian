@@ -319,7 +319,7 @@ export function App() {
       <LandingPage
         isLoggedIn={Boolean(user && hasAccess)}
         onOpenLogin={handleOpenLogin}
-        onOpenCheckout={() => handleOpenCheckout('front')}
+        onOpenCheckout={(offer) => handleOpenCheckout(offer ?? 'front')}
         onOpenFullApp={handleOpenFullApp}
       />
       {checkoutUi}

@@ -15,6 +15,7 @@ export const ALL_MODULES: ModuleKey[] = [...MODULE_KEYS];
 export const FRONT_MODULES: ModuleKey[] = ['perkalian'];
 export const BUMP_MODULES: ModuleKey[] = ['hitung_bersusun'];
 export const UPSELL_MODULES: ModuleKey[] = [
+  'hitung_bersusun',
   'cambridge',
   'english',
   'merdeka',

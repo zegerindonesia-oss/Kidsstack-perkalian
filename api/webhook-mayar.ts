@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { sendMetaPurchase } from './_lib/metaCapi.js';
 import {
+  isLiteMayarProduct,
   modulesForOffer,
   parseAmount,
   productPriceForOffer,
@@ -227,12 +228,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const event = String(payload?.event || payload?.type || 'payment.received');
   const data = (payload?.data as Record<string, unknown>) || payload || {};
-  const productId = String(data?.productId || payload?.productId || '').trim();
-  const LITE_MAYAR_PRODUCT_ID = 'f98b8efc-63df-446d-901b-48620b298e76';
+  const productId = firstString(
+    data?.productId,
+    data?.product_id,
+    payload?.productId,
+    payload?.product_id
+  );
 
   // Flow F&B Lite payments share this Mayar account webhook. Forward and stop so
   // KidStack entitlements stay unchanged.
-  if (productId === LITE_MAYAR_PRODUCT_ID) {
+  if (isLiteMayarProduct(productId)) {
     const liteWebhookUrl =
       process.env.MAYAR_LITE_WEBHOOK_URL ||
       'https://kfdnckvfcrxsarnjirhs.supabase.co/functions/v1/mayar-lite-webhook';
@@ -310,7 +315,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const paidTotal = parseAmount(data?.amount || data?.total) ?? 0;
   const paymentLinkAmount = parseAmount(data?.paymentLinkAmount);
-  const productId = firstString(data?.productId, data?.product_id);
   const productName = firstString(data?.productName, data?.product_name);
   const paymentLink = firstString(data?.paymentLink, data?.paymentUrl, data?.url);
   const offer: OfferKey = resolveOffer({

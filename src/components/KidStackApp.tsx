@@ -581,7 +581,7 @@ export const KidStackApp: React.FC<KidStackAppProps> = ({
               <button
                 type="button"
                 onClick={() =>
-                  canBersusun || canEnglish ? setActiveTab('studio') : openLocked(canPerkalian ? 'bump' : 'upsell')
+                  canBersusun || canEnglish ? setActiveTab('studio') : openLocked('upsell')
                 }
                 className="group relative rounded-[30px] sm:rounded-[34px] overflow-hidden text-left min-h-[420px] sm:min-h-[460px] flex flex-col justify-between border-2 border-white/90 shadow-elevated cursor-pointer transition-all duration-300 hover:-translate-y-1.5 active:scale-[0.99]"
               >

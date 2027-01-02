@@ -38,7 +38,7 @@ export const StudioHub: React.FC<StudioHubProps> = ({
       <div className="no-print liquid-glass rounded-3xl p-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1 overflow-x-auto">
           {[
-            { id: 'column' as const, label: 'Hitung Bersusun & Worksheet A4', icon: Calculator, locked: !canBersusun, offer: 'bump' as const },
+            { id: 'column' as const, label: 'Hitung Bersusun & Worksheet A4', icon: Calculator, locked: !canBersusun, offer: 'upsell' as const },
             { id: 'english' as const, label: 'English Kids (12 Tema)', icon: Languages, locked: !canEnglish, offer: 'upsell' as const },
             { id: 'merdeka' as const, label: '24 Topik Merdeka (Fase A–C)', icon: Layers, locked: !canMerdeka, offer: 'upsell' as const },
           ].map((t) => {
@@ -121,7 +121,7 @@ export const StudioHub: React.FC<StudioHubProps> = ({
                 </div>
                 <button
                   type="button"
-                  onClick={() => (canBersusun ? setSubTab('column') : onOpenCheckout?.('bump'))}
+                  onClick={() => (canBersusun ? setSubTab('column') : onOpenCheckout?.('upsell'))}
                   className="text-xs font-extrabold text-indigo-600 hover:text-indigo-700 text-left cursor-pointer"
                 >
                   Latihan Hitung Bersusun →

@@ -10,10 +10,10 @@ import { DuelPlayPreview } from './DuelPlayPreview';
 import {
   BUMP_PRICE,
   FRONT_PRICE,
+  LENGKAP_PRICE,
   UPSELL_PRICE,
   formatRupiah,
   isBumpOfferEnabled,
-  isUpsellOfferEnabled,
 } from '../lib/offers';
 
 const ColumnMathLab = lazy(() =>
@@ -43,14 +43,10 @@ type AccessKind = 'included' | 'bump' | 'upsell';
 
 function accessLabel(kind: AccessKind): string {
   if (kind === 'included') return `Termasuk ${formatRupiah(FRONT_PRICE)}`;
-  if (kind === 'bump') {
-    return isBumpOfferEnabled()
-      ? `Add-on · ${formatRupiah(BUMP_PRICE)}`
-      : 'Add-on · terbuka setelah modul ini dibeli';
+  if (kind === 'bump' && isBumpOfferEnabled()) {
+    return `Add-on · ${formatRupiah(BUMP_PRICE)}`;
   }
-  return isUpsellOfferEnabled()
-    ? `Paket lengkap · ${formatRupiah(UPSELL_PRICE)}`
-    : 'Paket lengkap · terbuka setelah paket lengkap dibeli';
+  return `Paket lengkap ${formatRupiah(LENGKAP_PRICE)} · atau upgrade ${formatRupiah(UPSELL_PRICE)}`;
 }
 
 interface ModuleBlockProps {

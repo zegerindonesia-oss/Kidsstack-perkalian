@@ -17,7 +17,7 @@ export const UpsellModal: React.FC<UpsellModalProps> = ({ open, onAccept, onSkip
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-blue-600">Setelah pembayaran</p>
-            <h3 className="text-xl font-extrabold text-slate-900 mt-1">Buka paket lengkap?</h3>
+            <h3 className="text-xl font-extrabold text-slate-900 mt-1">Upgrade ke paket lengkap?</h3>
           </div>
           <button
             type="button"
@@ -29,8 +29,8 @@ export const UpsellModal: React.FC<UpsellModalProps> = ({ open, onAccept, onSkip
           </button>
         </div>
         <p className="text-sm text-slate-600 leading-relaxed">
-          Paket lengkap membuka Cambridge, English Kids, Kurikulum Merdeka, Listening Flashcard, serta
-          rapor dan sertifikat. Harga mengikuti tautan Mayar yang dikonfigurasi.
+          Upgrade membuka modul yang belum terbuka: Hitung Bersusun, Cambridge, English Kids,
+          Kurikulum Merdeka, Listening Flashcard, serta rapor dan sertifikat.
         </p>
         <div className="font-math text-2xl font-extrabold text-slate-900">{formatRupiah(UPSELL_PRICE)}</div>
         <button
@@ -38,7 +38,7 @@ export const UpsellModal: React.FC<UpsellModalProps> = ({ open, onAccept, onSkip
           onClick={onAccept}
           className="tactile-btn w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm cursor-pointer"
         >
-          Lihat paket lengkap
+          Upgrade sekarang
         </button>
         <button
           type="button"

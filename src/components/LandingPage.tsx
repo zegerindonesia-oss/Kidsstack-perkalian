@@ -17,9 +17,12 @@ import { MultiplicationGrid } from './MultiplicationGrid';
 import { trackLandingViewContent } from '../lib/metaPixel';
 import {
   FRONT_PRICE,
+  LENGKAP_PRICE,
+  UPSELL_PRICE,
   formatRupiah,
   getFrontCheckoutUrl,
   getWhatsAppUrl,
+  type OfferKey,
 } from '../lib/offers';
 
 const InteractiveDemo = lazy(() =>
@@ -43,7 +46,7 @@ const ModuleShowcase = lazy(() =>
 interface LandingPageProps {
   isLoggedIn?: boolean;
   onOpenLogin: () => void;
-  onOpenCheckout: () => void;
+  onOpenCheckout: (offer?: OfferKey) => void;
   onOpenFullApp: (grade?: number, demoGrid?: MasteryGrid) => void;
 }
 
@@ -147,6 +150,10 @@ const FAQS = [
     a: 'Bisa di HP, tablet, atau komputer. Tidak perlu install. 0 iklan dan sekali bayar.',
   },
   {
+    q: 'Apa bedanya paket Rp49.000 dan paket lengkap Rp69.000?',
+    a: 'Rp49.000 membuka 30 Hari Kuasai Perkalian dan Duel Ibu vs Anak. Rp69.000 membuka semua modul. Kalau Bunda sudah membeli paket Rp49.000, modul sisanya bisa dibuka dengan upgrade Rp29.000.',
+  },
+  {
     q: 'Bagaimana cara login setelah pembayaran?',
     a: 'Buka kembali website KidStack, klik Masuk, lalu login pakai akun Google atau email yang sama dengan saat membayar.',
   },
@@ -181,6 +188,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const hargaRef = useRef<HTMLElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const priceLabel = formatRupiah(FRONT_PRICE);
+  const lengkapLabel = formatRupiah(LENGKAP_PRICE);
+  const upgradeLabel = formatRupiah(UPSELL_PRICE);
+  const separateTotal = FRONT_PRICE + UPSELL_PRICE;
+  const lengkapSaves = separateTotal > LENGKAP_PRICE ? separateTotal - LENGKAP_PRICE : 0;
 
   useEffect(() => {
     const maybeTrack = () => {
@@ -238,12 +249,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     };
   }, []);
 
-  const CheckoutCTA: React.FC<{ className?: string; children: React.ReactNode }> = ({
-    className,
-    children,
-  }) =>
+  const CheckoutCTA: React.FC<{
+    className?: string;
+    offer?: OfferKey;
+    children: React.ReactNode;
+  }> = ({ className, offer = 'front', children }) =>
     mayarCheckoutUrl ? (
-      <button type="button" onClick={onOpenCheckout} className={`${className ?? ''} cursor-pointer`}>
+      <button
+        type="button"
+        onClick={() => onOpenCheckout(offer)}
+        className={`${className ?? ''} cursor-pointer`}
+      >
         {children}
       </button>
     ) : (
@@ -341,7 +357,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 href="#harga"
                 className="tactile-btn px-6 py-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold text-sm inline-flex items-center gap-2 shadow-xs"
               >
-                Lihat Harga {priceLabel}
+                Lihat harga
               </a>
             </div>
 
@@ -482,7 +498,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <Suspense fallback={<DemoFallback />}>
                 <InteractivePlacementDemo
                   onOpenFullApp={() => onOpenFullApp()}
-                  onOpenCheckout={onOpenCheckout}
+                  onOpenCheckout={() => onOpenCheckout('front')}
                 />
               </Suspense>
               <Suspense fallback={<DemoFallback />}>
@@ -609,10 +625,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <p className="text-xs font-bold uppercase tracking-wider text-blue-300 mb-3">Semua dalam 1 aplikasi</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
             {[
-              ['Perkalian 30 Hari', 'Termasuk Rp49.000'],
-              ['Duel Ibu vs Anak', 'Termasuk Rp49.000'],
-              ['Hitung Bersusun', 'Add-on'],
-              ['Cambridge, English, Merdeka, Flashcard, rapor', 'Paket lengkap'],
+              ['Perkalian 30 Hari', `Termasuk ${priceLabel}`],
+              ['Duel Ibu vs Anak', `Termasuk ${priceLabel}`],
+              ['Hitung Bersusun', `Paket lengkap ${lengkapLabel}`],
+              ['Cambridge, English, Merdeka, Flashcard, rapor', `Paket lengkap ${lengkapLabel}`],
             ].map(([name, status]) => (
               <div key={name} className="rounded-2xl bg-white/5 border border-white/10 px-3 py-3">
                 <div className="text-xs font-extrabold text-white leading-snug">{name}</div>
@@ -621,11 +637,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             ))}
           </div>
         </div>
-        <div className="max-w-3xl mx-auto">
+        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-7 sm:p-8 rounded-3xl bg-white text-slate-900 shadow-2xl space-y-6">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
-                Kids Math · 30 Hari Kuasai Perkalian
+                30 Hari Kuasai Perkalian
               </span>
               <div className="flex items-baseline gap-2.5 mt-2">
                 <span className="font-math text-4xl sm:text-5xl font-extrabold text-slate-900">
@@ -633,19 +649,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </span>
               </div>
               <p className="text-sm text-slate-600 mt-2">
-                {priceLabel} — sekali bayar, tanpa langganan, untuk maksimal 3 anak.
-              </p>
-              <p className="text-xs text-slate-600 leading-relaxed mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
-                Biaya les matematika umumnya dibayar tiap bulan. KidStack cukup dibayar sekali.
+                Sekali bayar, tanpa langganan, untuk maksimal 3 anak.
               </p>
             </div>
 
             <ul className="space-y-2.5 text-sm text-slate-700">
               {[
                 '30 Hari Kuasai Perkalian + Peta 10×10',
+                'Duel Ibu vs Anak, jawab di bawah 3 detik',
                 'Sesi sekitar 10 menit sehari',
-                '0 iklan · sekali bayar · 1 akun untuk 3 anak',
-                'Login 1 klik Google/Email',
+                '0 iklan · 1 akun untuk 3 anak',
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
@@ -655,14 +668,62 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </ul>
 
             <div className="space-y-2.5">
-              <p className="text-xs font-bold text-emerald-700 text-center">
-                0 iklan. Sekali bayar {priceLabel}, nggak ada biaya bulanan.
-              </p>
               <CheckoutCTA className="tactile-btn w-full py-4 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2">
                 Ambil Akses · {priceLabel} <ArrowRight className="w-4 h-4" />
               </CheckoutCTA>
               <p className="text-[11px] text-center text-slate-400 flex items-center justify-center gap-1.5">
                 <Clock className="w-3.5 h-3.5" /> Pembayaran aman via QRIS, E-Wallet & VA
+              </p>
+            </div>
+          </div>
+
+          <div className="p-7 sm:p-8 rounded-3xl bg-white text-slate-900 shadow-2xl space-y-6 ring-2 ring-blue-500">
+            <div>
+              <span className="inline-flex px-2.5 py-1 rounded-full bg-blue-600 text-white text-[11px] font-extrabold">
+                Paling lengkap
+              </span>
+              <span className="block text-xs font-bold uppercase tracking-wider text-blue-600 mt-3">
+                Paket lengkap semua modul
+              </span>
+              <div className="flex items-baseline gap-2.5 mt-2">
+                <span className="font-math text-4xl sm:text-5xl font-extrabold text-slate-900">
+                  {lengkapLabel}
+                </span>
+              </div>
+              <p className="text-sm text-slate-600 mt-2">
+                Semua modul dalam 1 aplikasi, sekali bayar, untuk maksimal 3 anak.
+              </p>
+              {lengkapSaves > 0 && (
+                <p className="text-xs text-slate-600 leading-relaxed mt-3 p-3 rounded-xl bg-blue-50 border border-blue-100">
+                  Beli terpisah: {priceLabel} + upgrade {upgradeLabel} = {formatRupiah(separateTotal)}.
+                  Paket lengkap {lengkapLabel}, hemat {formatRupiah(lengkapSaves)}.
+                </p>
+              )}
+            </div>
+
+            <ul className="space-y-2.5 text-sm text-slate-700">
+              {[
+                'Semua isi paket Rp49.000',
+                'Hitung Bersusun, Cambridge Primary Math, English Kids',
+                'Kurikulum Merdeka dan Listening Flashcard',
+                'Rapor, sertifikat, dan panduan orang tua',
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="space-y-2.5">
+              <CheckoutCTA
+                offer="lengkap"
+                className="tactile-btn w-full py-4 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2"
+              >
+                Ambil paket lengkap · {lengkapLabel} <ArrowRight className="w-4 h-4" />
+              </CheckoutCTA>
+              <p className="text-[11px] text-center text-slate-400">
+                Sudah beli Rp49.000? Upgrade {upgradeLabel} dari dalam aplikasi.
               </p>
             </div>
           </div>
@@ -740,11 +801,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             Coba dulu. Kalau cocok, mulai latihan perkalian 10 menit malam ini.
           </h2>
           <p className="text-sm sm:text-base text-blue-100 max-w-xl mx-auto">
-            Demo 1 menit tanpa daftar. Akses {priceLabel} sekali bayar untuk 3 anak.
+            Demo 1 menit tanpa daftar. Mulai dari {priceLabel}, atau ambil paket lengkap {lengkapLabel}.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <CheckoutCTA className="tactile-btn px-7 py-4 rounded-2xl bg-white hover:bg-blue-50 text-blue-700 font-extrabold text-sm shadow-md inline-flex items-center gap-2">
               Ambil Akses · {priceLabel} <ArrowRight className="w-4 h-4" />
+            </CheckoutCTA>
+            <CheckoutCTA
+              offer="lengkap"
+              className="tactile-btn px-7 py-4 rounded-2xl bg-blue-800 hover:bg-blue-900 text-white font-extrabold text-sm border border-blue-400 inline-flex items-center gap-2"
+            >
+              Paket lengkap · {lengkapLabel} <ArrowRight className="w-4 h-4" />
             </CheckoutCTA>
             <a
               href="#demo"

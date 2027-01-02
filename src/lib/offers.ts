@@ -1,4 +1,4 @@
-export type OfferKey = 'front' | 'bump' | 'upsell' | 'front_bump';
+export type OfferKey = 'front' | 'bump' | 'upsell' | 'front_bump' | 'lengkap';
 
 function envString(value: string | undefined): string {
   return (value ?? '').trim();
@@ -15,7 +15,8 @@ export function formatRupiah(amount: number): string {
 
 export const FRONT_PRICE = envPrice(import.meta.env.VITE_PRICE_FRONT, 49000);
 export const BUMP_PRICE = envPrice(import.meta.env.VITE_PRICE_BUMP, 29000);
-export const UPSELL_PRICE = envPrice(import.meta.env.VITE_PRICE_UPSELL, 99000);
+export const UPSELL_PRICE = envPrice(import.meta.env.VITE_PRICE_UPSELL, 29000);
+export const LENGKAP_PRICE = envPrice(import.meta.env.VITE_PRICE_LENGKAP, 69000);
 
 export function getFrontCheckoutUrl(): string {
   return (
@@ -29,7 +30,17 @@ export function getBumpCheckoutUrl(): string {
 }
 
 export function getUpsellCheckoutUrl(): string {
-  return envString(import.meta.env.VITE_MAYAR_UPSELL_CHECKOUT_URL);
+  return (
+    envString(import.meta.env.VITE_MAYAR_UPSELL_CHECKOUT_URL) ||
+    'https://flowsstack.myr.id/pl/kidstack-upgrade-ke-paket-lengkap'
+  );
+}
+
+export function getLengkapCheckoutUrl(): string {
+  return (
+    envString(import.meta.env.VITE_MAYAR_LENGKAP_CHECKOUT_URL) ||
+    'https://flowsstack.myr.id/pl/kidstack-paket-lengkap-semua-modul-sekali-bayar'
+  );
 }
 
 export function getFrontBumpCheckoutUrl(): string {
@@ -44,9 +55,14 @@ export function isUpsellOfferEnabled(): boolean {
   return Boolean(getUpsellCheckoutUrl());
 }
 
+export function isLengkapOfferEnabled(): boolean {
+  return Boolean(getLengkapCheckoutUrl());
+}
+
 export function getCheckoutUrlForOffer(offer: OfferKey): string {
   if (offer === 'bump') return getBumpCheckoutUrl();
   if (offer === 'upsell') return getUpsellCheckoutUrl();
+  if (offer === 'lengkap') return getLengkapCheckoutUrl();
   if (offer === 'front_bump') return getFrontBumpCheckoutUrl() || getFrontCheckoutUrl();
   return getFrontCheckoutUrl();
 }
@@ -54,13 +70,15 @@ export function getCheckoutUrlForOffer(offer: OfferKey): string {
 export function getOfferPrice(offer: OfferKey): number {
   if (offer === 'bump') return BUMP_PRICE;
   if (offer === 'upsell') return UPSELL_PRICE;
+  if (offer === 'lengkap') return LENGKAP_PRICE;
   if (offer === 'front_bump') return FRONT_PRICE + BUMP_PRICE;
   return FRONT_PRICE;
 }
 
 export function getOfferLabel(offer: OfferKey): string {
   if (offer === 'bump') return 'Hitung Bersusun';
-  if (offer === 'upsell') return 'Paket lengkap KidStack';
+  if (offer === 'upsell') return 'Upgrade paket lengkap';
+  if (offer === 'lengkap') return 'Paket lengkap KidStack';
   if (offer === 'front_bump') return 'Perkalian + Hitung Bersusun';
   return 'KidStack Perkalian';
 }
