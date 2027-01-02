@@ -14,7 +14,6 @@ import {
 import { getFactKey } from '../data/curriculum';
 import { createEmptyGrid, type MasteryGrid } from '../lib/storage';
 import { MultiplicationGrid } from './MultiplicationGrid';
-import { DuelPlayPreview } from './DuelPlayPreview';
 import { trackLandingViewContent } from '../lib/metaPixel';
 import {
   FRONT_PRICE,
@@ -36,6 +35,9 @@ const InteractivePlacementDemo = lazy(() =>
 );
 const ColumnMathLab = lazy(() =>
   import('../studio/components/ColumnMathLab').then((m) => ({ default: m.ColumnMathLab }))
+);
+const ModuleShowcase = lazy(() =>
+  import('./ModuleShowcase').then((m) => ({ default: m.ModuleShowcase }))
 );
 
 interface LandingPageProps {
@@ -173,6 +175,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [showStickyBuy, setShowStickyBuy] = useState(false);
   const [showExtraDemos, setShowExtraDemos] = useState(false);
+  const [showModules, setShowModules] = useState(false);
+  const modulAnchorRef = useRef<HTMLDivElement>(null);
   const mayarCheckoutUrl = getFrontCheckoutUrl();
   const hargaRef = useRef<HTMLElement>(null);
   const heroRef = useRef<HTMLElement>(null);
@@ -215,7 +219,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       );
     if (heroEl && stickyObserver) stickyObserver.observe(heroEl);
 
+    const modulEl = modulAnchorRef.current;
+    const modulObserver =
+      modulEl &&
+      new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) setShowModules(true);
+        },
+        { rootMargin: '400px' }
+      );
+    if (modulEl && modulObserver) modulObserver.observe(modulEl);
+
     return () => {
+      modulObserver?.disconnect();
       window.removeEventListener('scroll', maybeTrack);
       observer?.disconnect();
       stickyObserver?.disconnect();
@@ -574,87 +590,37 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      <section id="modul" className="py-16 px-4 sm:px-6 scroll-mt-16">
-        <div className="max-w-6xl mx-auto space-y-8">
-          <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">
-              Modul &amp; fitur lainnya
-            </p>
-            <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-              Selain program inti perkalian, aplikasi KidStack punya modul lain.
-            </h2>
-            <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-              Bagian ini bukan pembuka halaman. Inti yang dijual di atas tetap latihan perkalian.
-              Modul di bawah ada di aplikasi; sebagian terbuka sesuai paket yang dibeli.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-5 space-y-3">
-              <div className="relative rounded-[28px] overflow-hidden border border-slate-200 aspect-[4/3]">
-                <img
-                  src="/images/hero-mom-child.webp"
-                  alt="Ibu dan anak belajar bersama di meja"
-                  width={800}
-                  height={533}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <h3 className="text-xl font-extrabold text-slate-900">Duel Ibu vs Anak</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Game kecepatan: Bunda dan anak cepet-cepetan menjawab, target di bawah 3 detik.
-                HP di tengah meja, satu layar. Anak jadi lebih betah dan senang belajar bareng
-                ibunya.
-              </p>
-            </div>
-            <div className="lg:col-span-7">
-              <DuelPlayPreview />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[
-              {
-                title: 'Hitung Bersusun',
-                desc: 'Lab penjumlahan, pengurangan, dan perkalian bersusun, plus worksheet A4.',
-              },
-              {
-                title: 'Cambridge Primary Math',
-                desc: 'Modul matematika bergaya Cambridge dari Early Years sampai Stage 6, plus game arena.',
-              },
-              {
-                title: 'English Kids',
-                desc: '12 tema kosakata bahasa Inggris dan latihan pengucapan.',
-              },
-              {
-                title: 'Kurikulum Merdeka',
-                desc: '24 topik matematika SD Fase A–C sebagai peta materi sekolah.',
-              },
-              {
-                title: 'Listening Flashcard',
-                desc: 'Kartu simak 1.000 soal lisan untuk fokus dan daya ingat kerja.',
-              },
-              {
-                title: 'Rapor, sertifikat & panduan orang tua',
-                desc: 'Rapor progres, sertifikat siap cetak, kartu trik, dan bank soal cerita.',
-              },
-            ].map((mod) => (
-              <div key={mod.title} className="p-5 rounded-2xl bg-white border border-slate-200">
-                <h3 className="font-extrabold text-slate-900 mb-1">{mod.title}</h3>
-                <p className="text-sm text-slate-600 leading-relaxed">{mod.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <div ref={modulAnchorRef} id="modul" className="scroll-mt-16">
+        {showModules ? (
+          <Suspense fallback={<DemoFallback />}>
+            <ModuleShowcase />
+          </Suspense>
+        ) : (
+          <div className="py-16 text-center text-sm text-slate-500">Modul dimuat saat Bunda menggulir ke bagian ini.</div>
+        )}
+      </div>
 
       <section
         id="harga"
         ref={hargaRef}
         className="py-16 sm:py-24 px-4 sm:px-6 bg-slate-900 text-white scroll-mt-16"
       >
+        <div className="max-w-5xl mx-auto mb-8">
+          <p className="text-xs font-bold uppercase tracking-wider text-blue-300 mb-3">Semua dalam 1 aplikasi</p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+            {[
+              ['Perkalian 30 Hari', 'Termasuk Rp49.000'],
+              ['Duel Ibu vs Anak', 'Termasuk Rp49.000'],
+              ['Hitung Bersusun', 'Add-on'],
+              ['Cambridge, English, Merdeka, Flashcard, rapor', 'Paket lengkap'],
+            ].map(([name, status]) => (
+              <div key={name} className="rounded-2xl bg-white/5 border border-white/10 px-3 py-3">
+                <div className="text-xs font-extrabold text-white leading-snug">{name}</div>
+                <div className="text-[11px] text-slate-300 mt-1">{status}</div>
+              </div>
+            ))}
+          </div>
+        </div>
         <div className="max-w-3xl mx-auto">
           <div className="p-7 sm:p-8 rounded-3xl bg-white text-slate-900 shadow-2xl space-y-6">
             <div>

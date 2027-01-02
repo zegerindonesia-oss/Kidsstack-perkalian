@@ -18,7 +18,10 @@ export const BUMP_PRICE = envPrice(import.meta.env.VITE_PRICE_BUMP, 29000);
 export const UPSELL_PRICE = envPrice(import.meta.env.VITE_PRICE_UPSELL, 99000);
 
 export function getFrontCheckoutUrl(): string {
-  return envString(import.meta.env.VITE_MAYAR_CHECKOUT_URL);
+  return (
+    envString(import.meta.env.VITE_MAYAR_CHECKOUT_URL) ||
+    'https://flowsstack.myr.id/pl/kids-math-30-hari-kuasai-perkalian'
+  );
 }
 
 export function getBumpCheckoutUrl(): string {
